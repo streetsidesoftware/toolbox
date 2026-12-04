@@ -1,8 +1,7 @@
 {
   "name": "@streetsidesoftware/env-toolkit",
   "version": "0.0.1-alpha.0",
-  "private": true,
-  "description": "Read environment variables without Deno permission prompts or errors. -- Private until verified",
+  "description": "Read environment variables without Deno permission prompts or errors.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/streetsidesoftware/toolbox.git",
