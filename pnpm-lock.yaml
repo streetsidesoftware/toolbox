@@ -215,11 +215,15 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
+  packages/auto-resolve-map: {}
+
   packages/copy-github-files:
     devDependencies:
       '@streetsidesoftware/test-each':
         specifier: workspace:*
         version: link:../test-each
+
+  packages/env-toolkit: {}
 
   packages/github-action-toolkit: {}
 
@@ -1635,8 +1639,8 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  cross-spawn@6.0.6:
-    resolution: {integrity: sha512-VqCUuhcd1iB+dsv8gxPttb5iZh/D0iubSP21g36KXdEuf6I5JiioesUVjpCdHV9MZRUfVFlvwtIUyPfxo5trtw==}
+  cross-spawn@6.0.10:
+    resolution: {integrity: sha512-mnRI2snHxN8nPvnqtsrVOngbIkcUnyary9aVcA7+tlvMDPRMo0Uo5zqrQl6AvuIdzlbiXGyOTvQ+meGTYaTi4A==}
     engines: {node: '>=4.8'}
 
   cspell-config-lib@10.5.2:
@@ -4006,7 +4010,7 @@ snapshots:
       conventional-commits-filter: 6.0.1
       conventional-commits-parser: 7.1.4
 
-  cross-spawn@6.0.6:
+  cross-spawn@6.0.10:
     dependencies:
       nice-try: 1.0.5
       path-key: 2.0.1
@@ -4158,7 +4162,7 @@ snapshots:
 
   execa@1.0.0:
     dependencies:
-      cross-spawn: 6.0.6
+      cross-spawn: 6.0.10
       get-stream: 4.1.0
       is-stream: 1.1.0
       npm-run-path: 2.0.2
