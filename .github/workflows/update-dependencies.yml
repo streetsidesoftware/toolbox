@@ -1,0 +1,65 @@
+name: '🔗 Update Dependencies'
+
+# Raises every dependency range in every package.json to the newest version within its major, and refreshes
+# pnpm-lock.yaml to match. Opens a `chore(deps):` PR with any change.
+#
+# Dependabot still handles major versions, which `pnpm -r up` doesn't cross, and GitHub Actions.
+
+on:
+  schedule:
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch to run against and open the PR into'
+        type: string
+        default: main
+  # Brings package.json and pnpm-lock.yaml back in sync after a merged Dependabot PR.
+  push:
+    branches:
+      - main
+    paths:
+      - '**/package.json'
+      - pnpm-lock.yaml
+
+permissions:
+  contents: read
+
+# Each run updates from the newest main, so a newer run makes an older one pointless.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  update-dependencies:
+    if: github.repository_owner == 'streetsidesoftware'
+    runs-on: ubuntu-latest
+    env:
+      REF_BRANCH: ${{ inputs.ref || 'main' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ env.REF_BRANCH }}
+
+      - uses: ./.github/actions/setup
+
+      # Covers the workspace root too.
+      - name: Update the dependencies
+        run: pnpm -r up
+
+      # The build writes each package's `exports`, which a new tsdown may change.
+      - name: Build
+        run: pnpm run build
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: PR
+        uses: ./.github/actions/pr
+        with:
+          commit-message: 'chore(deps): update all dependencies'
+          branch: update-dependencies
+          base: ${{ env.REF_BRANCH }}
+          app_id: ${{ secrets.AUTOMATION_APP_ID }}
+          app_private_key: ${{ secrets.AUTOMATION_PRIVATE_KEY }}
