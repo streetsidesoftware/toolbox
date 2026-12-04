@@ -98,4 +98,5 @@ Guides and other docs for people never point to `CLAUDE.md`. If a guide needs so
 it into its own doc under `docs/` and link to that from both.
 
 Dependency updates are handled by Dependabot (`.github/dependabot.yml`) — dev and production dependencies are
-grouped into separate PRs, as are GitHub Actions version bumps.
+grouped into separate PRs, as are GitHub Actions version bumps. The Update Dependencies workflow raises every range
+to the newest version within its major and refreshes `pnpm-lock.yaml`, weekly and after a change to either on `main`.
