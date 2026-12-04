@@ -24,6 +24,7 @@ ignorePaths:
   - .git/!(hooks,COMMIT_EDITMSG)
 words:
   - commonmark
+  - denoland
   - COMMIT_EDITMSG
   - frontmatter
   - gezellig
