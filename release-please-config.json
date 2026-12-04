@@ -73,7 +73,8 @@
       "component": "@streetsidesoftware/copy-github-files"
     },
     "packages/env-toolkit": {
-      "component": "@streetsidesoftware/env-toolkit"
+      "component": "@streetsidesoftware/env-toolkit",
+      "release-as": "1.0.0"
     },
     "packages/github-action-toolkit": {
       "component": "@streetsidesoftware/github-action-toolkit"
