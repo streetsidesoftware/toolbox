@@ -2,6 +2,7 @@
   ".": "2.5.0",
   "packages/auto-resolve-map": "1.0.0",
   "packages/copy-github-files": "1.1.0",
+  "packages/env-toolkit": "0.0.1-alpha.0",
   "packages/github-action-toolkit": "1.0.0",
   "packages/markdown-sanitizer": "1.0.0",
   "packages/markdown-toolkit": "2.2.1",
