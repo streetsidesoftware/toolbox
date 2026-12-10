@@ -49,5 +49,14 @@ describe('env', () => {
     test(`a name of an Object.prototype property is undefined: ${name}`, () => {
       assert.equal(getEnv(name), undefined);
     });
+
+    test(`a variable named like an Object.prototype property is read: ${name}`, () => {
+      process.env[name] = 'value';
+      try {
+        assert.equal(getEnv(name), 'value');
+      } finally {
+        delete process.env[name];
+      }
+    });
   }
 });

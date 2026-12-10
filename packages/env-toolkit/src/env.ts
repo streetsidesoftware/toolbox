@@ -22,7 +22,7 @@ type GlobalWithDeno = typeof globalThis & { Deno?: DenoRuntime };
  */
 export function getEnv(name: string): string | undefined {
   if (!canReadEnv(name)) return undefined;
-  // A name such as `constructor` reads a property of `Object.prototype`, not a variable.
+  // When no variable is set, a name such as `constructor` reads a property of `Object.prototype` instead.
   const value = process.env[name];
   return typeof value === 'string' ? value : undefined;
 }
