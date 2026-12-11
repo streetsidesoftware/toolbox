@@ -7,10 +7,18 @@
   "engines": {
     "node": ">=22.18.0"
   },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=26",
+      "onFail": "warn"
+    }
+  },
   "scripts": {
     "build": "pnpm -r run build",
     "build:readme": "pnpm exec gen-readme && pnpm exec gen-api-reference && pnpm exec run-examples && inject-markdown README.md \"packages/*/README.md\" \"packages/*/examples/**/README.md\" && inject-markdown README.md \"packages/*/README.md\" \"packages/*/examples/**/README.md\" && prettier --write README.md \"packages/*/README.md\" \"packages/*/examples/**/README.md\" \"packages/*/static/api-reference.md\"",
     "clean": "pnpm -r run clean",
+    "coverage": "pnpm -r run coverage",
     "lint": "pnpm exec fix-package-json && oxlint --fix && prettier --write .",
     "lint-ci": "pnpm exec fix-package-json --dry-run && oxlint --max-warnings 0 && prettier --check .",
     "lint:oxlint": "oxlint --fix",

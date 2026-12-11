@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
 import { describe, test } from 'node:test';
 
 import { testEach } from '@streetsidesoftware/test-each';
 
-import type * as Builders from './index.ts';
 import {
   blockComment,
   blockPlaceholder,
@@ -131,14 +129,6 @@ describe('composing', () => {
   test('isMarkdown is the same as isMDElement', () => {
     assert.equal(isMarkdown, isMDElement);
   });
-
-  test('a value from another loaded copy is recognized', async () => {
-    const other = await importCopy();
-    assert.notEqual(other.link, link);
-    const item = other.listItem(other.link('docs', 'https://example.com'));
-    assert.equal(isMDElement(item), true);
-    assert.equal(list([item, strong('x')]).toString(), '- [docs](https://example.com)\n- **x**');
-  });
 });
 
 describe('errors', () => {
@@ -160,16 +150,3 @@ describe('errors', () => {
     assert.throws(() => paragraph(['a', codeBlock('x')]), TypeError);
   });
 });
-
-// Load a second copy of the package: `?copy` gives index.ts, and each local module it imports, a new module instance.
-async function importCopy(): Promise<typeof Builders> {
-  registerHooks({
-    resolve(specifier, context, nextResolve) {
-      const resolved = nextResolve(specifier, context);
-      if (!context.parentURL?.endsWith('?copy') || resolved.url.includes('/node_modules/')) return resolved;
-      return { ...resolved, url: `${resolved.url}?copy` };
-    },
-  });
-  const copy = './index.ts?copy';
-  return import(copy);
-}

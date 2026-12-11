@@ -1,0 +1,9 @@
+{
+  "test": {
+    "experimental-test-coverage": true,
+    "test-coverage-include": ["src/**/*.ts"],
+    "test-coverage-exclude": ["src/**/*.test.ts", "src/**/testing/**", "src/**/*.testHelper.ts"],
+    "test-reporter": ["spec", "lcov"],
+    "test-reporter-destination": ["stdout", "coverage/lcov.info"]
+  }
+}
