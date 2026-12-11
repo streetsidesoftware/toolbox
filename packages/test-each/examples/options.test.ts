@@ -7,13 +7,9 @@ testEach`
   key
   ${'name'}
   ${'version'}
-`(
-  'package.json has $key',
-  { timeout: 1000 },
-  async ({ key }: { key: string }) => {
-    const json = JSON.parse(await readFile('package.json', 'utf8'));
-    assert.ok(Object.hasOwn(json, key));
-  },
-);
+`('package.json has $key', { timeout: 1000 }, async ({ key }) => {
+  const json = JSON.parse(await readFile('package.json', 'utf8'));
+  assert.ok(Object.hasOwn(json, key));
+});
 // ✔ package.json has 'name'
 // ✔ package.json has 'version'
