@@ -10,14 +10,13 @@ This repo holds small tools and libraries shared across Street Side Software's r
 - **Set up:** `pnpm install`, then `pnpm run build` and `pnpm test`.
 - **Add a package:** follow "New packages" in [releasing](docs/releasing.md). New packages start private.
 - **Before a PR:** `pnpm run lint` (auto-fixes), then `pnpm run build`, `pnpm run typecheck`, `pnpm test`,
-  `pnpm run lint-ci` (a read-only lint) and `pnpm run spell`. CI runs all but `lint`, with `lint-ci` and `spell` in
-  a separate workflow.
-  On a PR, the autofix.ci workflow pushes what the fixers can fix; the `no-autofix` label turns it off.
+  `pnpm run lint-ci` and `pnpm run spell`. CI's checks are in [`.github/workflows/`](.github/workflows), and
+  [autofix.ci](.github/workflows/autofix.yml) may push fixes to your PR.
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/). Use `feat:` only for a new
   capability, and `fix:` for any other change to a published package's behavior. A change with no behavior
   change is `refactor:`, and everything else is `chore:`, `docs:`, etc.
 - **Comments and JSDoc:** follow [writing comments and JSDoc](docs/writing-comments.md).
-- **READMEs:** follow [READMEs](docs/readmes.md).
+- **READMEs:** follow [READMEs](docs/README.md).
 - **Terms:** use the words in the [glossary](docs/glossary.md).
 - **PR descriptions:** short, with a `## Summary` that stands on its own.
 
@@ -28,6 +27,8 @@ This repo holds small tools and libraries shared across Street Side Software's r
   [writing comments and JSDoc](docs/writing-comments.md).
 - In a README, JSDoc and any other text users read, don't start a sentence with a code span; lead with a word
   instead. A list item or a `@param` description may start with code.
+- A doc doesn't restate what code, config or a workflow already says, such as a setting's value, a script's flags or
+  a workflow's triggers. Link to the file instead. Explain why a setting is the way it is in a comment next to it.
 
 The rest of this file is the full reference, written mainly for coding agents.
 
@@ -36,20 +37,19 @@ The rest of this file is the full reference, written mainly for coding agents.
 
 ## Workspace layout
 
-See [build and packaging](docs/build-and-packaging.md) for the workspace layout and the toolchain (tsdown,
-`tsc --noEmit`, `node --test`).
+See [build and packaging](docs/build-and-packaging.md) for the workspace layout and the toolchain.
 
 ## Getting started
 
 ```sh
 pnpm install
-pnpm run build       # pnpm -r run build     — tsdown, per package
-pnpm run typecheck   # pnpm -r run typecheck — tsc --noEmit, per package
-pnpm test            # pnpm -r run test      — node --test, per package, then typecheck
-pnpm run lint        # fix-package-json + oxlint --fix + prettier --write
-pnpm run lint-ci     # read-only lint, what CI runs
-pnpm run spell       # cspell, as CI runs it
-pnpm run clean       # pnpm -r run clean
+pnpm run build
+pnpm run typecheck
+pnpm test
+pnpm run lint
+pnpm run lint-ci
+pnpm run spell
+pnpm run clean
 ```
 
 To scope to one package, `cd` into it and run the command there. Run one test file or test by name with Node
@@ -72,8 +72,6 @@ pnpm test
 pnpm run lint-ci
 pnpm run spell
 ```
-
-All of these run in CI and must pass.
 
 ## Commits & pull requests
 

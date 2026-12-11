@@ -13,16 +13,13 @@ How the packages in this repo are built, tested, and packaged for npm.
 
 ## Toolchain
 
-- **TypeScript only type-checks** (`tsc --noEmit`). It never emits.
-- **No project references.** `tsconfig.base.json` sets `noEmit: true`, and each package has its own flat
-  `tsconfig.json` extending it. There's intentionally no root `tsconfig.json`.
-- **Node's built-in test runner runs the tests.** Each package's `test` script is
-  `node --test "src/**/*.test.ts"`, with `node:test` and `node:assert/strict`. Don't add vitest, jest, or another
-  test framework. Our own `@streetsidesoftware/test-each` is ideal for any loop that registers tests, even one over a
-  single variable. Any package may add it as a `workspace:*` devDependency.
-- **Tools are root dev dependencies.** `tsdown`, `typescript` and `shx` are declared once at the root and
-  resolve into packages through Node's ancestor `node_modules` lookup, which works even with
-  `nodeLinker: isolated`.
+- **No project references.** Each package has its own flat `tsconfig.json`, and there's intentionally no root
+  `tsconfig.json`.
+- **Node's built-in test runner runs the tests**, with `node:test` and `node:assert/strict`. Don't add vitest, jest,
+  or another test framework. Our own `@streetsidesoftware/test-each` is ideal for any loop that registers tests,
+  even one over a single variable. Any package may add it as a `workspace:*` devDependency.
+- **Tools are root dev dependencies.** Declare a build or test tool once in the root `package.json`, not in a
+  package.
 
 ## Dependencies
 
