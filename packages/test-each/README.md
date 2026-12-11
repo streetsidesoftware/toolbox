@@ -11,8 +11,14 @@ npm install --save-dev @streetsidesoftware/test-each
 
 ## Usage
 
-The first line of the table names the columns, separated by `|`. Each line after it is one row, with one `${value}`
-per column. `testEach` registers one `test` per row and passes the row to the test function:
+Use `testEach` to register one `test` per row of a table.
+
+Write the table as a tagged template:
+
+- The first line names the columns, separated by `|`.
+- Each line after it is one row, with one `${value}` per column.
+
+The test function gets the row, with a property for each column:
 
 ```ts
 import assert from 'node:assert/strict';
@@ -32,9 +38,12 @@ testEach`
 
 ### Test context
 
-The test function also gets the `node:test` `TestContext` as its second argument. Each row has its own test, so what
-you do through the context, such as `t.todo()`, `t.skip()`, `t.diagnostic()` or the mocks from `t.mock`, applies only to
-that row.
+The test function also gets the `node:test` `TestContext` as its second argument. Each row has its own test, so it also
+has its own context. What you do through the context applies only to that row:
+
+- `t.todo()` and `t.skip()` mark the row.
+- `t.diagnostic()` adds a message to the row's result.
+- Mocks from `t.mock` are restored when the row's test ends.
 
 For example, mark a row with a known gap as todo:
 
@@ -57,7 +66,9 @@ testEach`
 
 A todo row still runs, but its failure doesn't fail the run.
 
-Snapshots work per row too. Each row's snapshot is stored under its test title:
+Snapshots work per row too. Each row's snapshot is named after its test title.
+
+For example, snapshot how each path is parsed:
 
 ```ts
 import path from 'node:path';
@@ -77,14 +88,14 @@ testEach`
 To write or update the snapshot file, see [snapshot testing](https://nodejs.org/api/test.html#snapshot-testing) in the
 Node.js docs.
 
-Give each row its own title. Rows with the same title share a snapshot name, numbered in row order, so reordering
-those rows makes their snapshots fail.
+Give each row its own title. Rows that share a title share a snapshot name, and only a number in row order tells
+their snapshots apart. Reordering those rows makes their snapshots fail.
 
 ### `describeEach`
 
 Use `describeEach` to register one `describe` suite per row instead.
 
-Register the row's tests inside the suite function:
+The suite function gets the row. Register the row's tests inside it:
 
 ```ts
 import assert from 'node:assert/strict';
@@ -107,10 +118,12 @@ The suite function also gets the `node:test` `SuiteContext` as its second argume
 
 ### Titles
 
-A `$column` in the title is replaced by that row's value, formatted with
-[`util.inspect`](https://nodejs.org/api/util.html#utilinspectobject-options), so strings are quoted: `'empty'`. Use
-`$column.key` to reach into an object, as in vitest: `$input.length` or `$a.val`. A missing key gives `undefined`. A
-`$name` that isn't a column is left as it is.
+A title can use the row's values:
+
+- A `$column` is replaced by that row's value, formatted with
+  [`util.inspect`](https://nodejs.org/api/util.html#utilinspectobject-options). A string is quoted: `'empty'`.
+- A path such as `$input.length` or `$a.val` reaches into the value, as in vitest. A missing key gives `undefined`.
+- A `$name` that isn't a column is left as it is.
 
 ### Errors
 
