@@ -15,9 +15,7 @@ How the packages in this repo are built, tested, and packaged for npm.
 
 - **tsdown builds each package's `dist/`.** Every option except `entry` lives once in
   `.config/tsdown.config.ts`. Each package's `tsdown.config.ts` is just `mergeConfig(base, { entry: [...] })`.
-  Put new shared build options in the base, not in a package. The one exception is test-each, which builds into
-  a committed `lib/`, so other packages' tests can import it without a build step. After changing its source, build
-  it and commit `lib/` with the change.
+  Put new shared build options in the base, not in a package.
 - **TypeScript only type-checks** (`tsc --noEmit`). It never emits.
 - **No project references.** `tsconfig.base.json` sets `noEmit: true`, and each package has its own flat
   `tsconfig.json` extending it. There's intentionally no root `tsconfig.json`.
@@ -45,15 +43,14 @@ How the packages in this repo are built, tested, and packaged for npm.
 
 - **Exports follow `entry`.** Every published `src/*.ts` file is an entry in `tsdown.config.ts`. The shared
   config enables tsdown's `exports` option, so the build writes `package.json`'s `exports`, and `bin` for a
-  package that has one. Don't edit them by hand; build and commit the result. CI builds a clean checkout and fails if
-  that changes a committed file, since publishing would stop on it too.
-- **ESM only, plain extensions.** Build output is `dist/*.js` and `dist/*.d.ts`, one pair per entry, or `lib/` for
-  test-each. This needs `fixedExtension: false` in the shared config.
+  package that has one. Don't edit them by hand; build and commit the result.
+- **ESM only, plain extensions.** Build output is `dist/*.js` and `dist/*.d.ts`, one pair per entry. This needs
+  `fixedExtension: false` in the shared config.
 
 ## What gets published
 
-- **`files` is `["dist", "!dist/**/*.map"]`**, or `lib` in place of `dist` for test-each. Without it, npm ships
-  everything not gitignored. npm always includes `package.json`, `README.md`, and `LICENSE`.
+- **`files` is `["dist", "!dist/**/*.map"]`.** Without it, npm ships everything not gitignored. npm always
+  includes `package.json`, `README.md`, and `LICENSE`.
 - **Source maps stay local.** The shared config sets `sourcemap: true` for debugging from a checkout, and
   `files` keeps the maps out of the tarball.
 - **Each package has its own `LICENSE`**, a copy of the root one, since npm only bundles a `LICENSE` inside the
