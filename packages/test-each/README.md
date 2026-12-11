@@ -63,8 +63,10 @@ A `$column` in the title is replaced by that row's value, formatted with
 
 ### Options
 
-To pass `node:test` options, such as `timeout` or `skip`, put them between the title and the function. They apply to
-every row:
+To pass `node:test` options, such as `timeout` or `skip`, put them between the title and the function. Every row's
+test or suite gets the same options.
+
+For example, give each row's test a time limit:
 
 ```ts
 import assert from 'node:assert/strict';
@@ -83,8 +85,6 @@ testEach`
 // ✔ package.json has 'name'
 // ✔ package.json has 'version'
 ```
-
-With `describeEach`, the options apply to the suite of every row.
 
 To skip or mark a single row of `testEach`, call the test context instead, such as `t.skip()`.
 
