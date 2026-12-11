@@ -55,6 +55,8 @@ async function fetchLatest(name: string): Promise<PublishInfo | undefined> {
   return {
     version: manifest.version,
     publisher: manifest._npmUser?.name ?? 'unknown',
+    // Provenance alone doesn't show how a version was published. `_npmUser` has a `trustedPublisher` only for a
+    // publish through OIDC, and names a person for one with a token.
     oidc: Boolean(manifest._npmUser?.trustedPublisher),
   };
 }

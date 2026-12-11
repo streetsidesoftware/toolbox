@@ -14,23 +14,17 @@ How the READMEs in this repo are written and kept up to date.
 
 `static/sponsor.md`, `static/footer.md` and `static/sponsor-pub.md` are copies from
 [streetsidesoftware/.github](https://github.com/streetsidesoftware/.github). Change them there, not in this repo. The
-Update READMEs workflow copies them with `pnpm run update:static`, injects them into every README, and opens a PR with
-any change.
-
-The `sponsor-pub.md` file is the Markdown-only version `publish.yml` swaps in for npm, since npmjs.com doesn't render
-HTML like `<picture>`.
+[Update READMEs](../.github/workflows/update-readme.yml) workflow brings them in.
 
 ## The root packages table
 
-The packages table in the root `README.md` lists every `packages/*` package, private ones included, with its name and
-`description`. `gen-readme` writes it to `static/packages.csv`, and the README injects it. To change a row, change
-the package's `description`, not the table. See [releasing](./releasing.md#new-packages) for what `private` means
-here.
+The packages table in the root `README.md` is generated from each package's `package.json`. To change a row, change
+the package's `description`, not the table.
 
 ## Building the READMEs
 
-The Update READMEs workflow runs `pnpm run build:readme` on `main` and opens a PR with any change, so running it
-locally is optional.
+The [Update READMEs](../.github/workflows/update-readme.yml) workflow rebuilds the READMEs on `main`, so running
+`pnpm run build:readme` locally is optional.
 
 In a new package's PR, leave the package README's inject markers empty, and don't run `pnpm run build:readme`: it
 also rewrites the root `README.md` table and `static/packages.csv`, which conflicts with other PRs. The workflow fills
