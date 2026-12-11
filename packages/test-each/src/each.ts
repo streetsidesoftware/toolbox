@@ -2,22 +2,22 @@ import { describe, test } from 'node:test';
 import type { SuiteContext, TestContext, TestOptions } from 'node:test';
 import { inspect } from 'node:util';
 
-/** One row of a table, by column name. */
-// oxlint-disable-next-line typescript/no-explicit-any -- code can use a column of a `Row` without declaring its type
-export type Row = Record<string, any>;
-
-// The row's type when none is passed. A test can use its columns without a type, or annotate it, as in vitest.
-// oxlint-disable-next-line typescript/no-explicit-any -- a `Row` can't stand in for an annotated row
-type AnyRow = any;
+/**
+ * One row of a table, by column name.
+ *
+ * It is `any`, as in vitest, so a test that passes no row type can use the columns or annotate the row.
+ */
+// oxlint-disable-next-line typescript/no-explicit-any -- a `Record<string, any>` can't stand in for an annotated row
+export type Row = any;
 
 /** Registers one `node:test` test per row. */
-export interface EachTest<R = AnyRow> {
+export interface EachTest<R = Row> {
   (title: string, fn: EachTestFn<R>): void;
   (title: string, options: TestOptions, fn: EachTestFn<R>): void;
 }
 
 /** Registers one `node:test` suite per row. */
-export interface EachSuite<R = AnyRow> {
+export interface EachSuite<R = Row> {
   (title: string, fn: EachSuiteFn<R>): void;
   (title: string, options: TestOptions, fn: EachSuiteFn<R>): void;
 }
@@ -55,7 +55,7 @@ type EachSuiteFn<R> = (row: R, s: SuiteContext) => void | Promise<void>;
  * // ✔ 1 + 2
  * // ✔ 2 + 3
  */
-export function testEach<R = AnyRow>(strings: TemplateStringsArray, ...values: unknown[]): EachTest<R> {
+export function testEach<R = Row>(strings: TemplateStringsArray, ...values: unknown[]): EachTest<R> {
   const rows = parseTable('testEach', strings, values);
   return (title: string, ...args: [EachTestFn<R>] | [TestOptions, EachTestFn<R>]) => {
     const [options, fn] = splitArgs(args);
@@ -99,7 +99,7 @@ export function testEach<R = AnyRow>(strings: TemplateStringsArray, ...values: u
  * // ▶ 'word'
  * //   ✔ round-trips
  */
-export function describeEach<R = AnyRow>(strings: TemplateStringsArray, ...values: unknown[]): EachSuite<R> {
+export function describeEach<R = Row>(strings: TemplateStringsArray, ...values: unknown[]): EachSuite<R> {
   const rows = parseTable('describeEach', strings, values);
   return (title: string, ...args: [EachSuiteFn<R>] | [TestOptions, EachSuiteFn<R>]) => {
     const [options, fn] = splitArgs(args);

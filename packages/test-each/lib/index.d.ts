@@ -1,14 +1,17 @@
 import { SuiteContext, TestContext, TestOptions } from "node:test";
-/** One row of a table, by column name. */
-type Row = Record<string, any>;
-type AnyRow = any;
+/**
+ * One row of a table, by column name.
+ *
+ * It is `any`, as in vitest, so a test that passes no row type can use the columns or annotate the row.
+ */
+type Row = any;
 /** Registers one `node:test` test per row. */
-interface EachTest<R = AnyRow> {
+interface EachTest<R = Row> {
   (title: string, fn: EachTestFn<R>): void;
   (title: string, options: TestOptions, fn: EachTestFn<R>): void;
 }
 /** Registers one `node:test` suite per row. */
-interface EachSuite<R = AnyRow> {
+interface EachSuite<R = Row> {
   (title: string, fn: EachSuiteFn<R>): void;
   (title: string, options: TestOptions, fn: EachSuiteFn<R>): void;
 }
@@ -44,7 +47,7 @@ type EachSuiteFn<R> = (row: R, s: SuiteContext) => void | Promise<void>;
  * // ✔ 1 + 2
  * // ✔ 2 + 3
  */
-export declare function testEach<R = AnyRow>(strings: TemplateStringsArray, ...values: unknown[]): EachTest<R>;
+export declare function testEach<R = Row>(strings: TemplateStringsArray, ...values: unknown[]): EachTest<R>;
 /**
  * Register one `describe` suite per row of a table written as a tagged template, like vitest's `describe.each`.
  *
@@ -79,5 +82,5 @@ export declare function testEach<R = AnyRow>(strings: TemplateStringsArray, ...v
  * // ▶ 'word'
  * //   ✔ round-trips
  */
-export declare function describeEach<R = AnyRow>(strings: TemplateStringsArray, ...values: unknown[]): EachSuite<R>;
+export declare function describeEach<R = Row>(strings: TemplateStringsArray, ...values: unknown[]): EachSuite<R>;
 export type { EachSuite, EachTest, Row };
