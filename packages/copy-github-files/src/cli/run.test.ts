@@ -223,7 +223,7 @@ describe('run', () => {
     args
     ${[]}
     ${['owner/repo']}
-  `('refuses a command without a repository or a file to copy: $args', async ({ args }: { args: string[] }, t) => {
+  `('refuses a command without a repository or a file to copy: $args', async ({ args }, t) => {
     const context = createContext(t);
     const code = await run(args, context);
 
