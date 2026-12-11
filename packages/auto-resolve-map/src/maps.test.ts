@@ -162,7 +162,6 @@ describeEach`
   });
 });
 
-// Each class can be used as the built-in it's named after.
 describeEach`
   MapClass
   ${AutoResolveMap satisfies StrongKeyMapClass}
@@ -272,13 +271,13 @@ describeEach`
   ${WeakWeakCache satisfies WeakKeyMapClass}
 `('$MapClass.name as a WeakMap', ({ MapClass }: { MapClass: WeakKeyMapClass }) => {
   testEach`
-      badKey
-      ${'a'}
-      ${1}
-      ${null}
-      ${undefined}
-      ${Symbol.for('registered')}
-    `('rejects $badKey as a key before calling the callback', ({ badKey }: { badKey: unknown }) => {
+    badKey
+    ${'a'}
+    ${1}
+    ${null}
+    ${undefined}
+    ${Symbol.for('registered')}
+  `('rejects $badKey as a key before calling the callback', ({ badKey }: { badKey: unknown }) => {
     const map = new MapClass<Key, Value>();
     const key = badKey as Key;
     assert.throws(() => map.getOrInsertComputed(key, () => assert.fail()), TypeError);
