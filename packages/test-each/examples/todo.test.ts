@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 
 import { testEach } from '@streetsidesoftware/test-each';
 
-testEach`
+type Row = { input: string; expected: number; todo: string };
+
+testEach<Row>`
   input    | expected | todo
   ${'1.5'} | ${1.5}   | ${''}
   ${'1,5'} | ${1.5}   | ${'decimal comma'}
