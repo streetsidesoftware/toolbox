@@ -13,13 +13,13 @@ interface Value {
 
 const value = (): Value => ({ text: 'value' });
 
-describeEach`
+describeEach<{ MapClass: AnyMapClass }>`
   MapClass
   ${StrongWeakMap satisfies AnyMapClass}
   ${StrongWeakCache satisfies AnyMapClass}
   ${WeakWeakMap satisfies AnyMapClass}
   ${WeakWeakCache satisfies AnyMapClass}
-`('$MapClass.name with released values', ({ MapClass }: { MapClass: AnyMapClass }) => {
+`('$MapClass.name with released values', ({ MapClass }) => {
   test('a released value is as if it had never been there', async () => {
     const map = new MapClass<object, Value>();
     const key = {};
@@ -54,11 +54,11 @@ describeEach`
   });
 });
 
-describeEach`
+describeEach<{ MapClass: StrongKeyMapClass }>`
   MapClass
   ${StrongWeakMap satisfies StrongKeyMapClass}
   ${StrongWeakCache satisfies StrongKeyMapClass}
-`('$MapClass.name clean up', ({ MapClass }: { MapClass: StrongKeyMapClass }) => {
+`('$MapClass.name clean up', ({ MapClass }) => {
   test('removes the keys of released values', async () => {
     const map = new MapClass<string, Value>();
     const used = value();
@@ -203,11 +203,11 @@ describe('weak keys', () => {
     assert.equal(map.has(key), false);
   });
 
-  testEach`
+  testEach<{ MapClass: AnyMapClass }>`
     MapClass
     ${AutoResolveWeakMap satisfies AnyMapClass}
     ${WeakWeakMap satisfies AnyMapClass}
-  `('$MapClass.name lets go of keys', async ({ MapClass }: { MapClass: AnyMapClass }) => {
+  `('$MapClass.name lets go of keys', async ({ MapClass }) => {
     const map = new MapClass<object, Value>();
     const used = value();
     const ref = new WeakRef({});

@@ -26,7 +26,7 @@ const keyB: Key = { id: 'b' };
 const one: Value = { n: 1 };
 const two: Value = { n: 2 };
 
-describeEach`
+describeEach<{ MapClass: AnyMapClass }>`
   MapClass
   ${AutoResolveMap satisfies AnyMapClass}
   ${AutoResolveCache satisfies AnyMapClass}
@@ -36,7 +36,7 @@ describeEach`
   ${StrongWeakCache satisfies AnyMapClass}
   ${WeakWeakMap satisfies AnyMapClass}
   ${WeakWeakCache satisfies AnyMapClass}
-`('$MapClass.name', ({ MapClass }: { MapClass: AnyMapClass }) => {
+`('$MapClass.name', ({ MapClass }) => {
   test('starts with the given entries', () => {
     const map = new MapClass([
       [keyA, one],
@@ -162,13 +162,13 @@ describeEach`
   });
 });
 
-describeEach`
+describeEach<{ MapClass: StrongKeyMapClass }>`
   MapClass
   ${AutoResolveMap satisfies StrongKeyMapClass}
   ${AutoResolveCache satisfies StrongKeyMapClass}
   ${StrongWeakMap satisfies StrongKeyMapClass}
   ${StrongWeakCache satisfies StrongKeyMapClass}
-`('$MapClass.name as a Map', ({ MapClass }: { MapClass: StrongKeyMapClass }) => {
+`('$MapClass.name as a Map', ({ MapClass }) => {
   const entries = (): Map<string, Value> =>
     new MapClass<string, Value>([
       ['a', one],
@@ -266,13 +266,13 @@ describeEach`
   });
 });
 
-describeEach`
+describeEach<{ MapClass: WeakKeyMapClass }>`
   MapClass
   ${AutoResolveWeakMap satisfies WeakKeyMapClass}
   ${AutoResolveWeakCache satisfies WeakKeyMapClass}
   ${WeakWeakMap satisfies WeakKeyMapClass}
   ${WeakWeakCache satisfies WeakKeyMapClass}
-`('$MapClass.name as a WeakMap', ({ MapClass }: { MapClass: WeakKeyMapClass }) => {
+`('$MapClass.name as a WeakMap', ({ MapClass }) => {
   testEach`
     badKey
     ${'a'}
@@ -280,15 +280,14 @@ describeEach`
     ${null}
     ${undefined}
     ${Symbol.for('registered')}
-  `('rejects $badKey as a key before calling the callback', ({ badKey }: { badKey: unknown }) => {
+  `('rejects $badKey as a key before calling the callback', ({ badKey }) => {
     const map = new MapClass<Key, Value>();
-    const key = badKey as Key;
-    assert.throws(() => map.getOrInsertComputed(key, () => assert.fail()), TypeError);
-    assert.throws(() => map.getOrInsert(key, one), TypeError);
-    assert.throws(() => map.set(key, one), TypeError);
-    assert.equal(map.has(key), false);
-    assert.equal(map.get(key), undefined);
-    assert.equal(map.delete(key), false);
+    assert.throws(() => map.getOrInsertComputed(badKey, () => assert.fail()), TypeError);
+    assert.throws(() => map.getOrInsert(badKey, one), TypeError);
+    assert.throws(() => map.set(badKey, one), TypeError);
+    assert.equal(map.has(badKey), false);
+    assert.equal(map.get(badKey), undefined);
+    assert.equal(map.delete(badKey), false);
   });
 
   testEach`
@@ -305,13 +304,13 @@ describeEach`
   });
 });
 
-testEach`
+testEach<{ MapClass: StrongValueMapClass }>`
   MapClass
   ${AutoResolveMap satisfies StrongValueMapClass}
   ${AutoResolveCache satisfies StrongValueMapClass}
   ${AutoResolveWeakMap satisfies StrongValueMapClass}
   ${AutoResolveWeakCache satisfies StrongValueMapClass}
-`('$MapClass.name counts a stored undefined as a value', ({ MapClass }: { MapClass: StrongValueMapClass }) => {
+`('$MapClass.name counts a stored undefined as a value', ({ MapClass }) => {
   const map = new MapClass<Key, Value | undefined>([[keyA, undefined]]);
   assert.equal(map.getOrInsert(keyA, one), undefined);
   assert.equal(
@@ -321,13 +320,13 @@ testEach`
   assert.equal(map.has(keyA), true);
 });
 
-describeEach`
+describeEach<{ MapClass: AnyMapClass }>`
   MapClass
   ${StrongWeakMap satisfies AnyMapClass}
   ${StrongWeakCache satisfies AnyMapClass}
   ${WeakWeakMap satisfies AnyMapClass}
   ${WeakWeakCache satisfies AnyMapClass}
-`('$MapClass.name with weak values', ({ MapClass }: { MapClass: AnyMapClass }) => {
+`('$MapClass.name with weak values', ({ MapClass }) => {
   test("rejects a value that isn't an object, and keeps the one it had", () => {
     const map = new MapClass<Key, Value>([[keyA, one]]);
     const notAnObject = 1 as unknown as Value;
