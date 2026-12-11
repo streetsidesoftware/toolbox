@@ -59,51 +59,37 @@ describe('fetchGitHubFile', () => {
     ${'the rate limit, as a 429'}                    | ${429} | ${undefined} | ${'0'}    | ${"GitHub's rate limit was reached. A token raises the limit."}
     ${'a 403 with requests left in the limit'}       | ${403} | ${undefined} | ${'12'}   | ${'GitHub responded with status 403 for a.md in owner/repo'}
     ${'a 404 on the request that used up the limit'} | ${404} | ${undefined} | ${'0'}    | ${'GitHub responded with status 404 for a.md in owner/repo'}
-  `(
-    'says when GitHub refuses a request for $refusal',
-    async (
-      {
-        status,
-        token,
-        remaining,
-        message,
-      }: { status: number; token: string | undefined; remaining: string; message: string },
-      t,
-    ) => {
-      t.mock.method(
-        globalThis,
-        'fetch',
-        async () => new Response('{}', { status, headers: { 'x-ratelimit-remaining': remaining } }),
-      );
+  `('says when GitHub refuses a request for $refusal', async ({ status, token, remaining, message }, t) => {
+    t.mock.method(
+      globalThis,
+      'fetch',
+      async () => new Response('{}', { status, headers: { 'x-ratelimit-remaining': remaining } }),
+    );
 
-      await assert.rejects(fetchGitHubFile({ repo: 'owner/repo', token }, 'a.md'), (error) => {
-        assert.ok(error instanceof GitHubError);
-        assert.equal(error.status, status);
-        assert.equal(error.path, 'a.md');
-        assert.equal(error.message, message);
-        return true;
-      });
-    },
-  );
+    await assert.rejects(fetchGitHubFile({ repo: 'owner/repo', token }, 'a.md'), (error) => {
+      assert.ok(error instanceof GitHubError);
+      assert.equal(error.status, status);
+      assert.equal(error.path, 'a.md');
+      assert.equal(error.message, message);
+      return true;
+    });
+  });
 
   testEach`
     reason                 | files                   | path        | message
     ${'a refused request'} | ${{}}                   | ${'a.md'}   | ${'GitHub responded with status 404 for a.md in owner/repo at v2'}
     ${'a folder'}          | ${{ 'static/a.md': '' }} | ${'static'} | ${'The path static names a folder, not a file.'}
-  `(
-    'says what was asked for, without the token, in the error for $reason',
-    async ({ files, path, message }: { files: Record<string, string>; path: string; message: string }, t) => {
-      fakeGitHub(t, files);
+  `('says what was asked for, without the token, in the error for $reason', async ({ files, path, message }, t) => {
+    fakeGitHub(t, files);
 
-      await assert.rejects(fetchGitHubFile({ repo: 'owner/repo', ref: 'v2', token: 'secret' }, path), (error) => {
-        assert.ok(error instanceof GitHubError);
-        assert.deepEqual([error.repo, error.ref, error.path], ['owner/repo', 'v2', path]);
-        assert.equal(error.message, message);
-        assert.ok(!inspect(error).includes('secret'));
-        return true;
-      });
-    },
-  );
+    await assert.rejects(fetchGitHubFile({ repo: 'owner/repo', ref: 'v2', token: 'secret' }, path), (error) => {
+      assert.ok(error instanceof GitHubError);
+      assert.deepEqual([error.repo, error.ref, error.path], ['owner/repo', 'v2', path]);
+      assert.equal(error.message, message);
+      assert.ok(!inspect(error).includes('secret'));
+      return true;
+    });
+  });
 
   test('finds no file at a folder', async (t) => {
     fakeGitHub(t, { 'static/a.md': '' });
@@ -154,7 +140,7 @@ describe('fetchGitHubFile', () => {
     ${'../..'}
     ${'owner/..'}
     ${'own.er/repo'}
-  `('refuses the repository $repo, without a request', async ({ repo }: { repo: string }, t) => {
+  `('refuses the repository $repo, without a request', async ({ repo }, t) => {
     const requests = fakeGitHub(t, {});
 
     await assert.rejects(fetchGitHubFile({ repo }, 'a.md'), {
@@ -186,7 +172,7 @@ describe('fetchGitHubFile', () => {
     ${'static/./a.md'}
     ${'static//a.md'}
     ${''}
-  `('refuses the path $filePath, without a request', async ({ filePath }: { filePath: string }, t) => {
+  `('refuses the path $filePath, without a request', async ({ filePath }, t) => {
     const requests = fakeGitHub(t, {});
 
     await assert.rejects(fetchGitHubFile({ repo: 'owner/repo' }, filePath), {
@@ -256,7 +242,7 @@ describe('fetchGitHubPath', () => {
     ${'static/'}
     ${'static/..'}
     ${'.'}
-  `('refuses the path $repoPath, without a request', async ({ repoPath }: { repoPath: string }, t) => {
+  `('refuses the path $repoPath, without a request', async ({ repoPath }, t) => {
     const requests = fakeGitHub(t, {});
 
     await assert.rejects(fetchGitHubPath({ repo: 'owner/repo' }, repoPath), {

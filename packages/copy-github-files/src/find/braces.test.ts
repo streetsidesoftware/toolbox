@@ -18,7 +18,7 @@ describe('expandBraces', () => {
     ${'src/{a/b}/*.ts'}                  | ${['src/{a/b}/*.ts']}
     ${'src/*/{*/*.ts'}                   | ${['src/*/{*/*.ts']}
     ${'src/*.ts'}                        | ${['src/*.ts']}
-  `('expands $pattern into $expected', ({ pattern, expected }: { pattern: string; expected: string[] }) => {
+  `('expands $pattern into $expected', ({ pattern, expected }) => {
     assert.deepEqual(expandBraces(pattern), expected);
   });
 });

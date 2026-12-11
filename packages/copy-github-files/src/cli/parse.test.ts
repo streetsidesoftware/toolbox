@@ -45,7 +45,7 @@ describe('parseCommandLine', () => {
     ${'--outptu'}      | ${'--outptu'}
     ${'--outptu=docs'} | ${'--outptu'}
     ${'-o'}            | ${'-o'}
-  `('names the unknown option in $option', ({ option, rawName }: { option: string; rawName: string }) => {
+  `('names the unknown option in $option', ({ option, rawName }) => {
     assert.equal(
       parseCommandLine(['owner/repo', 'a.md', option]),
       `Unknown option ${rawName}. The options are --output, --ref, --exclude, --concurrency, --fail-fast, --silent and --help.`,
@@ -56,7 +56,7 @@ describe('parseCommandLine', () => {
     args
     ${['--ref']}
     ${['--ref', '--output', 'docs']}
-  `('names the option without its value in $args', ({ args }: { args: string[] }) => {
+  `('names the option without its value in $args', ({ args }) => {
     assert.equal(
       parseCommandLine(['owner/repo', 'a.md', ...args]),
       'The --ref option must name a branch, tag or commit.',
@@ -74,7 +74,7 @@ describe('parseCommandLine', () => {
     ${'--help=yes'}
     ${'--silent=yes'}
     ${'--fail-fast=yes'}
-  `('refuses a value for $option', ({ option }: { option: string }) => {
+  `('refuses a value for $option', ({ option }) => {
     const rawName = option.slice(0, option.indexOf('='));
 
     assert.equal(parseCommandLine(['owner/repo', 'a.md', option]), `The ${rawName} option takes no value.`);
@@ -85,7 +85,7 @@ describe('parseCommandLine', () => {
     ${'--output='} | ${'The --output option must name a folder.'}
     ${'--ref='}    | ${'The --ref option must name a branch, tag or commit.'}
     ${'--exclude='} | ${'The --exclude option must name a file or folder, such as footer.md.'}
-  `('refuses an empty $option', ({ option, message }: { option: string; message: string }) => {
+  `('refuses an empty $option', ({ option, message }) => {
     assert.equal(parseCommandLine(['owner/repo', 'a.md', option]), message);
   });
 
@@ -97,7 +97,7 @@ describe('parseCommandLine', () => {
     ${'many'}
     ${''}
     ${'08'}
-  `('refuses --concurrency=$value', ({ value }: { value: string }) => {
+  `('refuses --concurrency=$value', ({ value }) => {
     assert.equal(
       parseCommandLine(['owner/repo', 'a.md', `--concurrency=${value}`]),
       'The --concurrency option must be a whole number of at least 1.',

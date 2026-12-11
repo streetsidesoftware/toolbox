@@ -166,7 +166,7 @@ describe('run', () => {
     ${'../..'}
     ${'owner/..'}
     ${'own.er/repo'}
-  `('refuses the repository $repo', async ({ repo }: { repo: string }, t) => {
+  `('refuses the repository $repo', async ({ repo }, t) => {
     const context = createContext(t);
     const code = await run([repo, 'a.md'], context);
 
@@ -284,7 +284,7 @@ describe('run', () => {
     ${'every match is excluded'} | ${'static/img/*.svg'} | ${['--exclude', 'logo.svg']}
   `(
     'lists a pattern that matches no file at the end, when $reason, and copies the others',
-    async ({ pattern, exclude }: { pattern: string; exclude: string[] }, t) => {
+    async ({ pattern, exclude }, t) => {
       fakeGitHub(t, upstream);
       const lines: string[] = [];
       const print = (line: string) => lines.push(line);
