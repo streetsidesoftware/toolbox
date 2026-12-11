@@ -2,3 +2,6 @@
 # byte-exact test data aren't silently mangled to CRLF by Windows runners/checkouts (see .editorconfig,
 # which already declares end_of_line = lf for the same reason but only advises editors, not git checkout).
 * text=auto eol=lf
+
+# test-each commits its build output; collapse it in diffs.
+packages/test-each/lib/** linguist-generated=true

@@ -16,6 +16,7 @@ dictionaries:
 ignorePaths:
   - node_modules
   - dist
+  - packages/test-each/lib
   - coverage
   - .claude/worktrees
   - pnpm-lock.yaml

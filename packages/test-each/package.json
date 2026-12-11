@@ -22,17 +22,17 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./dist/index.js",
+    ".": "./lib/index.js",
     "./package.json": "./package.json"
   },
-  "types": "./dist/index.d.ts",
+  "types": "./lib/index.d.ts",
   "files": [
-    "dist",
-    "!dist/**/*.map"
+    "lib",
+    "!lib/**/*.map"
   ],
   "scripts": {
     "build": "tsdown",
-    "clean": "shx rm -rf dist coverage",
+    "clean": "shx rm -rf coverage",
     "coverage": "shx mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"src/**/*.test.ts\" --test-coverage-exclude=\"src/**/testing/**\" --test-coverage-exclude=\"src/**/*.testHelper.ts\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"src/**/!(*.no-coverage).test.ts\" \"examples/**/!(*.no-coverage).test.ts\"",
     "test": "node --test \"src/**/*.test.ts\" \"examples/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"
