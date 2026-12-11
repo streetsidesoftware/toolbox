@@ -8,12 +8,6 @@ import { testEach } from '@streetsidesoftware/test-each';
 const script = fileURLToPath(new URL('read.ts', import.meta.url));
 const name = 'ENV_TOOLKIT_DENO_VAR';
 
-interface FlagsRow {
-  flags: string[];
-  canRead: boolean;
-  value: string | null;
-}
-
 /** Run `read.ts` under Deno with the given permission flags, and return what it printed for the variable named `variable`. */
 function runDeno(flags: string[], variable = name): unknown {
   const result = spawnSync('deno', ['run', '--no-config', '--no-prompt', ...flags, script, variable], {
@@ -34,7 +28,7 @@ describe('under Deno', () => {
     ${['--allow-env']}                          | ${true}  | ${'value'}
     ${[`--deny-env=${name}`]}                   | ${false} | ${null}
     ${['--allow-env', `--deny-env=${name}`]}    | ${false} | ${null}
-  `('flags: $flags', ({ flags, canRead, value }: FlagsRow) => {
+  `('flags: $flags', ({ flags, canRead, value }) => {
     assert.deepEqual(runDeno(flags), { canRead, value });
   });
 
@@ -44,7 +38,7 @@ describe('under Deno', () => {
     ${'toString'}
     ${'hasOwnProperty'}
     ${'__proto__'}
-  `('a name of an Object.prototype property is undefined: $variable', ({ variable }: { variable: string }) => {
+  `('a name of an Object.prototype property is undefined: $variable', ({ variable }) => {
     assert.deepEqual(runDeno(['--allow-env'], variable), { canRead: true, value: null });
   });
 });
