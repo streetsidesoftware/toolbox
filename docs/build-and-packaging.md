@@ -21,7 +21,8 @@ How the packages in this repo are built, tested, and packaged for npm.
   `tsconfig.json` extending it. There's intentionally no root `tsconfig.json`.
 - **Node's built-in test runner runs the tests.** Each package's `test` script is
   `node --test "src/**/*.test.ts"`, with `node:test` and `node:assert/strict`. Node runs the `.ts` files directly
-  by stripping types, so there's no test build step and no test framework dependency.
+  by stripping types, so there's no test build step and no test framework dependency. For table tests, any
+  package may add our own `@streetsidesoftware/test-each` as a `workspace:*` devDependency.
 - **Only erasable TypeScript.** Because Node strips types rather than compiling them, `tsconfig.base.json` sets
   `erasableSyntaxOnly` and `verbatimModuleSyntax`: no `enum`, no `namespace`, no parameter properties, and type
   imports use `import type`.
