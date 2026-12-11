@@ -10,7 +10,8 @@ import { fixPackageJson } from './lib/package-json-util.ts';
 const HELP = `Usage: fix-package-json [options]
 
 Fixes up the packages/*, internal/* and scripts package.json files (name, repository, keywords, publishConfig,
-and engines.node, copied from the root package.json). Also copies the root LICENSE into each packages/* folder.
+engines.node copied from the root package.json, and the field order). Also copies the root LICENSE into each
+packages/* folder.
 
 Options:
   --dry-run   Report which files need fixing without writing changes; exits with a

@@ -6,12 +6,12 @@ import { parseArgs } from 'node:util';
 
 import { REPO_ROOT_DIR } from './lib/consts.ts';
 import { findPackages } from './lib/packages.ts';
-import { PACKAGES_CSV_FILE, packagesCsv, README_GLOBS } from './lib/readme.ts';
+import { PACKAGES_CSV_FILE, packagesCsv } from './lib/readme.ts';
 
 const HELP = `Usage: gen-readme [options]
 
 Writes ${PACKAGES_CSV_FILE}, the table of packages the root README injects.
-\`pnpm run build:readme\` runs this, then inject-markdown and prettier on ${README_GLOBS.join(' and ')}.
+\`pnpm run build:readme\` runs this.
 
 Options:
   -h, --help  Show this help message.
