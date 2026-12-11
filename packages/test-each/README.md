@@ -53,8 +53,7 @@ testEach`
 // ⚠ parse '1,5' # decimal comma
 ```
 
-A todo row still runs, but its failure doesn't fail the run. Older versions of Node.js show the row with ✖ instead of
-⚠, but still count it as todo.
+A todo row still runs, but its failure doesn't fail the run.
 
 Snapshots work per row too. Each row's snapshot is stored under its test title:
 
