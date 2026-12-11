@@ -215,7 +215,11 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
-  packages/auto-resolve-map: {}
+  packages/auto-resolve-map:
+    devDependencies:
+      '@streetsidesoftware/test-each':
+        specifier: workspace:*
+        version: link:../test-each
 
   packages/copy-github-files:
     devDependencies:
