@@ -63,7 +63,7 @@ hand, as an alpha, and CI publishes every version after it, starting with `1.0.0
   Here `private` only keeps the package off npm until it's verified. It's still public in this repo and listed in
   the root `README.md` like any other package.
 - Keep `files` as `["dist", "!dist/**/*.map"]`, and every published `src/*.ts` file in `tsdown.config.ts`'s `entry`.
-  The build writes `exports` from it. See [build and packaging](./build-and-packaging.md).
+  The build writes `exports` from it.
 - Write the `README.md` following [READMEs](./readmes.md), which says what to leave out of a new package's PR.
 - Run `pnpm run lint`.
 - Merge it. The Update Release Please Config workflow then opens a `chore:` PR that adds the package at

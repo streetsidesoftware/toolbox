@@ -1,9 +1,14 @@
 {
   "extends": "@tsconfig/node22/tsconfig.json",
   "compilerOptions": {
+    // Relative imports use `.ts` extensions, as in `from './unindent.ts'`. tsdown rewrites them to `.js`.
     "allowImportingTsExtensions": true,
     "declaration": true,
+    // Node runs the `.ts` sources by stripping types, so only erasable syntax works: no `enum`, `namespace` or
+    // parameter properties.
     "erasableSyntaxOnly": true,
+    // tsdown generates each `.d.ts` with Oxc, so an export needs an explicit type unless it can be read straight
+    // from the code, such as a literal.
     "isolatedDeclarations": true,
     "isolatedModules": true,
     "exactOptionalPropertyTypes": true,
@@ -11,6 +16,7 @@
     "moduleResolution": "NodeNext",
     "noEmit": true,
     "strict": true,
+    // Node strips types without reading other files, so type imports use `import type`.
     "verbatimModuleSyntax": true
   }
 }
