@@ -150,4 +150,7 @@ vite.config.ts.timestamp-*
 
 .claude/worktrees/
 
+# test-each commits its build output; the source maps stay local.
+packages/test-each/lib/**/*.map
+
 # cspell:ignore jscoverage pids stylelintcache wscript
