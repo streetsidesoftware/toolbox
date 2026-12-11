@@ -58,6 +58,7 @@ export function setPackageRepository(packageJson: PackageJson, filePath: string)
   const directory = Path.relative(REPO_ROOT_DIR, Path.dirname(filePath)).replaceAll('\\', '/');
   packageJson.repository = {
     type: 'git',
+    // npm's provenance check needs this to match the repo the build ran in.
     url: REPOSITORY_GIT_URL,
     directory,
   };
