@@ -16,8 +16,8 @@
   ],
   "scripts": {
     "build": "tsdown",
-    "clean": "shx rm -rf dist coverage",
-    "coverage": "shx mkdir -p coverage && node --experimental-config-file=../../.config/coverage.json --test \"src/**/!(*.no-coverage).test.ts\"",
+    "clean": "shx rm -rf dist coverage.lcov",
+    "coverage": "node --experimental-config-file=../../.config/coverage.json --test \"src/**/!(*.no-coverage).test.ts\"",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"
   }

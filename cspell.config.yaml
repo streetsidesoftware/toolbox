@@ -21,6 +21,7 @@ ignorePaths:
   - .claude/worktrees
   - pnpm-lock.yaml
   - '**/*.log'
+  - '**/*.lcov'
   - CHANGELOG.md
   - .git/!(hooks,COMMIT_EDITMSG)
 words:
