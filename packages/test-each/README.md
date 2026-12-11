@@ -178,7 +178,7 @@ testEach`
 
 <!--- @@inject-end: examples/options.test.ts --->
 
-To skip or mark a single row of `testEach`, call the test context instead, such as `t.skip()`.
+To skip or mark a single row of `testEach`, call the [test context](#test-context) instead, such as `t.skip()`.
 
 ### Errors
 
