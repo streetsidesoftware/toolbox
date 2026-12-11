@@ -2,7 +2,7 @@ import { SuiteContext, TestContext, TestOptions } from "node:test";
 /**
  * One row of a table, by column name.
  *
- * It is `any`, as in vitest, so a test that passes no row type can use the columns or annotate the row.
+ * It is `any`, as in vitest, so when no row type is passed, a test can use the columns as they are or annotate the row.
  */
 type Row = any;
 /** Registers one `node:test` test per row. */
