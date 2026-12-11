@@ -1,10 +1,18 @@
-import { SuiteContext, TestContext } from "node:test";
+import { SuiteContext, TestContext, TestOptions } from "node:test";
 /** One row of a table, by column name. */
 type Row = Record<string, unknown>;
 /** Registers one `node:test` test per row. */
-type EachTest = <R = Row>(title: string, fn: (row: R, t: TestContext) => void | Promise<void>) => void;
+interface EachTest {
+  <R = Row>(title: string, fn: EachTestFn<R>): void;
+  <R = Row>(title: string, options: TestOptions, fn: EachTestFn<R>): void;
+}
 /** Registers one `node:test` suite per row. */
-type EachSuite = <R = Row>(title: string, fn: (row: R, s: SuiteContext) => void | Promise<void>) => void;
+interface EachSuite {
+  <R = Row>(title: string, fn: EachSuiteFn<R>): void;
+  <R = Row>(title: string, options: TestOptions, fn: EachSuiteFn<R>): void;
+}
+type EachTestFn<R> = (row: R, t: TestContext) => void | Promise<void>;
+type EachSuiteFn<R> = (row: R, s: SuiteContext) => void | Promise<void>;
 /**
  * Register one `test` per row of a table written as a tagged template, like vitest's `test.each`.
  *
@@ -17,6 +25,9 @@ type EachSuite = <R = Row>(title: string, fn: (row: R, s: SuiteContext) => void 
  * - A `$name` that isn't a column stays as written.
  *
  * The test function gets the row and the test context.
+ *
+ * To pass `node:test` options, such as `timeout` or `skip`, put them between the title and the test function. They
+ * apply to the test of every row.
  *
  * For one `describe` suite per row, use {@link describeEach}.
  *
@@ -44,6 +55,9 @@ export declare function testEach(strings: TemplateStringsArray, ...values: unkno
  * - A `$name` that isn't a column stays as written.
  *
  * The suite function gets the row and the suite context.
+ *
+ * To pass `node:test` options, such as `concurrency` or `skip`, put them between the title and the suite function.
+ * They apply to the suite of every row.
  *
  * For one `test` per row, use {@link testEach}.
  *

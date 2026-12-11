@@ -14,6 +14,9 @@ import { inspect } from "node:util";
 *
 * The test function gets the row and the test context.
 *
+* To pass `node:test` options, such as `timeout` or `skip`, put them between the title and the test function. They
+* apply to the test of every row.
+*
 * For one `describe` suite per row, use {@link describeEach}.
 *
 * @example
@@ -29,8 +32,9 @@ import { inspect } from "node:util";
 */
 function testEach(strings, ...values) {
 	const rows = parseTable("testEach", strings, values);
-	return (title, fn) => {
-		for (const row of rows) test(formatTitle(title, row), (t) => fn(row, t));
+	return (title, ...args) => {
+		const [options, fn] = splitArgs(args);
+		for (const row of rows) test(formatTitle(title, row), options, (t) => fn(row, t));
 	};
 }
 /**
@@ -45,6 +49,9 @@ function testEach(strings, ...values) {
 * - A `$name` that isn't a column stays as written.
 *
 * The suite function gets the row and the suite context.
+*
+* To pass `node:test` options, such as `concurrency` or `skip`, put them between the title and the suite function.
+* They apply to the suite of every row.
 *
 * For one `test` per row, use {@link testEach}.
 *
@@ -65,9 +72,13 @@ function testEach(strings, ...values) {
 */
 function describeEach(strings, ...values) {
 	const rows = parseTable("describeEach", strings, values);
-	return (title, fn) => {
-		for (const row of rows) describe(formatTitle(title, row), (s) => fn(row, s));
+	return (title, ...args) => {
+		const [options, fn] = splitArgs(args);
+		for (const row of rows) describe(formatTitle(title, row), options, (s) => fn(row, s));
 	};
+}
+function splitArgs(args) {
+	return args.length === 1 ? [void 0, args[0]] : args;
 }
 function parseTable(name, strings, values) {
 	const columns = parseColumns(name, strings);
