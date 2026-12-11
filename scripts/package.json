@@ -32,6 +32,7 @@
     "@streetsidesoftware/placeholders": "workspace:*"
   },
   "devDependencies": {
+    "@streetsidesoftware/test-each": "workspace:*",
     "@types/mdast": "^4.0.4",
     "mdast-util-from-markdown": "^2.1.0",
     "oxc-parser": "^0.160.0",

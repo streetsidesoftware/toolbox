@@ -313,6 +313,9 @@ importers:
         specifier: workspace:*
         version: link:../packages/placeholders
     devDependencies:
+      '@streetsidesoftware/test-each':
+        specifier: workspace:*
+        version: link:../packages/test-each
       '@types/mdast':
         specifier: ^4.0.4
         version: 4.0.4
