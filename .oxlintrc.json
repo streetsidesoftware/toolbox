@@ -8,7 +8,13 @@
     "builtin": true,
     "node": true
   },
-  "ignorePatterns": ["**/dist/**", "**/coverage/**", "**/node_modules/**", ".claude/worktrees/**"],
+  "ignorePatterns": [
+    "**/dist/**",
+    "packages/test-each/lib/**",
+    "**/coverage/**",
+    "**/node_modules/**",
+    ".claude/worktrees/**"
+  ],
   "rules": {
     // The ESLint and typescript-eslint recommended rules that oxlint doesn't put in `correctness`.
     "no-array-constructor": "error",
