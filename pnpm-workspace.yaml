@@ -24,3 +24,9 @@ trustPolicy: no-downgrade
 
 trustPolicyExclude:
   - semver@5.7.2
+
+# Keeps the Node range in the root's `devEngines`. Without it, `pnpm up` pins that range to the newest Node, and pnpm
+# then warns on every other version. Run `pnpm up node` to update it on purpose.
+update:
+  ignoreDeps:
+    - node
