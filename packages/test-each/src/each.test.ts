@@ -128,7 +128,7 @@ describe('testEach', () => {
     a    | b    | sum
     ${1} | ${2} | ${3}
     ${2} | ${3} | ${5}
-  `('$a + $b', ({ a, b, sum }: { a: number; b: number; sum: number }, t) => {
+  `('$a + $b', ({ a, b, sum }, t) => {
     assert.equal(a + b, sum);
     seen.push(t.name);
   });
@@ -161,7 +161,7 @@ describe('testEach', () => {
     a
     ${1}
     ${2}
-  `('skips $a', { skip: 'passed as an option' }, ({ a }: { a: number }) => {
+  `('skips $a', { skip: 'passed as an option' }, ({ a }) => {
     skipped.push(a);
   });
 
@@ -181,7 +181,7 @@ describe('describeEach', () => {
     name     | input
     ${'one'} | ${1}
     ${'two'} | ${2}
-  `('$name', ({ input }: { name: string; input: number }, s) => {
+  `('$name', ({ input }, s) => {
     test('runs inside the suite', () => {
       seen.push([s.name, input]);
     });
@@ -212,7 +212,7 @@ describe('describeEach', () => {
     a
     ${1}
     ${2}
-  `('skips $a', { skip: 'passed as an option' }, ({ a }: { a: number }) => {
+  `('skips $a', { skip: 'passed as an option' }, ({ a }) => {
     skipped.push(a);
     test('would run inside the suite', () => {
       skipped.push(a);
