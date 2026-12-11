@@ -18,12 +18,8 @@ How the packages in this repo are built, tested, and packaged for npm.
   `tsconfig.json` extending it. There's intentionally no root `tsconfig.json`.
 - **Node's built-in test runner runs the tests.** Each package's `test` script is
   `node --test "src/**/*.test.ts"`, with `node:test` and `node:assert/strict`. Don't add vitest, jest, or another
-  test framework. Its `coverage` script runs the same tests with Node's built-in coverage, limited to the package's
-  own `src/` files, without the tests and test helpers. It prints a table and writes `coverage/lcov.info`. It skips
-  `*.no-coverage.test.ts` files: put a test there when it would distort the report, such as one that loads a second
-  copy of the package, which Node reports as duplicate files. Our own `@streetsidesoftware/test-each` is ideal for
-  any loop that registers tests, even one over a single variable. Any package may add it as a `workspace:*`
-  devDependency.
+  test framework. Our own `@streetsidesoftware/test-each` is ideal for any loop that registers tests, even one over a
+  single variable. Any package may add it as a `workspace:*` devDependency.
 - **Tools are root dev dependencies.** `tsdown`, `typescript` and `shx` are declared once at the root and
   resolve into packages through Node's ancestor `node_modules` lookup, which works even with
   `nodeLinker: isolated`.

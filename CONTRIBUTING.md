@@ -10,8 +10,8 @@ This repo holds small tools and libraries shared across Street Side Software's r
 - **Set up:** `pnpm install`, then `pnpm run build` and `pnpm test`.
 - **Add a package:** follow "New packages" in [releasing](docs/releasing.md). New packages start private.
 - **Before a PR:** `pnpm run lint` (auto-fixes), then `pnpm run build`, `pnpm run typecheck`, `pnpm test`,
-  `pnpm run lint-ci` (a read-only lint) and `pnpm run spell`. CI runs all but `lint`, plus `pnpm run coverage`,
-  with `lint-ci` and `spell` in a separate workflow.
+  `pnpm run lint-ci` (a read-only lint) and `pnpm run spell`. CI runs all but `lint`, with `lint-ci` and `spell` in
+  a separate workflow.
   On a PR, the autofix.ci workflow pushes what the fixers can fix; the `no-autofix` label turns it off.
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/). Use `feat:` only for a new
   capability, and `fix:` for any other change to a published package's behavior. A change with no behavior
@@ -46,7 +46,6 @@ pnpm install
 pnpm run build       # pnpm -r run build     — tsdown, per package
 pnpm run typecheck   # pnpm -r run typecheck — tsc --noEmit, per package
 pnpm test            # pnpm -r run test      — node --test, per package, then typecheck
-pnpm run coverage    # pnpm -r run coverage  — the tests, with a coverage table and coverage/lcov.info
 pnpm run lint        # fix-package-json + oxlint --fix + prettier --write
 pnpm run lint-ci     # read-only lint, what CI runs
 pnpm run spell       # cspell, as CI runs it
