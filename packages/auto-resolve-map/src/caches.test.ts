@@ -25,13 +25,13 @@ const keyB = { id: 'b' };
 const one: Value = { n: 1 };
 const two: Value = { n: 2 };
 
-describeEach`
+describeEach<{ CacheClass: CacheClass }>`
   CacheClass
   ${AutoResolveCache satisfies CacheClass}
   ${AutoResolveWeakCache satisfies CacheClass}
   ${StrongWeakCache satisfies CacheClass}
   ${WeakWeakCache satisfies CacheClass}
-`('$CacheClass.name', ({ CacheClass }: { CacheClass: CacheClass }) => {
+`('$CacheClass.name', ({ CacheClass }) => {
   test('starts at 0, also with entries', () => {
     const cache = new CacheClass([[keyA, one]]);
     assert.equal(cache.has(keyA), true);
@@ -132,42 +132,36 @@ describeEach`
   });
 });
 
-testEach`
+testEach<{ CacheClass: StrongValueCacheClass }>`
   CacheClass
   ${AutoResolveCache satisfies StrongValueCacheClass}
   ${AutoResolveWeakCache satisfies StrongValueCacheClass}
-`(
-  '$CacheClass.name counts finding a stored undefined as a hit',
-  ({ CacheClass }: { CacheClass: StrongValueCacheClass }) => {
-    const cache = new CacheClass<object, undefined>([[keyA, undefined]]);
-    cache.get(keyA);
-    cache.getOrInsert(keyA, undefined);
-    cache.getOrInsertComputed(keyA, () => undefined);
-    assert.deepEqual(cache.stats(), { ...noStats, hits: 3 });
-  },
-);
+`('$CacheClass.name counts finding a stored undefined as a hit', ({ CacheClass }) => {
+  const cache = new CacheClass<object, undefined>([[keyA, undefined]]);
+  cache.get(keyA);
+  cache.getOrInsert(keyA, undefined);
+  cache.getOrInsertComputed(keyA, () => undefined);
+  assert.deepEqual(cache.stats(), { ...noStats, hits: 3 });
+});
 
-testEach`
+testEach<{ CacheClass: CacheClass }>`
   CacheClass
   ${StrongWeakCache satisfies CacheClass}
   ${WeakWeakCache satisfies CacheClass}
-`(
-  '$CacheClass.name counts looking up a released value as a miss',
-  async ({ CacheClass }: { CacheClass: CacheClass }) => {
-    const cache = new CacheClass<object, Value>();
-    cache.set(keyA, { n: 3 });
-    assert.ok(await releaseUntil(() => !cache.has(keyA)));
-    cache.get(keyA);
-    cache.getOrInsertComputed(keyA, () => one);
-    assert.deepEqual(cache.stats(), { ...noStats, sets: 1, misses: 2, resolved: 1 });
-  },
-);
+`('$CacheClass.name counts looking up a released value as a miss', async ({ CacheClass }) => {
+  const cache = new CacheClass<object, Value>();
+  cache.set(keyA, { n: 3 });
+  assert.ok(await releaseUntil(() => !cache.has(keyA)));
+  cache.get(keyA);
+  cache.getOrInsertComputed(keyA, () => one);
+  assert.deepEqual(cache.stats(), { ...noStats, sets: 1, misses: 2, resolved: 1 });
+});
 
-testEach`
+testEach<{ CacheClass: CacheClass }>`
   CacheClass
   ${AutoResolveWeakCache satisfies CacheClass}
   ${WeakWeakCache satisfies CacheClass}
-`("$CacheClass.name doesn't count a call with a key it can't store", ({ CacheClass }: { CacheClass: CacheClass }) => {
+`("$CacheClass.name doesn't count a call with a key it can't store", ({ CacheClass }) => {
   const cache = new CacheClass<object, Value>();
   const badKey = 'a' as unknown as object;
   assert.throws(() => cache.getOrInsert(badKey, one), TypeError);
@@ -177,11 +171,11 @@ testEach`
 });
 
 describe('looping', () => {
-  testEach`
+  testEach<{ CacheClass: StrongKeyCacheClass }>`
     CacheClass
     ${AutoResolveCache satisfies StrongKeyCacheClass}
     ${StrongWeakCache satisfies StrongKeyCacheClass}
-  `("$CacheClass.name doesn't count it", ({ CacheClass }: { CacheClass: StrongKeyCacheClass }) => {
+  `("$CacheClass.name doesn't count it", ({ CacheClass }) => {
     const cache = new CacheClass([[keyA, one]]);
     cache.forEach(() => {});
     assert.equal([...cache].length + [...cache.values()].length + [...cache.keys()].length + cache.size, 4);
