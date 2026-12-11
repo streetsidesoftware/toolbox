@@ -282,13 +282,12 @@ describeEach<{ MapClass: WeakKeyMapClass }>`
     ${Symbol.for('registered')}
   `('rejects $badKey as a key before calling the callback', ({ badKey }) => {
     const map = new MapClass<Key, Value>();
-    const key = badKey as Key;
-    assert.throws(() => map.getOrInsertComputed(key, () => assert.fail()), TypeError);
-    assert.throws(() => map.getOrInsert(key, one), TypeError);
-    assert.throws(() => map.set(key, one), TypeError);
-    assert.equal(map.has(key), false);
-    assert.equal(map.get(key), undefined);
-    assert.equal(map.delete(key), false);
+    assert.throws(() => map.getOrInsertComputed(badKey, () => assert.fail()), TypeError);
+    assert.throws(() => map.getOrInsert(badKey, one), TypeError);
+    assert.throws(() => map.set(badKey, one), TypeError);
+    assert.equal(map.has(badKey), false);
+    assert.equal(map.get(badKey), undefined);
+    assert.equal(map.delete(badKey), false);
   });
 
   testEach`
