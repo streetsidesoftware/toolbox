@@ -15,7 +15,8 @@ How the packages in this repo are built, tested, and packaged for npm.
 
 - **tsdown builds each package's `dist/`.** Every option except `entry` lives once in
   `.config/tsdown.config.ts`. Each package's `tsdown.config.ts` is just `mergeConfig(base, { entry: [...] })`.
-  Put new shared build options in the base, not in a package.
+  Put new shared build options in the base, not in a package. The one exception is test-each, which builds into
+  a committed `lib/`, so other packages' tests can import it without a build step.
 - **TypeScript only type-checks** (`tsc --noEmit`). It never emits.
 - **No project references.** `tsconfig.base.json` sets `noEmit: true`, and each package has its own flat
   `tsconfig.json` extending it. There's intentionally no root `tsconfig.json`.

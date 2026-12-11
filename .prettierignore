@@ -1,5 +1,6 @@
 node_modules/
 dist/
+packages/test-each/lib/
 CHANGELOG.md
 coverage/
 pnpm-lock.yaml
