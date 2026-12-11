@@ -1,10 +1,18 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { describe, test } from 'node:test';
+import { describe } from 'node:test';
 import { fileURLToPath } from 'node:url';
+
+import { testEach } from '@streetsidesoftware/test-each';
 
 const script = fileURLToPath(new URL('read.ts', import.meta.url));
 const name = 'ENV_TOOLKIT_DENO_VAR';
+
+interface FlagsRow {
+  flags: string[];
+  canRead: boolean;
+  value: string | null;
+}
 
 /** Run `read.ts` under Deno with the given permission flags, and return what it printed for the variable named `variable`. */
 function runDeno(flags: string[], variable = name): unknown {
@@ -19,23 +27,24 @@ function runDeno(flags: string[], variable = name): unknown {
 }
 
 describe('under Deno', () => {
-  const cases = [
-    { flags: [], canRead: false, value: null },
-    { flags: [`--allow-env=${name}`], canRead: true, value: 'value' },
-    { flags: ['--allow-env'], canRead: true, value: 'value' },
-    { flags: [`--deny-env=${name}`], canRead: false, value: null },
-    { flags: ['--allow-env', `--deny-env=${name}`], canRead: false, value: null },
-  ];
+  testEach`
+    flags                                       | canRead  | value
+    ${[]}                                       | ${false} | ${null}
+    ${[`--allow-env=${name}`]}                  | ${true}  | ${'value'}
+    ${['--allow-env']}                          | ${true}  | ${'value'}
+    ${[`--deny-env=${name}`]}                   | ${false} | ${null}
+    ${['--allow-env', `--deny-env=${name}`]}    | ${false} | ${null}
+  `('flags: $flags', ({ flags, canRead, value }: FlagsRow) => {
+    assert.deepEqual(runDeno(flags), { canRead, value });
+  });
 
-  for (const { flags, canRead, value } of cases) {
-    test(`flags: ${flags.join(' ') || 'none'}`, () => {
-      assert.deepEqual(runDeno(flags), { canRead, value });
-    });
-  }
-
-  for (const variable of ['constructor', 'toString', 'hasOwnProperty', '__proto__']) {
-    test(`a name of an Object.prototype property is undefined: ${variable}`, () => {
-      assert.deepEqual(runDeno(['--allow-env'], variable), { canRead: true, value: null });
-    });
-  }
+  testEach`
+    variable
+    ${'constructor'}
+    ${'toString'}
+    ${'hasOwnProperty'}
+    ${'__proto__'}
+  `('a name of an Object.prototype property is undefined: $variable', ({ variable }: { variable: string }) => {
+    assert.deepEqual(runDeno(['--allow-env'], variable), { canRead: true, value: null });
+  });
 });
