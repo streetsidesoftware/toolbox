@@ -32,8 +32,9 @@ testEach`
 
 ### Test context
 
-The test function also gets the `node:test` `TestContext` as its second argument. Each row has its own test, so a call
-on the context affects only that row. For example, mark a row with a known gap as todo:
+The test function also gets the `node:test` `TestContext` as its second argument. Each row has its own test, so what
+you do through the context, such as `t.todo()`, `t.skip()`, `t.diagnostic()` or the mocks from `t.mock`, applies only to
+that row. For example, mark a row with a known gap as todo:
 
 ```ts
 import assert from 'node:assert/strict';
@@ -52,9 +53,8 @@ testEach`
 // ⚠ parse '1,5' # decimal comma
 ```
 
-A todo row still runs, but its failure doesn't fail the run.
-
-Other calls on the context also apply to one row, such as `t.skip()`, `t.diagnostic()` and the mocks from `t.mock`.
+A todo row still runs, but its failure doesn't fail the run. Older versions of Node.js show the row with ✖ instead of
+⚠, but still count it as todo.
 
 ### `describeEach`
 
