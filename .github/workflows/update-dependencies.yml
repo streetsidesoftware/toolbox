@@ -45,8 +45,9 @@ jobs:
       - uses: ./.github/actions/setup
 
       # Covers the workspace root too.
+      # `!node` keeps the Node range in the root's `devEngines`, which `pnpm up` would pin to the newest version.
       - name: Update the dependencies
-        run: pnpm -r up
+        run: pnpm -r up '!node'
 
       # The build writes each package's `exports`, which a new tsdown may change.
       - name: Build
