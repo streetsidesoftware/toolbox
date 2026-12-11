@@ -24,7 +24,7 @@ How the packages in this repo are built, tested, and packaged for npm.
   resolve into packages through Node's ancestor `node_modules` lookup, which works even with
   `nodeLinker: isolated`.
 
-## What gets published
+## Dependencies
 
 - **Keep production dependencies few.** Be conservative about adding a `dependencies` entry, and check its
   license first by [dependency licenses](./dependency-licenses.md).

@@ -12,7 +12,8 @@ export default defineConfig({
   // The build writes package.json's `exports`, and `bin` for a package that has one, from `entry`, so every
   // published `src/*.ts` file must be an entry.
   exports: true,
-  // Fail the build if it would copy anything from node_modules, code or types, into the build output. A package's
+  // Fail the build if it would copy anything from node_modules, code or types, into the build output. tsdown would
+  // otherwise copy in a dev dependency's types that a public type reaches, such as `@types/mdast`. So a package's
   // public types use only its production dependencies, or its own copy of a third-party type, checked with
   // `satisfies` in a test.
   deps: { onlyBundle: [] },
