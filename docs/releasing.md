@@ -64,11 +64,7 @@ hand, as an alpha, and CI publishes every version after it, starting with `1.0.0
   the root `README.md` like any other package.
 - Keep `files` as `["dist", "!dist/**/*.map"]`, and every published `src/*.ts` file in `tsdown.config.ts`'s `entry`.
   The build writes `exports` from it. See [build and packaging](./build-and-packaging.md).
-- Fill in the `README.md` for someone installing the package from npm, with absolute `https://` links only.
-- The README ends with a `## Support Future Development` section with empty inject markers for
-  `../../static/sponsor.md` and `../../static/footer.md`. Leave them empty, and don't run `pnpm run build:readme` in
-  the package's PR: it also rewrites the root `README.md` table and `static/packages.csv`, which conflicts with other
-  PRs. The Update READMEs workflow fills them in after the merge.
+- Write the `README.md` following [READMEs](./readmes.md), which says what to leave out of a new package's PR.
 - Run `pnpm run lint`.
 - Merge it. The Update Release Please Config workflow then opens a `chore:` PR that adds the package at
   `0.0.1-alpha.0`. Merge that too.
