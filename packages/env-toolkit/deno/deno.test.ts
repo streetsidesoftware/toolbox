@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url';
 const script = fileURLToPath(new URL('read.ts', import.meta.url));
 const name = 'ENV_TOOLKIT_DENO_VAR';
 
-/** Run `read.ts` under Deno with the given permission flags, and return what it printed. */
-function runDeno(flags: string[]): unknown {
-  const result = spawnSync('deno', ['run', '--no-config', '--no-prompt', ...flags, script], {
+/** Run `read.ts` under Deno with the given permission flags, and return what it printed for the variable named `variable`. */
+function runDeno(flags: string[], variable = name): unknown {
+  const result = spawnSync('deno', ['run', '--no-config', '--no-prompt', ...flags, script, variable], {
     encoding: 'utf8',
     env: { ...process.env, [name]: 'value' },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -30,6 +30,12 @@ describe('under Deno', () => {
   for (const { flags, canRead, value } of cases) {
     test(`flags: ${flags.join(' ') || 'none'}`, () => {
       assert.deepEqual(runDeno(flags), { canRead, value });
+    });
+  }
+
+  for (const variable of ['constructor', 'toString', 'hasOwnProperty', '__proto__']) {
+    test(`a name of an Object.prototype property is undefined: ${variable}`, () => {
+      assert.deepEqual(runDeno(['--allow-env'], variable), { canRead: true, value: null });
     });
   }
 });

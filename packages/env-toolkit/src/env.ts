@@ -21,7 +21,10 @@ type GlobalWithDeno = typeof globalThis & { Deno?: DenoRuntime };
  * // '/home/user', or undefined when HOME is unset or Deno refuses access
  */
 export function getEnv(name: string): string | undefined {
-  return canReadEnv(name) ? process.env[name] : undefined;
+  if (!canReadEnv(name)) return undefined;
+  // When no variable is set, a name such as `constructor` reads a property of `Object.prototype` instead.
+  const value = process.env[name];
+  return typeof value === 'string' ? value : undefined;
 }
 
 /**
