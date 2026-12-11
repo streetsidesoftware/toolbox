@@ -13,10 +13,6 @@ import type { NewPackageOptions } from './new-package.ts';
 import type { PackageJson } from './package-json-util.ts';
 import { readPackageJson, ROOT_PACKAGE_JSON_FILE } from './package-json-util.ts';
 
-interface DescriptionRow {
-  description: string | undefined;
-}
-
 describe('validatePackageName', () => {
   testEach`
     name
@@ -24,7 +20,7 @@ describe('validatePackageName', () => {
     ${'unindent'}
     ${'test-each'}
     ${'v2-utils'}
-  `('accepts the lowercase hyphenated name $name', ({ name }: { name: string }) => {
+  `('accepts the lowercase hyphenated name $name', ({ name }) => {
     validatePackageName(name);
   });
 
@@ -40,7 +36,7 @@ describe('validatePackageName', () => {
     ${'a.b'}
     ${'@streetsidesoftware/a'}
     ${'../a'}
-  `('rejects $name', ({ name }: { name: string }) => {
+  `('rejects $name', ({ name }) => {
     assert.throws(() => validatePackageName(name), /Invalid package name/);
   });
 });
@@ -67,12 +63,9 @@ describe('privateDescription', () => {
     ${''}
     ${'   '}
     ${'-- Private until verified'}
-  `(
-    'falls back to the default when missing, blank or only the suffix: $description',
-    ({ description }: DescriptionRow) => {
-      assert.equal(privateDescription(description), DEFAULT);
-    },
-  );
+  `('falls back to the default when missing, blank or only the suffix: $description', ({ description }) => {
+    assert.equal(privateDescription(description), DEFAULT);
+  });
 });
 
 describe('newPackageFiles', async () => {
@@ -121,18 +114,15 @@ describe('newPackageFiles', async () => {
     description
     ${'Does a.'}
     ${'Does a. -- Private until verified'}
-  `(
-    'appends the private suffix to a given description, once: $description',
-    async ({ description }: { description: string }) => {
-      assert.equal(await substituteOne('{@ description @}', 'a', { description }), 'Does a. -- Private until verified');
-    },
-  );
+  `('appends the private suffix to a given description, once: $description', async ({ description }) => {
+    assert.equal(await substituteOne('{@ description @}', 'a', { description }), 'Does a. -- Private until verified');
+  });
 
   testEach`
     description
     ${''}
     ${'   '}
-  `('a blank description falls back to the default: $description', async ({ description }: { description: string }) => {
+  `('a blank description falls back to the default: $description', async ({ description }) => {
     assert.equal(
       await substituteOne('{@ description @}', 'a', { description }),
       'TODO: describe the package. -- Private until verified',
