@@ -288,15 +288,17 @@ describeEach`
     assert.equal(map.delete(key), false);
   });
 
-  test('accepts functions and non-registered symbols as keys', () => {
+  testEach`
+    kind                          | key
+    ${'a function'}               | ${() => {}}
+    ${'a non-registered symbol'}  | ${Symbol('key')}
+  `('accepts $kind as a key', ({ key }: { kind: string; key: WeakKey }) => {
     const map = new MapClass<WeakKey, Value>();
-    for (const key of [() => {}, Symbol('key')]) {
-      assert.equal(
-        map.getOrInsertComputed(key, () => one),
-        one,
-      );
-      assert.equal(map.get(key), one);
-    }
+    assert.equal(
+      map.getOrInsertComputed(key, () => one),
+      one,
+    );
+    assert.equal(map.get(key), one);
   });
 });
 
