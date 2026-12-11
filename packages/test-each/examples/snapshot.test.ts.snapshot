@@ -1,0 +1,19 @@
+exports[`parse '/home/user/notes.txt' 1`] = `
+{
+  "root": "/",
+  "dir": "/home/user",
+  "base": "notes.txt",
+  "ext": ".txt",
+  "name": "notes"
+}
+`;
+
+exports[`parse 'archive.tar.gz' 1`] = `
+{
+  "root": "",
+  "dir": "",
+  "base": "archive.tar.gz",
+  "ext": ".gz",
+  "name": "archive.tar"
+}
+`;

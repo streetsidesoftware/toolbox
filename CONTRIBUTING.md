@@ -9,15 +9,25 @@ This repo holds small tools and libraries shared across Street Side Software's r
 
 - **Set up:** `pnpm install`, then `pnpm run build` and `pnpm test`.
 - **Add a package:** follow "New packages" in [releasing](docs/releasing.md). New packages start private.
-- **Before a PR:** `pnpm run build`, `pnpm run typecheck`, `pnpm run lint` (auto-fixes), `pnpm test`. CI runs
-  `build`, `typecheck`, `test`, and `coverage`, plus `pnpm run lint-ci` (a read-only lint) in a separate workflow.
+- **Before a PR:** `pnpm run lint` (auto-fixes), then `pnpm run build`, `pnpm run typecheck`, `pnpm test`,
+  `pnpm run lint-ci` (a read-only lint) and `pnpm run spell`. CI runs all but `lint`, plus `pnpm run coverage`,
+  with `lint-ci` and `spell` in a separate workflow.
   On a PR, the autofix.ci workflow pushes what the fixers can fix; the `no-autofix` label turns it off.
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/). Use `feat:` only for a new
   capability, and `fix:` for any other change to a published package's behavior. A change with no behavior
   change is `refactor:`, and everything else is `chore:`, `docs:`, etc.
 - **Comments and JSDoc:** follow [writing comments and JSDoc](docs/writing-comments.md).
+- **READMEs:** follow [READMEs](docs/readmes.md).
 - **Terms:** use the words in the [glossary](docs/glossary.md).
 - **PR descriptions:** short, with a `## Summary` that stands on its own.
+
+## Style
+
+- Source code uses explicit escape sequences, such as `\u2028` and `\t`, not literal invisible or non-printing
+  characters, including inside string and regex literals. The one exception, a zero-width space in a comment, is in
+  [writing comments and JSDoc](docs/writing-comments.md).
+- In a README, JSDoc and any other text users read, don't start a sentence with a code span; lead with a word
+  instead. A list item or a `@param` description may start with code.
 
 The rest of this file is the full reference, written mainly for coding agents.
 
@@ -26,12 +36,8 @@ The rest of this file is the full reference, written mainly for coding agents.
 
 ## Workspace layout
 
-- `packages/*` — published packages, one per directory. Create a new one with `pnpm run new-package <name>`.
-- `internal/*` — private `@internal/*` packages used only inside this repo. Never published.
-- `scripts/` — `@internal/scripts`, the repo maintenance CLIs: `fix-package-json` for lint, `new-package`, and the
-  release scripts described in [releasing](docs/releasing.md).
-
-See [build and packaging](docs/build-and-packaging.md) for the toolchain (tsdown, `tsc --noEmit`, `node --test`).
+See [build and packaging](docs/build-and-packaging.md) for the workspace layout and the toolchain (tsdown,
+`tsc --noEmit`, `node --test`).
 
 ## Getting started
 
@@ -58,14 +64,17 @@ node --test --test-name-pattern='same line' src/unindent.test.ts
 
 ## Before submitting a pull request
 
+Once you're done making changes, run `pnpm run lint` from the repo root. It auto-fixes what it can. Then run:
+
 ```sh
 pnpm run build
 pnpm run typecheck
-pnpm run lint
 pnpm test
+pnpm run lint-ci
+pnpm run spell
 ```
 
-All of the above run in CI and must pass.
+All of these run in CI and must pass.
 
 ## Commits & pull requests
 
@@ -101,8 +110,8 @@ This repo's release notes span every `packages/*` package in one PR (see `releas
 — e.g. `feat(unindent): add indent` — so a reader can tell which package a
 changelog line is about.
 
-If a PR merges under the wrong type, correct the entry after the fact with a `BEGIN_COMMIT_OVERRIDE` block in
-the merged PR's body, rather than rewriting history.
+If a PR merges under the wrong type, see
+[fixing a changelog entry after merge](docs/releasing.md#fixing-a-changelog-entry-after-merge).
 
 ### PR descriptions
 
