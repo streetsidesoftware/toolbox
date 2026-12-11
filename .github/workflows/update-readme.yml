@@ -56,6 +56,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm run update:static
 
+      # build:readme runs inject-markdown twice. inject-markdown doesn't order files by what they inject
+      # (https://github.com/streetsidesoftware/inject-markdown/issues/930), so the second run picks up READMEs the
+      # first one changed. A change three levels deep can still need another run, which this workflow makes.
       - name: Update the READMEs
         run: pnpm run build:readme
 
