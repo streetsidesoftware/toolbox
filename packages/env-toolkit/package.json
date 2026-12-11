@@ -29,6 +29,9 @@
     "test:deno": "node --test \"deno/*.test.ts\"",
     "typecheck": "tsc --noEmit"
   },
+  "devDependencies": {
+    "@streetsidesoftware/test-each": "workspace:*"
+  },
   "engines": {
     "node": ">=22.18.0"
   }
