@@ -55,7 +55,7 @@ hand, as an alpha, and CI publishes every version after it, starting with `1.0.0
   is private, which only keeps it off npm until it's verified. It's still public in this repo and listed in
   the root `README.md` like any other package.
 - Keep `files` as the template sets it, and every published `src/*.ts` file in `tsdown.config.ts`'s `entry`.
-- Write the `README.md` following [READMEs](./readmes.md), which says what to leave out of a new package's PR.
+- Write the `README.md` following [READMEs](./README.md), which says what to leave out of a new package's PR.
 - Run `pnpm run lint`.
 - Merge it. The Update Release Please Config workflow then opens a `chore:` PR that adds the package. Merge
   that too.
