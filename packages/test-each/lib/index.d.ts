@@ -3,18 +3,19 @@ import { SuiteContext, TestContext, TestOptions } from "node:test";
  * One row of a table, by column name.
  *
  * Its values are `any`, as in vitest, so a test can use a column without declaring its type. To have TypeScript check
- * the columns, annotate the row in the test function.
+ * the columns, pass the row's type to `testEach` or `describeEach`, as in `testEach<{ a: number }>`.
  */
 type Row = Record<string, any>;
+type AnyRow = any;
 /** Registers one `node:test` test per row. */
-interface EachTest {
-  <R = Row>(title: string, fn: EachTestFn<R>): void;
-  <R = Row>(title: string, options: TestOptions, fn: EachTestFn<R>): void;
+interface EachTest<R = AnyRow> {
+  (title: string, fn: EachTestFn<R>): void;
+  (title: string, options: TestOptions, fn: EachTestFn<R>): void;
 }
 /** Registers one `node:test` suite per row. */
-interface EachSuite {
-  <R = Row>(title: string, fn: EachSuiteFn<R>): void;
-  <R = Row>(title: string, options: TestOptions, fn: EachSuiteFn<R>): void;
+interface EachSuite<R = AnyRow> {
+  (title: string, fn: EachSuiteFn<R>): void;
+  (title: string, options: TestOptions, fn: EachSuiteFn<R>): void;
 }
 type EachTestFn<R> = (row: R, t: TestContext) => void | Promise<void>;
 type EachSuiteFn<R> = (row: R, s: SuiteContext) => void | Promise<void>;
@@ -29,7 +30,8 @@ type EachSuiteFn<R> = (row: R, s: SuiteContext) => void | Promise<void>;
  * - A path such as `$user.name` reads a property of the value.
  * - A `$name` that isn't a column stays as written.
  *
- * The test function gets the row and the test context.
+ * The test function gets the row and the test context. To have TypeScript check the row, pass its type, as in
+ * `testEach<{ a: number }>`.
  *
  * To pass `node:test` options, such as `timeout` or `skip`, put them between the title and the test function. They
  * apply to the test of every row.
@@ -47,7 +49,7 @@ type EachSuiteFn<R> = (row: R, s: SuiteContext) => void | Promise<void>;
  * // ✔ 1 + 2
  * // ✔ 2 + 3
  */
-export declare function testEach(strings: TemplateStringsArray, ...values: unknown[]): EachTest;
+export declare function testEach<R = AnyRow>(strings: TemplateStringsArray, ...values: unknown[]): EachTest<R>;
 /**
  * Register one `describe` suite per row of a table written as a tagged template, like vitest's `describe.each`.
  *
@@ -59,7 +61,8 @@ export declare function testEach(strings: TemplateStringsArray, ...values: unkno
  * - A path such as `$user.name` reads a property of the value.
  * - A `$name` that isn't a column stays as written.
  *
- * The suite function gets the row and the suite context.
+ * The suite function gets the row and the suite context. To have TypeScript check the row, pass its type, as in
+ * `describeEach<{ a: number }>`.
  *
  * To pass `node:test` options, such as `concurrency` or `skip`, put them between the title and the suite function.
  * They apply to the suite of every row.
@@ -81,5 +84,5 @@ export declare function testEach(strings: TemplateStringsArray, ...values: unkno
  * // ▶ 'word'
  * //   ✔ round-trips
  */
-export declare function describeEach(strings: TemplateStringsArray, ...values: unknown[]): EachSuite;
+export declare function describeEach<R = AnyRow>(strings: TemplateStringsArray, ...values: unknown[]): EachSuite<R>;
 export type { EachSuite, EachTest, Row };
