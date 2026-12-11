@@ -39,7 +39,8 @@ source code, including inside string and regex literals. The one exception, a ze
 Read [Writing comments and JSDoc](docs/writing-comments.md) before writing or changing a comment. The JSDoc of an
 exported function follows stricter rules there, since users read it on hover.
 
-Tests use `node:test` and `node:assert/strict`. Don't add vitest, jest, or another test framework.
+Tests use `node:test` and `node:assert/strict`. Don't add vitest, jest, or another test framework. For table
+tests, any package may add our own `@streetsidesoftware/test-each` as a `workspace:*` devDependency.
 
 Only erasable TypeScript syntax: Node runs the `.ts` sources directly by stripping types. No `enum`,
 `namespace`, or parameter properties; use `import type` for types.
