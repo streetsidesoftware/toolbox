@@ -19,7 +19,7 @@ import {
   template,
   text,
 } from '../index.ts';
-import type { AnyContent, MDFragment, MDInline, MDInlineFragment, MDText, TemplateReplacement } from '../index.ts';
+import type { AnyContent, MDFragment, MDInline, MDInlineFragment, MDText } from '../index.ts';
 
 describe('substitutePlaceholders', () => {
   test('a placeholder with no replacement is kept, so content can be built in steps', () => {
@@ -125,7 +125,7 @@ describe('substitutePlaceholders', () => {
     ${' \t'}       | ${"' \\t'"}
   `(
     'an empty replacement alone on its line ends the paragraph, as passing it directly does: $label',
-    ({ replacement }: { replacement: TemplateReplacement }) => {
+    ({ replacement }) => {
       assert.equal(
         substitutePlaceholders(document('a', placeholder('x'), 'b'), { x: replacement }).toString(),
         'a\n\nb\n',
@@ -140,17 +140,14 @@ describe('substitutePlaceholders', () => {
     ${' c '}    | ${'a\nc\nb'}
     ${'c\n'}    | ${'a\nc\\\nb'}
     ${'\nc'}    | ${'a\\\nc\nb'}
-  `(
-    'a replacement alone on its line gives what passing it directly gives: $expected',
-    ({ replacement, expected }: { replacement: string; expected: string }) => {
-      assert.equal(document('a', replacement, 'b').toString(), `${expected}\n`);
-      assert.equal(
-        substitutePlaceholders(document('a', placeholder('x'), 'b'), { x: replacement }).toString(),
-        `${expected}\n`,
-      );
-      assert.equal(template('a\n{@ x @}\nb', { x: replacement }).toString(), expected);
-    },
-  );
+  `('a replacement alone on its line gives what passing it directly gives: $expected', ({ replacement, expected }) => {
+    assert.equal(document('a', replacement, 'b').toString(), `${expected}\n`);
+    assert.equal(
+      substitutePlaceholders(document('a', placeholder('x'), 'b'), { x: replacement }).toString(),
+      `${expected}\n`,
+    );
+    assert.equal(template('a\n{@ x @}\nb', { x: replacement }).toString(), expected);
+  });
 
   test('placeholder() follows its position', () => {
     const fruit = list(['apple', 'orange']);

@@ -36,7 +36,6 @@ import {
   template,
   text,
 } from './index.ts';
-import type { MDElement } from './index.ts';
 
 describe('element types', () => {
   testEach`
@@ -71,7 +70,7 @@ describe('element types', () => {
         ${frontmatter('a: 1')}                  | ${'frontmatter'}      | ${'frontmatter'}
         ${blockText('a')}                       | ${'fragment'}         | ${'a Markdown fragment'}
         ${template('a', {})}                    | ${'inlineFragment'}   | ${'an inline Markdown fragment'}
-    `('$type', ({ value, type, description }: { value: MDElement; type: string; description: string }) => {
+    `('$type', ({ value, type, description }) => {
     assert.equal(value.type, type);
     assert.equal(value.description, description);
   });

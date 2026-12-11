@@ -28,7 +28,7 @@ describe('blockText', () => {
         ${'a  \nb'}             | ${'a\nb'}
         ${'see {@ x @}\n\n*b*'} | ${'see {@ x @}\n\n\\*b\\*'}
         ${''}                   | ${''}
-    `('blockText($value)', ({ value, expected }: { value: string; expected: string }) => {
+    `('blockText($value)', ({ value, expected }) => {
     assert.equal(blockText(value).toString(), expected);
   });
 

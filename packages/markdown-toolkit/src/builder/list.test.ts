@@ -21,7 +21,7 @@ describe('numbered lists', () => {
     ${document(ol(['a']), listItem('b'))}                         | ${'1. a\n1. b\n'}
     ${document(listItem('a'), ol(['b'], { start: 5 }))}           | ${'5. a\n5. b\n'}
     ${document(ol(['a']), ul(['b']))}                             | ${'1. a\n\n- b\n'}
-  `('$expected', ({ value, expected }: { value: MDElement; expected: string }) => {
+  `('$expected', ({ value, expected }) => {
     assert.equal(value.toString(), expected);
   });
 
@@ -49,7 +49,7 @@ describe('numbered lists', () => {
     ${1.5}
     ${1e9}
     ${'3'}
-  `('a start that is not a whole number from 0 to 999999999: $start', ({ start }: { start: number }) => {
+  `('a start that is not a whole number from 0 to 999999999: $start', ({ start }) => {
     assert.throws(() => ol(['a'], { start }), new TypeError('a list start must be a whole number from 0 to 999999999'));
   });
 });
@@ -68,7 +68,7 @@ describe('li', () => {
     ${taskListItem('a', { checked: true })}                       | ${'- [x] a'}
     ${taskListItem('a', { checked: false })}                      | ${'- [ ] a'}
     ${taskListItem('a', list(['b']), { checked: true })}          | ${'- [x] a\n  - b'}
-  `('$expected', ({ value, expected }: { value: MDElement; expected: string }) => {
+  `('$expected', ({ value, expected }) => {
     assert.equal(value.toString(), expected);
   });
 

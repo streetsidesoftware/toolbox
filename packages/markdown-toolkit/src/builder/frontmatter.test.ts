@@ -21,15 +21,10 @@ import {
   templateDocument,
   templateFragment,
 } from '../index.ts';
-import type { MDDocument, MDElement } from '../index.ts';
+import type { MDElement } from '../index.ts';
 import { readFrontmatter } from './frontmatter.ts';
 
 const page = '---\n# AUTO-GENERATED\ntitle: CSpell\nid: cspell\n---\n\n# CSpell\n';
-
-interface ReadRow {
-  markdown: string;
-  expected: ReturnType<typeof readFrontmatter>;
-}
 
 describe('readFrontmatter', () => {
   testEach`
@@ -44,7 +39,7 @@ describe('readFrontmatter', () => {
         ${'--- \na\n---\n'}              | ${undefined}
         ${'\n---\na\n---\n'}             | ${undefined}
         ${'# H\n'}                       | ${undefined}
-    `('$markdown', ({ markdown, expected }: ReadRow) => {
+    `('$markdown', ({ markdown, expected }) => {
     assert.deepEqual(readFrontmatter(markdown), expected);
   });
 });
@@ -107,7 +102,7 @@ describe('parseDocument', () => {
         ${'after another document'}     | ${document(parseDocument('---\na: 1\n---\nA\n'), file)}    | ${'---\na: 1\n---\n\nA\n\n# T\n'}
         ${'in a list item'}             | ${document(list([[file]]))}                                | ${'- # T\n'}
         ${'in details'}                 | ${document(details('More', file))}                         | ${'<details>\n<summary>More</summary>\n\n# T\n\n</details>\n'}
-    `('$placement', ({ md, expected }: { md: MDElement; expected: string }) => {
+    `('$placement', ({ md, expected }) => {
       assert.equal(md.toString(), expected);
     });
   });
@@ -119,12 +114,6 @@ describe('parseDocument', () => {
     assert.equal(md.toString(), '---\ntitle: A *b*\n---\n\n# A \\*b\\*\n');
   });
 });
-
-interface SubstitutionRow {
-  markdown: string;
-  replacement: unknown;
-  expected: string;
-}
 
 describe("a document's frontmatter", () => {
   const file = parseDocument('---\nb: 2\n---\n\n* x\n');
@@ -139,7 +128,7 @@ describe("a document's frontmatter", () => {
         ${'templateDocument'}          | ${templateDocument('---\nt: {@ v @}\n---\n', { v: 'x' })}  | ${'t: x'}
         ${'a parsed file first'}       | ${document(file, 'Text')}                                  | ${'b: 2'}
         ${'a parsed file later'}       | ${document(heading(1, 'A'), file)}                         | ${undefined}
-    `('from $source', ({ md, expected }: { md: MDDocument; expected: string | undefined }) => {
+    `('from $source', ({ md, expected }) => {
     assert.equal(md.frontmatter, expected);
   });
 
@@ -191,8 +180,8 @@ describe('templateDocument', () => {
         ${'a CRLF empty line'}   | ${'---\na: |\n  {@ v @}\n---\n'}   | ${'one\r\n\r\ntwo'}         | ${'---\na: |\n  one\r\n\r\n  two\n---\n'}
         ${'a list'}              | ${'---\na: |\n    {@ v @}\n---\n'} | ${list(['x', 'y'])}         | ${'---\na: |\n    - x\n    - y\n---\n'}
         ${'a sequence'}          | ${'---\na: {@ v @}\n---\n'}        | ${['See ', link('A', 'a')]} | ${'---\na: See [A](a)\n---\n'}
-    `('$kind', ({ markdown, replacement, expected }: SubstitutionRow) => {
-    assert.equal(templateDocument(markdown, { v: replacement as never }).toString(), expected);
+    `('$kind', ({ markdown, replacement, expected }) => {
+    assert.equal(templateDocument(markdown, { v: replacement }).toString(), expected);
   });
 
   test('a placeholder with no replacement is kept', () => {

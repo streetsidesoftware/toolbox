@@ -30,7 +30,7 @@ import {
   sup,
   text,
 } from '../index.ts';
-import type { AnyContent, InlineContent } from '../index.ts';
+import type { AnyContent } from '../index.ts';
 
 const md = createUnindent({ trimFirstNewline: true, trimLastLine: true });
 
@@ -56,7 +56,7 @@ describe('details', () => {
     ${'a < b & c'}                  | ${'<summary>a &lt; b &amp; c</summary>'}
     ${'*not* emphasis'}             | ${'<summary>*not* emphasis</summary>'}
     ${['Use ', text('<x>')]}        | ${'<summary>Use &lt;x></summary>'}
-  `('summary text is HTML-escaped: $expected', ({ summary, expected }: { summary: string; expected: string }) => {
+  `('summary text is HTML-escaped: $expected', ({ summary, expected }) => {
     assert.equal(details(summary).toString(), `<details>\n${expected}\n\n</details>`);
   });
 
@@ -68,7 +68,7 @@ describe('details', () => {
     ${'\t\n \n'}             | ${'<summary></summary>'}
   `(
     'a summary keeps its line breaks, without the spaces, tabs and line breaks at its edges: $expected',
-    ({ summary, expected }: { summary: InlineContent; expected: string }) => {
+    ({ summary, expected }) => {
       assert.equal(details(summary).toString(), `<details>\n${expected}\n\n</details>`);
     },
   );
@@ -108,12 +108,9 @@ describe('details', () => {
     ${inlineTemplate('![a](b.png)', {})}                   | ${'<img src="b.png" alt="a"/>'}
     ${['a', br(), 'b']}                                    | ${'a<br/>b'}
     ${comment('note')}                                     | ${'<!-- note -->'}
-  `(
-    'a summary with inline elements is HTML on one line: $expected',
-    ({ summary, expected }: { summary: InlineContent; expected: string }) => {
-      assert.equal(details(summary, 'b').toString(), `<details>\n<summary>${expected}</summary>\n\nb\n\n</details>`);
-    },
-  );
+  `('a summary with inline elements is HTML on one line: $expected', ({ summary, expected }) => {
+    assert.equal(details(summary, 'b').toString(), `<details>\n<summary>${expected}</summary>\n\nb\n\n</details>`);
+  });
 
   testEach`
     summary                                         | expected
@@ -127,12 +124,9 @@ describe('details', () => {
     ${inlineTemplate('[a](b "{@ name @}")', {})}    | ${'<a href="b" title="{@ name @}">a</a>'}
     ${inlineTemplate('![{@ name @}](b.png)', {})}   | ${'<img src="b.png" alt="{@ name @}"/>'}
     ${comment('{@ name @}')}                        | ${'<!-- {@ name @} -->'}
-  `(
-    'a placeholder with no replacement is treated as text: $expected',
-    ({ summary, expected }: { summary: InlineContent; expected: string }) => {
-      assert.equal(details(summary, 'b').toString(), `<details>\n<summary>${expected}</summary>\n\nb\n\n</details>`);
-    },
-  );
+  `('a placeholder with no replacement is treated as text: $expected', ({ summary, expected }) => {
+    assert.equal(details(summary, 'b').toString(), `<details>\n<summary>${expected}</summary>\n\nb\n\n</details>`);
+  });
 
   testEach`
     summary                         | replacement           | expected
@@ -151,7 +145,7 @@ describe('details', () => {
     ${comment('{@ x @}')}           | ${'a'}                | ${'<!-- a -->'}
   `(
     'a substituted summary is the same as one given the replacement: $expected',
-    ({ summary, replacement, expected }: { summary: InlineContent; replacement: never; expected: string }) => {
+    ({ summary, replacement, expected }) => {
       assert.equal(
         substitutePlaceholders(document(details(summary, 'b')), { x: replacement }).toString(),
         `<details>\n<summary>${expected}</summary>\n\nb\n\n</details>\n`,
@@ -428,7 +422,7 @@ describe('htmlTable', () => {
     ${strong(placeholder('name'))}           | ${'**{@ name @}**'}
     ${codeBlock('x', 'ts')}                  | ${'```ts\nx\n```'}
     ${[listItem('x'), listItem('y')]}        | ${'- x\n- y'}
-  `('a cell holds Markdown: $expected', ({ content, expected }: { content: AnyContent; expected: string }) => {
+  `('a cell holds Markdown: $expected', ({ content, expected }) => {
     assert.equal(bodyCell(content), `<td>\n\n${expected}\n\n</td>`);
   });
 
@@ -437,7 +431,7 @@ describe('htmlTable', () => {
     ${''}
     ${'  '}
     ${[]}
-  `('an empty cell has no blank lines: $content', ({ content }: { content: AnyContent }) => {
+  `('an empty cell has no blank lines: $content', ({ content }) => {
     assert.equal(bodyCell(content), '<td></td>');
   });
 
@@ -533,7 +527,7 @@ describe('htmlTable', () => {
     ${list(['a'])}     | ${'<td>\n\n- a\n\n</td>'}
   `(
     'a placeholder in a cell takes any replacement, before or after toString: $expected',
-    ({ replacement, expected }: { replacement: never; expected: string }) => {
+    ({ replacement, expected }) => {
       const table = document(htmlTable([], [[placeholder('x')]]));
       const page = `<table>\n<tbody>\n<tr>\n${expected}\n</tr>\n</tbody>\n</table>`;
       assert.equal(substitutePlaceholders(table, { x: replacement }).toString(), `${page}\n`);

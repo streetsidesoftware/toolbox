@@ -18,7 +18,7 @@ describe('parse', () => {
         ${''}
         ${'  '}
         ${'\n'}
-    `('text with no content is inline: $markdown', ({ markdown }: { markdown: string }) => {
+    `('text with no content is inline: $markdown', ({ markdown }) => {
     const md = parse(markdown);
     assert.ok(md.kind === 'inline');
     assert.equal(md.toString(), '');
@@ -50,12 +50,9 @@ describe('parse', () => {
         ${'{@ _x_ @}'}       | ${'{@ _x_ @}'}
         ${'`{@ x @}`'}       | ${'`{@ x @}`'}
         ${'a \\\\{@ x @} b'} | ${'a \\\\{@ x @} b'}
-    `(
-    'placeholders are kept as written: $markdown',
-    ({ markdown, expected }: { markdown: string; expected: string }) => {
-      assert.equal(parse(markdown).toString(), expected);
-    },
-  );
+    `('placeholders are kept as written: $markdown', ({ markdown, expected }) => {
+    assert.equal(parse(markdown).toString(), expected);
+  });
 });
 
 describe('autolink', () => {
@@ -64,13 +61,10 @@ describe('autolink', () => {
         ${'<https://e.com/{@a@}>'}    | ${'<https://e.com/{@a@}>'}
         ${'https://e.com/{@a_b@}'}    | ${'<https://e.com/{@a_b@}>'}
         ${'<mailto:{@a@}@e.com>'}     | ${'<mailto:{@a@}@e.com>'}
-    `(
-    'a placeholder in an autolink keeps its form: $markdown',
-    ({ markdown, expected }: { markdown: string; expected: string }) => {
-      assert.equal(parse(markdown).toString(), expected);
-      assert.equal(template(markdown, {}).toString(), expected);
-    },
-  );
+    `('a placeholder in an autolink keeps its form: $markdown', ({ markdown, expected }) => {
+    assert.equal(parse(markdown).toString(), expected);
+    assert.equal(template(markdown, {}).toString(), expected);
+  });
 
   // Each row is a link remark doesn't write as `<…>`, one per check in `asAutolinkText`. Joined, its `_` would be escaped.
   testEach`
@@ -79,11 +73,8 @@ describe('autolink', () => {
         ${'[{@a_@}]({@a_@})'}
         ${'[https://e.com/{@a_@} x](<https://e.com/{@a_@} x>)'}
         ${'[https://e.com/{@a_@}](https://e.com/{@a_@} "t")'}
-    `(
-    'a placeholder in the text of any other link is never escaped: $markdown',
-    ({ markdown }: { markdown: string }) => {
-      assert.equal(parse(markdown).toString(), markdown);
-      assert.equal(template(markdown, {}).toString(), markdown);
-    },
-  );
+    `('a placeholder in the text of any other link is never escaped: $markdown', ({ markdown }) => {
+    assert.equal(parse(markdown).toString(), markdown);
+    assert.equal(template(markdown, {}).toString(), markdown);
+  });
 });

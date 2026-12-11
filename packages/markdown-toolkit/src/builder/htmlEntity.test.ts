@@ -32,13 +32,7 @@ import {
   templateDocument,
   thinsp,
 } from '../index.ts';
-import type { MDElement, MDHtmlEntity, MDInlineFragment } from '../index.ts';
-
-interface EntityRow {
-  value: string;
-  expected: string;
-  character: string;
-}
+import type { MDInlineFragment } from '../index.ts';
 
 describe('htmlEntity', () => {
   testEach`
@@ -56,7 +50,7 @@ describe('htmlEntity', () => {
     ${'&#160;'}   | ${'&#160;'}   | ${'\u00A0'}
     ${'&#X41;'}   | ${'&#X41;'}   | ${'A'}
     ${'<\u20D2'}  | ${'&nvlt;'}   | ${'<\u20D2'}
-  `('$value gives $expected', ({ value, expected, character }: EntityRow) => {
+  `('$value gives $expected', ({ value, expected, character }) => {
     const entity = htmlEntity(value);
     assert.equal(entity.toString(), expected);
     assert.equal(entity.character, character);
@@ -79,12 +73,9 @@ describe('htmlEntity', () => {
     ${'\u02C7'} | ${'&caron;'}
     ${'\u226A'} | ${'&ll;'}
     ${'\u03C2'} | ${'&sigmaf;'}
-  `(
-    'a tie between names of one length gives $expected',
-    ({ character, expected }: { character: string; expected: string }) => {
-      assert.equal(htmlEntity(character).toString(), expected);
-    },
-  );
+  `('a tie between names of one length gives $expected', ({ character, expected }) => {
+    assert.equal(htmlEntity(character).toString(), expected);
+  });
 
   test('an unknown name throws', () => {
     assert.throws(
@@ -108,7 +99,7 @@ describe('htmlEntity', () => {
     ${ndash}  | ${'&ndash;'}
     ${hellip} | ${'&hellip;'}
     ${copy}   | ${'&copy;'}
-  `('the constant for $expected', ({ entity, expected }: { entity: MDHtmlEntity; expected: string }) => {
+  `('the constant for $expected', ({ entity, expected }) => {
     assert.equal(entity.toString(), expected);
   });
 });
@@ -122,7 +113,7 @@ describe('htmlEntity in content', () => {
     ${heading(2, ['a', mdash, 'b'])}                         | ${'## a&mdash;b'}
     ${table(['a'], [[['x', nbsp, 'y']]])}                    | ${'| a        |\n| -------- |\n| x&nbsp;y |'}
     ${document(paragraph('a\n', nbsp, 'b'))}                 | ${'a\\\n&nbsp;b\n'}
-  `('$expected', ({ content, expected }: { content: MDElement; expected: string }) => {
+  `('$expected', ({ content, expected }) => {
     assert.equal(content.toString(), expected);
   });
 
@@ -148,7 +139,7 @@ describe('htmlEntity as a placeholder replacement', () => {
     ${'a{@ x @}b'}                 | ${'a&nbsp;b'}
     ${'<b>{@ x @}</b>'}            | ${'<b>&nbsp;</b>'}
     ${'`a{@ x @}b`'}               | ${'`a\u00A0b`'}
-  `('$source', ({ source, expected }: { source: string; expected: string }) => {
+  `('$source', ({ source, expected }) => {
     assert.equal(template(source, { x: nbsp }).toString(), expected);
   });
 
@@ -185,7 +176,7 @@ describe('an entity written in Markdown', () => {
     ${'| a&nbsp;b |\n| - |\n| c |'}    | ${'| a&nbsp;b |\n| -------- |\n| c        |'}
     ${'\\&nbsp;'}                      | ${'\\&nbsp;'}
     ${'`a&nbsp;b`'}                      | ${'`a&nbsp;b`'}
-  `('parse keeps $source', ({ source, expected }: { source: string; expected: string }) => {
+  `('parse keeps $source', ({ source, expected }) => {
     assert.equal(parse(source).toString(), expected);
   });
 
@@ -218,12 +209,9 @@ describe('an entity written in Markdown', () => {
     ${'[b ![c&copy;](i.png)](u)'}      | ${'[b ![c\u00A9](i.png)](u)'}
     ${'```js&amp;x\ny\n```'}           | ${'```js\\&x\ny\n```'}
     ${'[^a&amp;]\n\n[^a&amp;]: n'}      | ${'[^a&]\n\n[^a&]: n'}
-  `(
-    'a string holds the character, even nested: $source',
-    ({ source, expected }: { source: string; expected: string }) => {
-      assert.equal(parse(source).toString(), expected);
-    },
-  );
+  `('a string holds the character, even nested: $source', ({ source, expected }) => {
+    assert.equal(parse(source).toString(), expected);
+  });
 
   test('an entity is text, so it is not part of a placeholder and does not leave a line empty', () => {
     assert.equal(template('{@&#32;x&#32;@}', { x: 'y' }).toString(), '{@&#32;x&#32;@}');
