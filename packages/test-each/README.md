@@ -20,21 +20,27 @@ Write the table as a tagged template:
 
 The test function gets the row, with a property for each column:
 
+<!--- @@inject: examples/usage.test.ts --->
+
 ```ts
 import assert from 'node:assert/strict';
 
 import { testEach } from '@streetsidesoftware/test-each';
 
+type Row = { a: number; b: number; sum: number };
+
 testEach`
   a    | b    | sum
   ${1} | ${2} | ${3}
   ${2} | ${3} | ${5}
-`('$a + $b', ({ a, b, sum }: { a: number; b: number; sum: number }) => {
+`('$a + $b', ({ a, b, sum }: Row) => {
   assert.equal(a + b, sum);
 });
 // ✔ 1 + 2
 // ✔ 2 + 3
 ```
+
+<!--- @@inject-end: examples/usage.test.ts --->
 
 ### Test context
 
@@ -47,16 +53,20 @@ has its own context. What you do through the context applies only to that row:
 
 For example, mark a row with a known gap as todo:
 
+<!--- @@inject: examples/todo.test.ts --->
+
 ```ts
 import assert from 'node:assert/strict';
 
 import { testEach } from '@streetsidesoftware/test-each';
 
+type Row = { input: string; expected: number; todo: string };
+
 testEach`
   input    | expected | todo
   ${'1.5'} | ${1.5}   | ${''}
   ${'1,5'} | ${1.5}   | ${'decimal comma'}
-`('parse $input', ({ input, expected, todo }: { input: string; expected: number; todo: string }, t) => {
+`('parse $input', ({ input, expected, todo }: Row, t) => {
   if (todo) t.todo(todo);
   assert.equal(Number.parseFloat(input), expected);
 });
@@ -64,11 +74,15 @@ testEach`
 // ⚠ parse '1,5' # decimal comma
 ```
 
+<!--- @@inject-end: examples/todo.test.ts --->
+
 A todo row still runs, but its failure doesn't fail the run.
 
 Snapshots work per row too. Each row's snapshot is named after its test title.
 
 For example, snapshot how each path is parsed:
+
+<!--- @@inject: examples/snapshot.test.ts --->
 
 ```ts
 import path from 'node:path';
@@ -85,6 +99,8 @@ testEach`
 // The snapshot file holds `parse '/home/user/notes.txt' 1` and `parse 'archive.tar.gz' 1`.
 ```
 
+<!--- @@inject-end: examples/snapshot.test.ts --->
+
 To write or update the snapshot file, see [snapshot testing](https://nodejs.org/api/test.html#snapshot-testing) in the
 Node.js docs.
 
@@ -96,6 +112,8 @@ rows makes their snapshots fail.
 Use `describeEach` to register one `describe` suite per row instead.
 
 The suite function gets the row. Register the row's tests inside it:
+
+<!--- @@inject: examples/describe-each.test.ts --->
 
 ```ts
 import assert from 'node:assert/strict';
@@ -113,6 +131,8 @@ describeEach`
   });
 });
 ```
+
+<!--- @@inject-end: examples/describe-each.test.ts --->
 
 The suite function also gets the `node:test` `SuiteContext` as its second argument.
 
