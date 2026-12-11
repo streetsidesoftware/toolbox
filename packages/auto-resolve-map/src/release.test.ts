@@ -141,26 +141,30 @@ describeEach`
     });
   });
 
-  test('a paused iterator lets go of the last value it gave', async () => {
+  testEach`
+    method       | iterate
+    ${'values'}  | ${(map: Map<string, Value>) => map.values()}
+    ${'entries'} | ${(map: Map<string, Value>) => map.entries()}
+  `('a paused $method iterator lets go of the last value it gave', async ({ iterate }) => {
     const map = new MapClass<string, Value>();
-    for (const iterate of [() => map.values(), () => map.entries()]) {
-      map.set('a', value()).set('b', value());
-      const iterator = iterate();
-      iterator.next();
-      assert.ok(await releaseUntil(() => map.size === 0));
-      assert.equal(iterator.next().done, true);
-    }
+    map.set('a', value()).set('b', value());
+    const iterator = iterate(map);
+    iterator.next();
+    assert.ok(await releaseUntil(() => map.size === 0));
+    assert.equal(iterator.next().done, true);
   });
 
-  test('lets go of a key removed while its value is in use', async () => {
+  testEach`
+    method      | remove
+    ${'delete'} | ${(map: Map<object, Value>, key: object) => map.delete(key)}
+    ${'clear'}  | ${(map: Map<object, Value>) => map.clear()}
+  `('lets go of a key removed by $method while its value is in use', async ({ remove }) => {
     const map = new MapClass<object, Value>();
     const used = value();
-    for (const remove of [(key: object) => map.delete(key), () => map.clear()]) {
-      const ref = new WeakRef({});
-      map.set(ref.deref() as object, used);
-      remove(ref.deref() as object);
-      assert.ok(await releaseUntil(() => ref.deref() === undefined));
-    }
+    const ref = new WeakRef({});
+    map.set(ref.deref() as object, used);
+    remove(map, ref.deref() as object);
+    assert.ok(await releaseUntil(() => ref.deref() === undefined));
     assert.deepEqual(used, value());
   });
 

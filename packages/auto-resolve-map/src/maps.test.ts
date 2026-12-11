@@ -225,15 +225,18 @@ describeEach`
     assert.deepEqual(seen, ['a', 'c']);
   });
 
-  test('an iterator can be continued after stopping early', () => {
+  testEach`
+    method                 | iterate
+    ${'entries'}           | ${(map: Map<string, Value>) => map.entries()}
+    ${'keys'}              | ${(map: Map<string, Value>) => map.keys()}
+    ${'values'}            | ${(map: Map<string, Value>) => map.values()}
+    ${'[Symbol.iterator]'} | ${(map: Map<string, Value>) => map[Symbol.iterator]()}
+  `('an iterator from $method can be continued after stopping early', ({ iterate }) => {
     const map = entries();
-    const iterators = [map.entries(), map.keys(), map.values(), map[Symbol.iterator]()];
-    const all = [[...map.entries()], [...map.keys()], [...map.values()], [...map]];
-    for (const [i, iterator] of iterators.entries()) {
-      const [first] = iterator;
-      const [second] = iterator;
-      assert.deepEqual([first, second], all[i]);
-    }
+    const iterator = iterate(map);
+    const [first] = iterator;
+    const [second] = iterator;
+    assert.deepEqual([first, second], [...iterate(map)]);
   });
 
   test('an iterator has the iterator helpers', () => {
@@ -288,15 +291,17 @@ describeEach`
     assert.equal(map.delete(key), false);
   });
 
-  test('accepts functions and non-registered symbols as keys', () => {
+  testEach`
+    kind                          | key
+    ${'a function'}               | ${() => {}}
+    ${'a non-registered symbol'}  | ${Symbol('key')}
+  `('accepts $kind as a key', ({ key }) => {
     const map = new MapClass<WeakKey, Value>();
-    for (const key of [() => {}, Symbol('key')]) {
-      assert.equal(
-        map.getOrInsertComputed(key, () => one),
-        one,
-      );
-      assert.equal(map.get(key), one);
-    }
+    assert.equal(
+      map.getOrInsertComputed(key, () => one),
+      one,
+    );
+    assert.equal(map.get(key), one);
   });
 });
 
