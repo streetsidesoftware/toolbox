@@ -102,17 +102,14 @@ describe('copyGitHubFiles', () => {
     ${-1}
     ${1.5}
     ${Number.NaN}
-  `(
-    'refuses a concurrency of $concurrency, before any request',
-    async ({ concurrency }: { concurrency: number }, t) => {
-      const requests = fakeGitHub(t, upstream);
+  `('refuses a concurrency of $concurrency, before any request', async ({ concurrency }, t) => {
+    const requests = fakeGitHub(t, upstream);
 
-      await assert.rejects(collect(copyGitHubFiles(source, ['static/sponsor.md'], folder, { concurrency })), {
-        message: 'The concurrency must be a whole number of at least 1.',
-      });
-      assert.deepEqual(requests, []);
-    },
-  );
+    await assert.rejects(collect(copyGitHubFiles(source, ['static/sponsor.md'], folder, { concurrency })), {
+      message: 'The concurrency must be a whole number of at least 1.',
+    });
+    assert.deepEqual(requests, []);
+  });
 
   test('gives a failed file as a result and copies the others', async (t) => {
     fakeGitHub(t, upstream);

@@ -39,22 +39,9 @@ describe('createExcludeFilter', () => {
     ${['vscode/']} | ${'.a/vscode'} | ${'dir'} | ${true}
     ${['.github']} | ${'.github'} | ${'dir'} | ${true}
     ${[]} | ${'img/logo.png'} | ${'file'} | ${false}
-  `(
-    'excludes the $type $entryPath with $globs: $expected',
-    ({
-      globs,
-      entryPath,
-      type,
-      expected,
-    }: {
-      globs: string[];
-      entryPath: string;
-      type: 'file' | 'dir';
-      expected: boolean;
-    }) => {
-      assert.equal(createExcludeFilter(globs)(entryPath, type), expected);
-    },
-  );
+  `('excludes the $type $entryPath with $globs: $expected', ({ globs, entryPath, type, expected }) => {
+    assert.equal(createExcludeFilter(globs)(entryPath, type), expected);
+  });
 
   testEach`
     glob
@@ -63,7 +50,7 @@ describe('createExcludeFilter', () => {
     ${'//'}
     ${'!'}
     ${'!/'}
-  `('refuses the glob $glob, which names nothing', ({ glob }: { glob: string }) => {
+  `('refuses the glob $glob, which names nothing', ({ glob }) => {
     assert.throws(() => createExcludeFilter(['logo.png', glob]), {
       message: 'A glob to exclude must name a file or folder, such as footer.md.',
     });

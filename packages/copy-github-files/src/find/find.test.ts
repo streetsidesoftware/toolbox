@@ -42,7 +42,7 @@ describe('findGitHubFiles', () => {
     ${'{README.md,img/*.png}'} | ${['README.md', 'img/a.png']}
     ${'{,img/}*.{md,png}'}    | ${['README.md', 'img/a.png']}
     ${'{packages/two,img}/*'} | ${['packages/two/notes.md', 'img/a.png', 'img/b.svg']}
-  `('finds $expected for $pattern', async ({ pattern, expected }: { pattern: string; expected: string[] }, t) => {
+  `('finds $expected for $pattern', async ({ pattern, expected }, t) => {
     fakeGitHub(t, files);
 
     assert.deepEqual(await findGitHubFiles(source, [pattern]), { files: expected, unmatched: [] });
@@ -73,27 +73,16 @@ describe('findGitHubFiles', () => {
     ${'lists a folder when only its files are excluded'}      | ${'packages/*/*.md'}     | ${['packages/two/*', '!packages/two/notes.md']}   | ${['packages/one/README.md', 'packages/two/notes.md', 'packages/three/README.md']} | ${['packages', 'packages/one', 'packages/two', 'packages/three']}
     ${'starts in the root'} | ${'{img,packages}/*.png'} | ${['packages']} | ${['img/a.png']} | ${['', 'img']}
     ${'skips the folder it starts in'} | ${'packages/three/*.md'} | ${['packages']}                                  | ${[]}                                                    | ${[]}
-  `(
-    'lists only the folders it needs: $reason',
-    async (
-      {
-        pattern,
-        exclude,
-        expected,
-        folders,
-      }: { pattern: string; exclude: string[]; expected: string[]; folders: string[] },
-      t,
-    ) => {
-      const requests = fakeGitHub(t, files);
-      const found = await findGitHubFiles(source, [pattern], { exclude });
+  `('lists only the folders it needs: $reason', async ({ pattern, exclude, expected, folders }, t) => {
+    const requests = fakeGitHub(t, files);
+    const found = await findGitHubFiles(source, [pattern], { exclude });
 
-      assert.deepEqual(found.files, expected);
-      assert.deepEqual(
-        requests.map((request) => request.url.replace('https://api.github.com/repos/owner/repo/contents/', '')),
-        folders,
-      );
-    },
-  );
+    assert.deepEqual(found.files, expected);
+    assert.deepEqual(
+      requests.map((request) => request.url.replace('https://api.github.com/repos/owner/repo/contents/', '')),
+      folders,
+    );
+  });
 
   test('reads the excludes once, for every pattern', async (t) => {
     fakeGitHub(t, files);
@@ -116,17 +105,14 @@ describe('findGitHubFiles', () => {
     reason                       | pattern        | exclude
     ${'nothing matches'}         | ${'img/*.gif'} | ${[]}
     ${'every match is excluded'} | ${'img/*.png'} | ${['a.png']}
-  `(
-    'lists a pattern as unmatched when $reason',
-    async ({ pattern, exclude }: { pattern: string; exclude: string[] }, t) => {
-      fakeGitHub(t, files);
+  `('lists a pattern as unmatched when $reason', async ({ pattern, exclude }, t) => {
+    fakeGitHub(t, files);
 
-      assert.deepEqual(await findGitHubFiles(source, [pattern, 'README.md'], { exclude }), {
-        files: ['README.md'],
-        unmatched: [pattern],
-      });
-    },
-  );
+    assert.deepEqual(await findGitHubFiles(source, [pattern, 'README.md'], { exclude }), {
+      files: ['README.md'],
+      unmatched: [pattern],
+    });
+  });
 
   test('leaves out a file an expansion names when it is missing or excluded', async (t) => {
     fakeGitHub(t, files);
@@ -156,18 +142,15 @@ describe('findGitHubFiles', () => {
     ${['packages/*/README.md', 'packages/*/*.ts']}    | ${['packages', 'packages/one', 'packages/two', 'packages/three']}
     ${['packages/*/{README.md,src/*.ts}']}            | ${['packages', 'packages/one', 'packages/two', 'packages/three', 'packages/three/src']}
     ${['*.md', '{README.md,img/*.png}', 'img/*']}     | ${['', 'img']}
-  `(
-    'lists each folder once for $patterns',
-    async ({ patterns, folders }: { patterns: string[]; folders: string[] }, t) => {
-      const requests = fakeGitHub(t, files);
-      await findGitHubFiles(source, patterns);
+  `('lists each folder once for $patterns', async ({ patterns, folders }, t) => {
+    const requests = fakeGitHub(t, files);
+    await findGitHubFiles(source, patterns);
 
-      assert.deepEqual(
-        requests.map((request) => request.url.replace('https://api.github.com/repos/owner/repo/contents/', '')),
-        folders,
-      );
-    },
-  );
+    assert.deepEqual(
+      requests.map((request) => request.url.replace('https://api.github.com/repos/owner/repo/contents/', '')),
+      folders,
+    );
+  });
 
   test('lists a file found twice once', async (t) => {
     fakeGitHub(t, files);
@@ -242,7 +225,7 @@ describe('findGitHubFiles', () => {
     ${'img/../*.md'}
     ${'img/{*,../packages/*}'}
     ${'{*.md,/img/*}'}
-  `('refuses $pattern, without a request', async ({ pattern }: { pattern: string }, t) => {
+  `('refuses $pattern, without a request', async ({ pattern }, t) => {
     const requests = fakeGitHub(t, files);
 
     await assert.rejects(findGitHubFiles(source, [pattern]), {
@@ -260,7 +243,7 @@ describe('findGitHubFiles', () => {
     ${'img/**.png'}
     ${'img/{**,deeper}/*.png'}
     ${'packages/{*,three/src}*'}
-  `('refuses $pattern, without a request for it or another pattern', async ({ pattern }: { pattern: string }, t) => {
+  `('refuses $pattern, without a request for it or another pattern', async ({ pattern }, t) => {
     const requests = fakeGitHub(t, files);
 
     await assert.rejects(findGitHubFiles(source, ['img/*', pattern]), { message: "A pattern can't hold **." });
