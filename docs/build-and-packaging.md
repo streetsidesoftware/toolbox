@@ -18,8 +18,9 @@ How the packages in this repo are built, tested, and packaged for npm.
 - **Node's built-in test runner runs the tests**, with `node:test` and `node:assert/strict`. Don't add vitest, jest,
   or another test framework. Our own `@streetsidesoftware/test-each` is ideal for any loop that registers tests,
   even one over a single variable. Any package may add it as a `workspace:*` devDependency.
-  Leave a table's rows untyped unless a type makes the test easier to write, such as a row whose test calls
-  `new MapClass<K, V>()`. Pass that type on the call, as in `testEach<Row>`, not on the callback's parameter.
+  Leave a test-each table's rows untyped unless a type makes the test easier to write, such as a row whose test
+  calls `new MapClass<object, Value>()`. Pass that type on the call, as in `describeEach<{ MapClass: AnyMapClass }>`,
+  not on the callback's parameter.
 - **Tools are root dev dependencies.** Declare a build or test tool once in the root `package.json`, not in a
   package.
 
