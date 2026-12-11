@@ -19,8 +19,7 @@ How the READMEs in this repo are written and kept up to date.
 ## The root packages table
 
 The packages table in the root `README.md` is generated from each package's `package.json`. To change a row, change
-the package's `description`, not the table. See [releasing](./releasing.md#new-packages) for what `private` means
-here.
+the package's `description`, not the table.
 
 ## Building the READMEs
 

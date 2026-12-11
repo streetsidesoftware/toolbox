@@ -37,8 +37,7 @@ The rest of this file is the full reference, written mainly for coding agents.
 
 ## Workspace layout
 
-See [build and packaging](docs/build-and-packaging.md) for the workspace layout and the toolchain (tsdown,
-`tsc --noEmit`, `node --test`).
+See [build and packaging](docs/build-and-packaging.md) for the workspace layout and the toolchain.
 
 ## Getting started
 
