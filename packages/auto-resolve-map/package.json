@@ -1,6 +1,6 @@
 {
   "name": "@streetsidesoftware/auto-resolve-map",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Maps that compute and store a missing value, with strong or weak keys and values",
   "repository": {
     "type": "git",

@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.7.0](https://github.com/streetsidesoftware/toolbox/compare/toolbox@2.6.0...toolbox@2.7.0) (2026-12-11)
+
+
+### Features
+
+* **test-each:** pass node:test options to every row ([#281](https://github.com/streetsidesoftware/toolbox/issues/281)) ([67557b7](https://github.com/streetsidesoftware/toolbox/commit/67557b78712705d9d9bb41794fe0472976173a16))
+* **test-each:** pass the row type to testEach and describeEach ([#290](https://github.com/streetsidesoftware/toolbox/issues/290)) ([d9ad07b](https://github.com/streetsidesoftware/toolbox/commit/d9ad07b448cb1f8ee4195dc4623cd30f1cf46e38))
+
+
+### Updates and Bug Fixes
+
+* **env-toolkit:** return undefined for names that match Object.prototype properties ([#275](https://github.com/streetsidesoftware/toolbox/issues/275)) ([cc3fbe8](https://github.com/streetsidesoftware/toolbox/commit/cc3fbe8f7834cfa7c61a43a26cc67db54494c7e5))
+* **test-each:** let a test use a row without declaring its type ([#288](https://github.com/streetsidesoftware/toolbox/issues/288)) ([749f108](https://github.com/streetsidesoftware/toolbox/commit/749f1089d41998bb5e2333cc43f99f0e718f0cd5))
+
 ## [2.6.0](https://github.com/streetsidesoftware/toolbox/compare/toolbox@2.5.0...toolbox@2.6.0) (2026-12-04)
 
 
