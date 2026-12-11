@@ -67,9 +67,12 @@ describe('privateDescription', () => {
     ${''}
     ${'   '}
     ${'-- Private until verified'}
-  `('falls back to the default when missing or blank: $description', ({ description }: DescriptionRow) => {
-    assert.equal(privateDescription(description), DEFAULT);
-  });
+  `(
+    'falls back to the default when missing, blank or only the suffix: $description',
+    ({ description }: DescriptionRow) => {
+      assert.equal(privateDescription(description), DEFAULT);
+    },
+  );
 });
 
 describe('newPackageFiles', async () => {
