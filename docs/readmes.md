@@ -4,8 +4,9 @@ How the READMEs in this repo are written and kept up to date.
 
 ## Package READMEs
 
-- **Written for users.** npmjs.com renders a package's `README.md` on its own, so every link in it must be an
-  absolute `https://` URL. Write it for someone installing and using the package, not for a contributor.
+- **Written for users.** npmjs.com renders a package's `README.md` on its own, so a link to another file or page must
+  be an absolute `https://` URL. A link to a heading in the same README, such as `#usage`, is fine. Write it for
+  someone installing and using the package, not for a contributor.
 - **Sponsor section and footer.** Every package README ends with a `## Support Future Development` section that
   injects `../../static/sponsor.md` and `../../static/footer.md` with `inject-markdown` markers.
 
