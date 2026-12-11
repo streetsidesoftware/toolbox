@@ -33,7 +33,7 @@
   "scripts": {
     "build": "tsdown",
     "clean": "shx rm -rf coverage",
-    "test": "node --test \"src/**/*.test.ts\"",
+    "test": "node --test \"src/**/*.test.ts\" \"examples/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"
   },
   "engines": {
