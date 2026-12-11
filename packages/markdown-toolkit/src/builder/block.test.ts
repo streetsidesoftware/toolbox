@@ -20,7 +20,6 @@ import {
   template,
   toBlock,
 } from '../index.ts';
-import type { MDElement, MDParagraph } from '../index.ts';
 
 describe('heading', () => {
   test('a heading depth outside 1 to 6', () => {
@@ -64,7 +63,7 @@ describe('paragraph', () => {
     ${paragraph(' ')}                             | ${'&#x20;'}
   `(
     'a paragraph, heading or cell loses the spaces and tabs at its edges, unless it has nothing else: $expected',
-    ({ value, expected }: { value: MDElement; expected: string }) => {
+    ({ value, expected }) => {
       assert.equal(value.toString(), expected);
     },
   );
@@ -78,7 +77,7 @@ describe('paragraph', () => {
     ${p('\n')}            | ${"p('\\n')"}
     ${p(lineBreak())}     | ${'p(lineBreak())'}
     ${p(' \n ')}          | ${"p(' \\n ')"}
-  `('a paragraph that trimming leaves empty adds no blank lines: $label', ({ value }: { value: MDParagraph }) => {
+  `('a paragraph that trimming leaves empty adds no blank lines: $label', ({ value }) => {
     assert.equal(document('a', value, 'b').toString(), 'a\n\nb\n');
   });
 

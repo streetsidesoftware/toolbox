@@ -23,7 +23,6 @@ import {
   substitutePlaceholders,
   table,
 } from '../index.ts';
-import type { MDElement } from '../index.ts';
 import { readBack } from './readBack.testHelper.ts';
 
 describe('inlineCode', () => {
@@ -33,7 +32,7 @@ describe('inlineCode', () => {
         ${paragraph(inlineCode(''))}                       | ${'` `'}
         ${paragraph(inlineCode(''), 'x', inlineCode(''))}  | ${'` `x` `'}
         ${paragraph(strong(inlineCode('')))}               | ${'**` `**'}
-    `('empty code shows as a space: $expected', ({ value, expected }: { value: MDElement; expected: string }) => {
+    `('empty code shows as a space: $expected', ({ value, expected }) => {
     assert.equal(value.toString(), expected);
   });
 
@@ -59,7 +58,7 @@ describe('inlineCode', () => {
         ${paragraph(strong([inlineCode('a'), inlineCode('b')]))}               | ${'**`a`&ZeroWidthSpace;`b`**'}                 | ${bothSpans}
         ${list([[inlineCode('a'), inlineCode('b')]])}                           | ${'- `a`&ZeroWidthSpace;`b`'}                   | ${bothSpans}
         ${substitutePlaceholders(paragraph(placeholder('x'), inlineCode('b')), { x: inlineCode('a') })} | ${'`a`&ZeroWidthSpace;`b`'} | ${bothSpans}
-    `('adjacent code spans stay apart: $expected', ({ value, expected, spans }: CodeSpansCase) => {
+    `('adjacent code spans stay apart: $expected', ({ value, expected, spans }) => {
     const md = value.toString();
     assert.equal(md, expected);
     assert.deepEqual(codeSpans(md), spans);
@@ -89,21 +88,12 @@ describe('inlineCode', () => {
         ${paragraph(link(inlineCode('a'), 'u'), inlineCode('b'))}     | ${'[`a`](u)`b`'}
         ${paragraph(inlineCode('a'), comment('x'), inlineCode('b'))}  | ${'`a`<!-- x -->`b`'}
         ${paragraph(inlineCode('a'), lineBreak(), inlineCode('b'))}   | ${'`a`\\\n`b`'}
-    `(
-    'code spans with a marker between them need no separator: $expected',
-    ({ value, expected }: { value: MDElement; expected: string }) => {
-      const md = value.toString();
-      assert.equal(md, expected);
-      assert.deepEqual(codeSpans(md), bothSpans);
-    },
-  );
+    `('code spans with a marker between them need no separator: $expected', ({ value, expected }) => {
+    const md = value.toString();
+    assert.equal(md, expected);
+    assert.deepEqual(codeSpans(md), bothSpans);
+  });
 });
-
-interface CodeSpansCase {
-  value: MDElement;
-  expected: string;
-  spans: string[];
-}
 
 /** Return the text of each code span in the Markdown, as a reader sees it. */
 function codeSpans(md: string): string[] {

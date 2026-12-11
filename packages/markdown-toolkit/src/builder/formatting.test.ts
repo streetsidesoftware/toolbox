@@ -20,7 +20,7 @@ import {
   table,
   template,
 } from '../index.ts';
-import type { MDElement, MDInline } from '../index.ts';
+import type { MDInline } from '../index.ts';
 import { readBack } from './readBack.testHelper.ts';
 
 describe('strong, emphasis, strikethrough', () => {
@@ -30,7 +30,7 @@ describe('strong, emphasis, strikethrough', () => {
         ${emphasis('note')}                               | ${'_note_'}
         ${strikethrough(inlineCode('cSpell.oldSetting'))} | ${'~~`cSpell.oldSetting`~~'}
         ${strong(['When: ', emphasis('always')])}         | ${'**When: _always_**'}
-    `('$expected', ({ value, expected }: { value: MDElement; expected: string }) => {
+    `('$expected', ({ value, expected }) => {
     assert.equal(value.toString(), expected);
   });
 
@@ -40,7 +40,7 @@ describe('strong, emphasis, strikethrough', () => {
         ${emphasis([])}               | ${'_&#x20;_'}
         ${strikethrough('')}          | ${'~~&#x20;~~'}
         ${strong(emphasis(''))}       | ${'**_&#x20;_**'}
-    `('empty formatting shows as a space: $expected', ({ value, expected }: { value: MDInline; expected: string }) => {
+    `('empty formatting shows as a space: $expected', ({ value, expected }) => {
     assert.equal(paragraph(value).toString(), expected);
   });
 
@@ -79,7 +79,7 @@ describe('sup, sub', () => {
         ${sup('<b> *c*')}                              | ${'<sup>\\<b> \\*c\\*</sup>'}
         ${sup('')}                                     | ${'<sup></sup>'}
         ${sup(link('1', 'https://cspell.org'))}        | ${'<sup>[1](https://cspell.org)</sup>'}
-    `('$expected', ({ value, expected }: { value: MDInline; expected: string }) => {
+    `('$expected', ({ value, expected }) => {
     assert.equal(paragraph(value).toString(), expected);
   });
 
@@ -134,7 +134,7 @@ describe('sup, sub', () => {
         build  | name
         ${sup} | ${'superscript'}
         ${sub} | ${'subscript'}
-    `('$name: a block is refused', ({ build, name }: { build: typeof sup; name: string }) => {
+    `('$name: a block is refused', ({ build, name }) => {
     assert.throws(() => build(paragraph('a') as unknown as MDInline), {
       name: 'TypeError',
       message: `${name} content must be inline`,

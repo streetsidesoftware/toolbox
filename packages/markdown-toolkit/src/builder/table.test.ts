@@ -18,7 +18,7 @@ import {
   template,
   text,
 } from '../index.ts';
-import type { ColumnAlign, InlineContent } from '../index.ts';
+import type { InlineContent } from '../index.ts';
 
 /** Render a one-column table, and return its body row. */
 function cell(content: InlineContent): string {
@@ -54,12 +54,9 @@ describe('table', () => {
     ${link(inlineCode('x|y'), 'https://e.com')}      | ${'| [`x\\|y`](https://e.com) |'}
     ${strong('a|b')}                                 | ${'| **a\\|b** |'}
     ${text('*a* | [b]')}                             | ${'| \\*a\\* \\| \\[b] |'}
-  `(
-    'a `|` is escaped wherever it lands: $expected',
-    ({ content, expected }: { content: InlineContent; expected: string }) => {
-      assert.equal(cell(content).replace(/ +\|$/, ' |'), expected);
-    },
-  );
+  `('a `|` is escaped wherever it lands: $expected', ({ content, expected }) => {
+    assert.equal(cell(content).replace(/ +\|$/, ' |'), expected);
+  });
 
   testEach`
     content                                        | expected
@@ -70,7 +67,7 @@ describe('table', () => {
     ${'\na\n'}                                     | ${'a'}
     ${'a\nb\r\nc'}                                 | ${'a<br/>b<br/>c'}
     ${inlineCode('a\nb')}                          | ${'`a b`'}
-  `('a cell stays on one line: $expected', ({ content, expected }: { content: InlineContent; expected: string }) => {
+  `('a cell stays on one line: $expected', ({ content, expected }) => {
     assert.equal(cell(content), `| ${expected} |`);
   });
 
@@ -81,7 +78,7 @@ describe('table', () => {
     ${[':---', ':--:', '---:', '---']}             | ${'| :- | :-: | -: | - |'}
     ${['right']}                                   | ${'| -: | - | - | - |'}
     ${[]}                                          | ${'| - | - | - | - |'}
-  `('alignment $align', ({ align, expected }: { align: ColumnAlign[]; expected: string }) => {
+  `('alignment $align', ({ align, expected }) => {
     const delimiter = table(['a', 'b', 'c', 'd'], [], { align }).toString().split('\n')[1];
     assert.equal(delimiter.replace(/-+/g, '-'), expected);
   });
@@ -95,7 +92,7 @@ describe('table', () => {
     ${':'}
     ${'--:-'}
     ${'middle'}
-  `('an invalid alignment throws: $align', ({ align }: { align: ColumnAlign }) => {
+  `('an invalid alignment throws: $align', ({ align }) => {
     assert.throws(() => table(['a'], [], { align: [align] }), {
       name: 'TypeError',
       message: "column alignment must be 'left', 'center', 'right' or a delimiter such as ':---'",
@@ -128,10 +125,7 @@ describe('table', () => {
   testEach`
     header            | rows              | message
     ${['A']}          | ${[[list([])]]}   | ${'table cell must be inline'}
-  `(
-    'wrong content throws a TypeError: $message',
-    ({ header, rows, message }: { header: never; rows: never; message: string }) => {
-      assert.throws(() => table(header, rows), { name: 'TypeError', message });
-    },
-  );
+  `('wrong content throws a TypeError: $message', ({ header, rows, message }) => {
+    assert.throws(() => table(header, rows), { name: 'TypeError', message });
+  });
 });

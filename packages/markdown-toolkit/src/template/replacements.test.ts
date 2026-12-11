@@ -14,14 +14,8 @@ import {
   template,
   templateDocument,
 } from '../index.ts';
-import type { TemplateReplacement, TemplateReplacements, TemplateResolver } from '../index.ts';
+import type { TemplateResolver } from '../index.ts';
 import { resolveReplacement } from './replacements.ts';
-
-interface ResolveRow {
-  replacements: TemplateReplacements;
-  name: string;
-  expected: TemplateReplacement | undefined;
-}
 
 describe('resolveReplacement', () => {
   const laterNested = { 'a.b': { c: 1, e: 5 }, a: { b: { c: 0, d: 1 } } };
@@ -36,7 +30,7 @@ describe('resolveReplacement', () => {
         ${laterDotted} | ${'a.b.d'} | ${1}
         ${laterDotted} | ${'a.b.e'} | ${undefined}
         ${laterDotted} | ${'a.b'}   | ${undefined}
-    `('$name in $replacements is $expected', ({ replacements, name, expected }: ResolveRow) => {
+    `('$name in $replacements is $expected', ({ replacements, name, expected }) => {
     assert.equal(resolveReplacement(replacements, name), expected);
   });
 

@@ -23,7 +23,6 @@ import {
   text,
   toBlock,
 } from '../index.ts';
-import type { MDElement } from '../index.ts';
 
 describe('document', () => {
   test('blocks render as a file, ending with one newline', () => {
@@ -87,7 +86,7 @@ describe('document', () => {
     ${list([listItem(p('a', 'b'))])}                               | ${'- ab'}
     ${list([['a', 'b']])}                                          | ${'- ab'}
     ${details('More', 'First.', 'Second.')}                        | ${'<details>\n<summary>More</summary>\n\nFirst.\nSecond.\n\n</details>'}
-  `('each argument goes on its own line: $expected', ({ value, expected }: { value: MDElement; expected: string }) => {
+  `('each argument goes on its own line: $expected', ({ value, expected }) => {
     assert.equal(value.toString(), expected);
   });
 
@@ -97,12 +96,9 @@ describe('document', () => {
     ${document('a', '\nb')}                   | ${'a\\\nb\n'}
     ${document('a', '\n', 'b')}               | ${'a\\\nb\n'}
     ${document('a', lineBreak(), 'b')}        | ${'a\\\nb\n'}
-  `(
-    'a line break between arguments ends the line, with no second line ending: $expected',
-    ({ value, expected }: { value: MDElement; expected: string }) => {
-      assert.equal(value.toString(), expected);
-    },
-  );
+  `('a line break between arguments ends the line, with no second line ending: $expected', ({ value, expected }) => {
+    assert.equal(value.toString(), expected);
+  });
 
   test('a blank line in a string is two line breaks, not a new paragraph', () => {
     assert.equal(document('a\n\nb').toString(), 'a\\\n\\\nb\n');
@@ -131,7 +127,7 @@ describe('document', () => {
     ${toBlock(['Langs:', listItem('en')])}                        | ${'Langs:\n\n- en'}
     ${details('Langs', listItem('Dutch'))}                        | ${'<details>\n<summary>Langs</summary>\n\n- Dutch\n\n</details>'}
     ${definitionList([['Langs', [listItem('en'), listItem('nl')]]])} | ${'<dl>\n\n<dt>Langs</dt>\n<dd>\n\n- en\n- nl\n\n</dd>\n\n</dl>'}
-  `('list items outside a list form one: $expected', ({ value, expected }: { value: MDElement; expected: string }) => {
+  `('list items outside a list form one: $expected', ({ value, expected }) => {
     assert.equal(value.toString(), expected);
   });
 

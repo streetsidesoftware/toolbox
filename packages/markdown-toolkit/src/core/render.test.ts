@@ -26,7 +26,6 @@ import {
   template,
   text,
 } from '../index.ts';
-import type { MDElement } from '../index.ts';
 
 describe('escaping', () => {
   testEach`
@@ -38,7 +37,7 @@ describe('escaping', () => {
         ${text('*not* emphasis')}                           | ${'\\*not\\* emphasis'}
         ${comment('a --> b')}                               | ${'<!-- a -- > b -->'}
         ${comment('cspell:disable')}                        | ${'<!-- cspell:disable -->'}
-    `('$expected', ({ value, expected }: { value: MDElement; expected: string }) => {
+    `('$expected', ({ value, expected }) => {
     assert.equal(value.toString(), expected);
   });
 
@@ -68,7 +67,7 @@ describe('a newline in a string is a line break', () => {
     ${document('a', '\nb')}                                         | ${'a\\\nb\n'}
     ${paragraph(inlineCode('a\nb'))}                                | ${'`a\nb`'}
     ${blockText('a\nb')}                                            | ${'a\nb'}
-  `('$expected', ({ value, expected }: { value: MDElement; expected: string }) => {
+  `('$expected', ({ value, expected }) => {
     assert.equal(value.toString(), expected);
   });
 
@@ -84,12 +83,9 @@ describe('a newline in a string is a line break', () => {
     ${paragraph([strong('a '), lineBreak(), 'b'])}        | ${'**a**\\\nb'}
     ${paragraph(['a', lineBreak(), emphasis('\tb')])}     | ${'a\\\n_b_'}
     ${paragraph([strong(emphasis('a ')), '\nb'])}         | ${'**_a_**\\\nb'}
-  `(
-    'the spaces and tabs next to a line break go, wherever they come from: $expected',
-    ({ value, expected }: { value: MDElement; expected: string }) => {
-      assert.equal(value.toString(), expected);
-    },
-  );
+  `('the spaces and tabs next to a line break go, wherever they come from: $expected', ({ value, expected }) => {
+    assert.equal(value.toString(), expected);
+  });
 
   testEach`
     depth
@@ -119,7 +115,7 @@ describe('line endings at the edges', () => {
         ${paragraph('a', lineBreak())}                                         | ${'a'}
         ${paragraph(lineBreak(), 'a', lineBreak(), 'b')}                       | ${'a\\\nb'}
         ${document('Fruit:\n', placeholder('fruit'), '\n', 'yummy')}           | ${'Fruit:\\\n{@ fruit @}\\\nyummy\n'}
-    `('$expected', ({ value, expected }: { value: MDElement; expected: string }) => {
+    `('$expected', ({ value, expected }) => {
     assert.equal(value.toString(), expected);
   });
 });

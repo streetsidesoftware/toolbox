@@ -26,7 +26,6 @@ import {
   templateDocument,
   text,
 } from '../index.ts';
-import type { MDInline, TemplateReplacement, TemplateReplacements } from '../index.ts';
 
 describe('template kinds', () => {
   test('a single paragraph is inline', () => {
@@ -87,12 +86,9 @@ describe('template', () => {
     tpl                              | expected                                 | place
     ${'> a\n> {@ x @}\n> b'}         | ${'> a\n>\n> - en\n> - de\n>\n> b'}      | ${'a blockquote'}
     ${'a[^1]\n\n[^1]: {@ x @}'}      | ${'a[^1]\n\n[^1]: - en\n    - de'}       | ${'a footnote'}
-  `(
-    'a placeholder alone on its line in $place takes blocks',
-    ({ tpl, expected }: { tpl: string; expected: string }) => {
-      assert.equal(template(tpl, { x: list(['en', 'de']) }).toString(), expected);
-    },
-  );
+  `('a placeholder alone on its line in $place takes blocks', ({ tpl, expected }) => {
+    assert.equal(template(tpl, { x: list(['en', 'de']) }).toString(), expected);
+  });
 
   test('a block inside a line throws', () => {
     assert.throws(
@@ -118,7 +114,7 @@ describe('template', () => {
         ${'<div>{@ x @}</div>'}   | ${'HTML'}
         ${'`{@ x @}`'}            | ${'code'}
         ${'```\n{@ x @}\n```'}    | ${'code'}
-    `('a link inside $inside throws: $tpl', ({ tpl, inside }: { tpl: string; inside: string }) => {
+    `('a link inside $inside throws: $tpl', ({ tpl, inside }) => {
     assert.throws(
       () => template(tpl, { x: link('a', 'b') }),
       new TypeError(`{@ x @} is inside ${inside} and takes only a string, text, a placeholder or an HTML entity`),
@@ -136,38 +132,29 @@ describe('template', () => {
         ${'[x][r]\n\n[r]: {@a@} "{@a@}"'} | ${'[x][r]\n\n[r]: u "u"'}
         ${'<https://e.com/{@a@}>'}         | ${'<https://e.com/u>'}
         ${'https://e.com/{@a@}'}           | ${'<https://e.com/u>'}
-    `(
-    'a placeholder in a URL or title is replaced as is: $tpl',
-    ({ tpl, expected }: { tpl: string; expected: string }) => {
-      assert.equal(template(tpl, { a: 'u' }).toString(), expected);
-    },
-  );
+    `('a placeholder in a URL or title is replaced as is: $tpl', ({ tpl, expected }) => {
+    assert.equal(template(tpl, { a: 'u' }).toString(), expected);
+  });
 
   testEach`
         replacement            | expected
         ${'a b'}               | ${'[x](<a b>)'}
         ${'a)b'}               | ${'[x](a\\)b)'}
-    `(
-    'a replacement in a URL keeps the link whole: $replacement',
-    ({ replacement, expected }: { replacement: string; expected: string }) => {
-      assert.equal(template('[x]({@a@})', { a: replacement }).toString(), expected);
-    },
-  );
+    `('a replacement in a URL keeps the link whole: $replacement', ({ replacement, expected }) => {
+    assert.equal(template('[x]({@a@})', { a: replacement }).toString(), expected);
+  });
 
   testEach`
         tpl                    | replacement             | inside
         ${'[x]({@x@})'}        | ${link('a', 'b')}       | ${'a URL'}
         ${'[x](u "{@x@}")'}    | ${strong('s')}          | ${'a title'}
         ${'[x]({@x@})'}        | ${htmlEntity('&amp;')}  | ${'a URL'}
-    `(
-    'any other replacement inside $inside throws, an HTML entity too: $tpl',
-    ({ tpl, replacement, inside }: { tpl: string; replacement: MDInline; inside: string }) => {
-      assert.throws(
-        () => template(tpl, { x: replacement }),
-        new TypeError(`{@ x @} is inside ${inside} and takes only a string, text or a placeholder`),
-      );
-    },
-  );
+    `('any other replacement inside $inside throws, an HTML entity too: $tpl', ({ tpl, replacement, inside }) => {
+    assert.throws(
+      () => template(tpl, { x: replacement }),
+      new TypeError(`{@ x @} is inside ${inside} and takes only a string, text or a placeholder`),
+    );
+  });
 
   test('code takes text', () => {
     assert.equal(template('`{@ x @}`', { x: text('a*b') }).toString(), '`a*b`');
@@ -178,13 +165,10 @@ describe('template', () => {
         ${{ engines: { cspell: placeholder('engines.cspell') } }}
         ${{ 'engines.cspell': placeholder('engines.cspell') }}
         ${{ 'engines.cspell': '{@ engines.cspell @}' }}
-    `(
-    'a placeholder kept for injection time: $replacements',
-    ({ replacements }: { replacements: TemplateReplacements }) => {
-      const md = template('cspell `{@ engines.cspell @}`, needs {@ engines.cspell @}', replacements);
-      assert.equal(md.toString(), 'cspell `{@ engines.cspell @}`, needs {@ engines.cspell @}');
-    },
-  );
+    `('a placeholder kept for injection time: $replacements', ({ replacements }) => {
+    const md = template('cspell `{@ engines.cspell @}`, needs {@ engines.cspell @}', replacements);
+    assert.equal(md.toString(), 'cspell `{@ engines.cspell @}`, needs {@ engines.cspell @}');
+  });
 
   test('a placeholder with no replacement is kept, so templates can be chained', () => {
     const md = template('{@ a @} {@ b.c @}\n\n{@ list @}\n', { a: 'x' });
@@ -212,12 +196,9 @@ describe('template', () => {
     ${'{@ x @}\n\n- b'}        | ${listItem('a')}                          | ${'- a\n- b'}
     ${'- a\n\n  {@ x @}'}      | ${listItem('b')}                          | ${'- a\n\n  - b'}
     ${'> - a\n>\n> {@ x @}'}   | ${listItem('b')}                          | ${'> - a\n> - b'}
-  `(
-    'a list item replacement on its own line forms a list: $tpl',
-    ({ tpl, x, expected }: { tpl: string; x: TemplateReplacement; expected: string }) => {
-      assert.equal(template(tpl, { x }).toString(), expected);
-    },
-  );
+  `('a list item replacement on its own line forms a list: $tpl', ({ tpl, x, expected }) => {
+    assert.equal(template(tpl, { x }).toString(), expected);
+  });
 
   test('a list item replacement inside a line', () => {
     assert.throws(
@@ -252,7 +233,7 @@ describe('template', () => {
     ${'a\n{@ x @} {@ y @}\nb'}       | ${'with a space between'}
     ${'a\n{@ x @}\t{@ y @}\nb'}      | ${'with a tab between'}
     ${'a\r\n{@ x @}{@ y @}\r\nb'}    | ${'with CRLF line endings'}
-  `('empty replacements that leave a line empty between them end the paragraph: $label', ({ tpl }: { tpl: string }) => {
+  `('empty replacements that leave a line empty between them end the paragraph: $label', ({ tpl }) => {
     assert.equal(template(tpl, { x: '', y: '' }).toString(), 'a\n\nb');
     assert.equal(document('a', ['', ''], 'b').toString(), 'a\n\nb\n');
     const md = substitutePlaceholders(document('a', [placeholder('x'), placeholder('y')], 'b'), { x: '', y: '' });
@@ -273,7 +254,7 @@ describe('template', () => {
     ${inlineTemplate('c\n ', {})}    | ${"'c\\n '"}
   `(
     'a replacement with its own line ending, inside a sentence, keeps the paragraph whole and its lines unescaped: $label',
-    ({ replacement }: { replacement: TemplateReplacement }) => {
+    ({ replacement }) => {
       assert.equal(template('a {@ x @}\nb', { x: replacement }).toString(), 'a c\nb');
     },
   );
@@ -314,13 +295,10 @@ describe('a replacement parsed from its own text', () => {
     ${'{@x@}'}      | ${parse('1. a')}             | ${'1. a'}       | ${'an ordered list from parse'}
     ${'{@x@}'}      | ${parse('---')}              | ${'---'}        | ${'a rule from parse'}
     ${'{@x@}'}      | ${parseDocument('*a*\n')}    | ${'_a_'}        | ${'emphasis from parseDocument'}
-  `(
-    'template and blockTemplate take $label',
-    ({ markdown, replacement, expected }: { markdown: string; replacement: TemplateReplacement; expected: string }) => {
-      assert.equal(template(markdown, { x: replacement }).toString(), expected);
-      assert.equal(blockTemplate(markdown, { x: replacement }).toString(), expected);
-    },
-  );
+  `('template and blockTemplate take $label', ({ markdown, replacement, expected }) => {
+    assert.equal(template(markdown, { x: replacement }).toString(), expected);
+    assert.equal(blockTemplate(markdown, { x: replacement }).toString(), expected);
+  });
 
   test('the other ways to substitute it', () => {
     assert.equal(templateDocument('Hi {@x@}.', { x: parse('*a*') }).toString(), 'Hi _a_.\n');
@@ -336,7 +314,7 @@ describe('a replacement parsed from its own text', () => {
     create           | label
     ${template}      | ${'template'}
     ${blockTemplate} | ${'blockTemplate'}
-  `('the style of $label comes from its own text', ({ create }: { create: typeof blockTemplate }) => {
+  `('the style of $label comes from its own text', ({ create }) => {
     const listsAndText = parse('- a\n\ntext\n\n- b');
     assert.equal(
       create('* one\n\ntext\n\n{@x@}', { x: listsAndText }).toString(),

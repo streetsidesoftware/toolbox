@@ -23,7 +23,6 @@ import {
   substitutePlaceholders,
   template,
 } from '../index.ts';
-import type { MDElement } from '../index.ts';
 
 describe('a comment goes where the call puts it', () => {
   testEach`
@@ -37,7 +36,7 @@ describe('a comment goes where the call puts it', () => {
     ${paragraph('a', comment('c'), '\n', 'b')}            | ${'a<!-- c -->\\\nb'}
     ${paragraph('a', lineBreak(), br(), 'b')}             | ${'a\\\n<br/>b'}
     ${list([listItem('a', comment('c'), 'b')])}           | ${'- a\n  <!-- c -->\n  b'}
-  `('$expected', ({ value, expected }: { value: MDElement; expected: string }) => {
+  `('$expected', ({ value, expected }) => {
     assert.equal(value.toString(), expected);
   });
 
@@ -56,7 +55,7 @@ describe('comment chooses its form from its text', () => {
     ${'a\rb'}   | ${'block'}  | ${'<!--\na\rb\n-->'}
     ${'a\n'}    | ${'block'}  | ${'<!--\na\n\n-->'}
     ${'\na'}    | ${'block'}  | ${'<!--\n\na\n-->'}
-  `('$expected', ({ text, kind, expected }: { text: string; kind: string; expected: string }) => {
+  `('$expected', ({ text, kind, expected }) => {
     const element = comment(text);
     assert.equal(element.kind, kind);
     assert.equal(element.type, 'comment');
@@ -112,7 +111,7 @@ describe('a comment reads back as written', () => {
     ${details(inlineComment('a'), blockComment('b'))}
     ${dl([[inlineComment('a'), blockComment('b')]])}
     ${htmlTable(['h'], [[blockComment('a\n\nb')]])}
-  `('$value', ({ value }: { value: MDElement }) => {
+  `('$value', ({ value }) => {
     const written = value.toString().trimEnd();
     assert.equal(parse(written).toString(), written);
   });
@@ -145,7 +144,7 @@ describe('inlineComment', () => {
     ${'a\r\nb'}
     ${'a\rb'}
     ${'a\n'}
-  `('a line ending throws: $text', ({ text }: { text: string }) => {
+  `('a line ending throws: $text', ({ text }) => {
     assert.throws(
       () => inlineComment(text),
       new TypeError("inlineComment text can't have a line ending; use blockComment"),
@@ -163,7 +162,7 @@ describe('blockComment', () => {
     ${'a\n'}          | ${'<!--\na\n\n-->'}
     ${' a '}          | ${'<!--\n a \n-->'}
     ${'a --> b'}      | ${'<!--\na -- > b\n-->'}
-  `('$expected', ({ text, expected }: { text: string; expected: string }) => {
+  `('$expected', ({ text, expected }) => {
     assert.equal(blockComment(text).toString(), expected);
   });
 
