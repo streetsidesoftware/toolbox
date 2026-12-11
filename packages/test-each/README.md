@@ -56,6 +56,29 @@ testEach`
 A todo row still runs, but its failure doesn't fail the run. Older versions of Node.js show the row with ✖ instead of
 ⚠, but still count it as todo.
 
+Snapshots work per row too. Each row's snapshot is stored under its test title:
+
+```ts
+import path from 'node:path';
+
+import { testEach } from '@streetsidesoftware/test-each';
+
+testEach`
+  file
+  ${'/home/user/notes.txt'}
+  ${'archive.tar.gz'}
+`('parse $file', ({ file }: { file: string }, t) => {
+  t.assert.snapshot(path.posix.parse(file));
+});
+// The snapshot file holds `parse '/home/user/notes.txt' 1` and `parse 'archive.tar.gz' 1`.
+```
+
+To write or update the snapshot file, see [snapshot testing](https://nodejs.org/api/test.html#snapshot-testing) in the
+Node.js docs.
+
+Give each row its own title. Rows with the same title share a snapshot name, numbered in row order, so reordering
+those rows makes their snapshots fail.
+
 ### `describeEach`
 
 Use `describeEach` to register one `describe` suite per row instead. Register the row's tests inside the suite
