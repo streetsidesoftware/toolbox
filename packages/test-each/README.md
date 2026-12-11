@@ -152,6 +152,8 @@ test or suite gets the same options.
 
 For example, give each row's test a time limit:
 
+<!--- @@inject: examples/options.test.ts --->
+
 ```ts
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -162,13 +164,19 @@ testEach`
   key
   ${'name'}
   ${'version'}
-`('package.json has $key', { timeout: 1000 }, async ({ key }: { key: string }) => {
-  const json = JSON.parse(await readFile('package.json', 'utf8'));
-  assert.ok(Object.hasOwn(json, key));
-});
+`(
+  'package.json has $key',
+  { timeout: 1000 },
+  async ({ key }: { key: string }) => {
+    const json = JSON.parse(await readFile('package.json', 'utf8'));
+    assert.ok(Object.hasOwn(json, key));
+  },
+);
 // ✔ package.json has 'name'
 // ✔ package.json has 'version'
 ```
+
+<!--- @@inject-end: examples/options.test.ts --->
 
 To skip or mark a single row of `testEach`, call the test context instead, such as `t.skip()`.
 
