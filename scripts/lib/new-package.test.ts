@@ -5,6 +5,7 @@ import Path from 'node:path';
 import { describe, mock, test } from 'node:test';
 
 import { hasPlaceholders, replacePlaceholders } from '@streetsidesoftware/placeholders';
+import { testEach } from '@streetsidesoftware/test-each';
 
 import { REPOSITORY_GIT_URL, ROOT_LICENSE_FILE, TEMPLATE_DIR } from './consts.ts';
 import { createPackage, newPackageFiles, privateDescription, validatePackageName } from './new-package.ts';
@@ -12,15 +13,35 @@ import type { NewPackageOptions } from './new-package.ts';
 import type { PackageJson } from './package-json-util.ts';
 import { readPackageJson, ROOT_PACKAGE_JSON_FILE } from './package-json-util.ts';
 
+interface DescriptionRow {
+  description: string | undefined;
+}
+
 describe('validatePackageName', () => {
-  test('accepts lowercase hyphenated names', () => {
-    for (const name of ['a', 'unindent', 'test-each', 'v2-utils']) validatePackageName(name);
+  testEach`
+    name
+    ${'a'}
+    ${'unindent'}
+    ${'test-each'}
+    ${'v2-utils'}
+  `('accepts the lowercase hyphenated name $name', ({ name }: { name: string }) => {
+    validatePackageName(name);
   });
 
-  test('rejects anything else', () => {
-    for (const name of ['', 'Test', '2fast', 'a--b', '-a', 'a-', 'a_b', 'a.b', '@streetsidesoftware/a', '../a']) {
-      assert.throws(() => validatePackageName(name), /Invalid package name/, name);
-    }
+  testEach`
+    name
+    ${''}
+    ${'Test'}
+    ${'2fast'}
+    ${'a--b'}
+    ${'-a'}
+    ${'a-'}
+    ${'a_b'}
+    ${'a.b'}
+    ${'@streetsidesoftware/a'}
+    ${'../a'}
+  `('rejects $name', ({ name }: { name: string }) => {
+    assert.throws(() => validatePackageName(name), /Invalid package name/);
   });
 });
 
@@ -40,10 +61,14 @@ describe('privateDescription', () => {
     assert.equal(privateDescription('  Does a.  '), 'Does a. -- Private until verified');
   });
 
-  test('falls back to the default when missing or blank', () => {
-    for (const description of [undefined, '', '   ', '-- Private until verified']) {
-      assert.equal(privateDescription(description), DEFAULT, JSON.stringify(description));
-    }
+  testEach`
+    description
+    ${undefined}
+    ${''}
+    ${'   '}
+    ${'-- Private until verified'}
+  `('falls back to the default when missing or blank: $description', ({ description }: DescriptionRow) => {
+    assert.equal(privateDescription(description), DEFAULT);
   });
 });
 
@@ -89,19 +114,26 @@ describe('newPackageFiles', async () => {
     assert.equal(fileText(files, 'LICENSE'), await fs.readFile(ROOT_LICENSE_FILE, 'utf-8'));
   });
 
-  test('appends the private suffix to a given description, once', async () => {
-    for (const description of ['Does a.', 'Does a. -- Private until verified']) {
+  testEach`
+    description
+    ${'Does a.'}
+    ${'Does a. -- Private until verified'}
+  `(
+    'appends the private suffix to a given description, once: $description',
+    async ({ description }: { description: string }) => {
       assert.equal(await substituteOne('{@ description @}', 'a', { description }), 'Does a. -- Private until verified');
-    }
-  });
+    },
+  );
 
-  test('a blank description falls back to the default', async () => {
-    for (const description of ['', '   ']) {
-      assert.equal(
-        await substituteOne('{@ description @}', 'a', { description }),
-        'TODO: describe the package. -- Private until verified',
-      );
-    }
+  testEach`
+    description
+    ${''}
+    ${'   '}
+  `('a blank description falls back to the default: $description', async ({ description }: { description: string }) => {
+    assert.equal(
+      await substituteOne('{@ description @}', 'a', { description }),
+      'TODO: describe the package. -- Private until verified',
+    );
   });
 
   test('package.json gets the lint fields, with engines.node from the root', async () => {
