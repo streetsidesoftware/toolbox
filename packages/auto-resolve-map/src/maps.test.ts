@@ -21,6 +21,11 @@ interface Value {
 
 type Key = { id: string };
 
+interface IteratorRow {
+  method: string;
+  iterate: (map: Map<string, Value>) => MapIterator<unknown>;
+}
+
 const keyA: Key = { id: 'a' };
 const keyB: Key = { id: 'b' };
 const one: Value = { n: 1 };
@@ -225,15 +230,18 @@ describeEach`
     assert.deepEqual(seen, ['a', 'c']);
   });
 
-  test('an iterator can be continued after stopping early', () => {
+  testEach`
+    method                 | iterate
+    ${'entries'}           | ${(map: Map<string, Value>) => map.entries()}
+    ${'keys'}              | ${(map: Map<string, Value>) => map.keys()}
+    ${'values'}            | ${(map: Map<string, Value>) => map.values()}
+    ${'[Symbol.iterator]'} | ${(map: Map<string, Value>) => map[Symbol.iterator]()}
+  `('an iterator from $method can be continued after stopping early', ({ iterate }: IteratorRow) => {
     const map = entries();
-    const iterators = [map.entries(), map.keys(), map.values(), map[Symbol.iterator]()];
-    const all = [[...map.entries()], [...map.keys()], [...map.values()], [...map]];
-    for (const [i, iterator] of iterators.entries()) {
-      const [first] = iterator;
-      const [second] = iterator;
-      assert.deepEqual([first, second], all[i]);
-    }
+    const iterator = iterate(map);
+    const [first] = iterator;
+    const [second] = iterator;
+    assert.deepEqual([first, second], [...iterate(map)]);
   });
 
   test('an iterator has the iterator helpers', () => {
