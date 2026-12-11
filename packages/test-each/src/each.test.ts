@@ -133,6 +133,13 @@ describe('testEach', () => {
     seen.push(t.name);
   });
 
+  testEach`
+    a    | b    | sum
+    ${1} | ${2} | ${3}
+  `('uses a row without a type: $a + $b', ({ a, b, sum }) => {
+    assert.equal(a + b, sum);
+  });
+
   test('ran one test per row with the formatted title', () => {
     assert.deepEqual(seen, ['1 + 2', '2 + 3']);
   });

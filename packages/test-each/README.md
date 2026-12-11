@@ -27,13 +27,11 @@ import assert from 'node:assert/strict';
 
 import { testEach } from '@streetsidesoftware/test-each';
 
-type Row = { a: number; b: number; sum: number };
-
 testEach`
   a    | b    | sum
   ${1} | ${2} | ${3}
   ${2} | ${3} | ${5}
-`('$a + $b', ({ a, b, sum }: Row) => {
+`('$a + $b', ({ a, b, sum }) => {
   assert.equal(a + b, sum);
 });
 // ✔ 1 + 2
@@ -41,6 +39,9 @@ testEach`
 ```
 
 <!--- @@inject-end: examples/usage.test.ts --->
+
+The row's values are typed `any`, so a test can use the columns without declaring their types. To have TypeScript
+check them, annotate the row, such as `({ a, b, sum }: { a: number; b: number; sum: number })`.
 
 ### Test context
 
@@ -60,13 +61,11 @@ import assert from 'node:assert/strict';
 
 import { testEach } from '@streetsidesoftware/test-each';
 
-type Row = { input: string; expected: number; todo: string };
-
 testEach`
   input    | expected | todo
   ${'1.5'} | ${1.5}   | ${''}
   ${'1,5'} | ${1.5}   | ${'decimal comma'}
-`('parse $input', ({ input, expected, todo }: Row, t) => {
+`('parse $input', ({ input, expected, todo }, t) => {
   if (todo) t.todo(todo);
   assert.equal(Number.parseFloat(input), expected);
 });
@@ -93,7 +92,7 @@ testEach`
   file
   ${'/home/user/notes.txt'}
   ${'archive.tar.gz'}
-`('parse $file', ({ file }: { file: string }, t) => {
+`('parse $file', ({ file }, t) => {
   t.assert.snapshot(path.posix.parse(file));
 });
 // The snapshot file holds `parse '/home/user/notes.txt' 1` and `parse 'archive.tar.gz' 1`.
@@ -125,7 +124,7 @@ describeEach`
   name       | input
   ${'empty'} | ${''}
   ${'word'}  | ${'hello'}
-`('$name', ({ input }: { name: string; input: string }) => {
+`('$name', ({ input }) => {
   test('round-trips', () => {
     assert.equal(JSON.parse(JSON.stringify(input)), input);
   });
@@ -164,14 +163,10 @@ testEach`
   key
   ${'name'}
   ${'version'}
-`(
-  'package.json has $key',
-  { timeout: 1000 },
-  async ({ key }: { key: string }) => {
-    const json = JSON.parse(await readFile('package.json', 'utf8'));
-    assert.ok(Object.hasOwn(json, key));
-  },
-);
+`('package.json has $key', { timeout: 1000 }, async ({ key }) => {
+  const json = JSON.parse(await readFile('package.json', 'utf8'));
+  assert.ok(Object.hasOwn(json, key));
+});
 // ✔ package.json has 'name'
 // ✔ package.json has 'version'
 ```

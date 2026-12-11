@@ -7,7 +7,7 @@ describeEach`
   name       | input
   ${'empty'} | ${''}
   ${'word'}  | ${'hello'}
-`('$name', ({ input }: { name: string; input: string }) => {
+`('$name', ({ input }) => {
   test('round-trips', () => {
     assert.equal(JSON.parse(JSON.stringify(input)), input);
   });

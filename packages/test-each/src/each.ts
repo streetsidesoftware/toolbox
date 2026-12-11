@@ -2,8 +2,14 @@ import { describe, test } from 'node:test';
 import type { SuiteContext, TestContext, TestOptions } from 'node:test';
 import { inspect } from 'node:util';
 
-/** One row of a table, by column name. */
-export type Row = Record<string, unknown>;
+/**
+ * One row of a table, by column name.
+ *
+ * Its values are `any`, as in vitest, so a test can use a column without declaring its type. To have TypeScript check
+ * the columns, annotate the row in the test function.
+ */
+// oxlint-disable-next-line typescript/no-explicit-any -- a table can't type its columns, so rows are used as is
+export type Row = Record<string, any>;
 
 /** Registers one `node:test` test per row. */
 export interface EachTest {
@@ -43,7 +49,7 @@ type EachSuiteFn<R> = (row: R, s: SuiteContext) => void | Promise<void>;
  *     a    | b    | sum
  *     ${1} | ${2} | ${3}
  *     ${2} | ${3} | ${5}
- * `('$a + $b', ({ a, b, sum }: { a: number; b: number; sum: number }) => {
+ * `('$a + $b', ({ a, b, sum }) => {
  *     assert.equal(a + b, sum);
  * });
  * // ✔ 1 + 2
@@ -82,7 +88,7 @@ export function testEach(strings: TemplateStringsArray, ...values: unknown[]): E
  *     name       | input
  *     ${'empty'} | ${''}
  *     ${'word'}  | ${'hello'}
- * `('$name', ({ input }: { name: string; input: string }) => {
+ * `('$name', ({ input }) => {
  *     test('round-trips', () => {
  *         assert.equal(JSON.parse(JSON.stringify(input)), input);
  *     });
