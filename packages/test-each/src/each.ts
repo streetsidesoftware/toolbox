@@ -102,7 +102,6 @@ export function describeEach(strings: TemplateStringsArray, ...values: unknown[]
   };
 }
 
-// The options are optional and come before the function, as in `node:test`.
 function splitArgs<F>(args: [F] | [TestOptions, F]): [TestOptions | undefined, F] {
   return args.length === 1 ? [undefined, args[0]] : args;
 }

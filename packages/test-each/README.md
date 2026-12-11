@@ -84,8 +84,9 @@ testEach`
 // ✔ package.json has 'version'
 ```
 
-With `describeEach`, the options apply to the suite of every row. To skip or mark a single row, call the test context
-instead, such as `t.skip()`.
+With `describeEach`, the options apply to the suite of every row.
+
+To skip or mark a single row of `testEach`, call the test context instead, such as `t.skip()`.
 
 ### Errors
 
