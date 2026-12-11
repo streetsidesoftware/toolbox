@@ -2,13 +2,8 @@ import { describe, test } from 'node:test';
 import type { SuiteContext, TestContext, TestOptions } from 'node:test';
 import { inspect } from 'node:util';
 
-/**
- * One row of a table, by column name.
- *
- * Its values are `any`, as in vitest, so a test can use a column without declaring its type. To have TypeScript check
- * the columns, pass the row's type to `testEach` or `describeEach`, as in `testEach<{ a: number }>`.
- */
-// oxlint-disable-next-line typescript/no-explicit-any -- a test uses a row without declaring its type, as in vitest
+/** One row of a table, by column name. */
+// oxlint-disable-next-line typescript/no-explicit-any -- code can use a column of a `Row` without declaring its type
 export type Row = Record<string, any>;
 
 // The row's type when none is passed. A test can use its columns without a type, or annotate it, as in vitest.

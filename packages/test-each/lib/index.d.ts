@@ -1,10 +1,5 @@
 import { SuiteContext, TestContext, TestOptions } from "node:test";
-/**
- * One row of a table, by column name.
- *
- * Its values are `any`, as in vitest, so a test can use a column without declaring its type. To have TypeScript check
- * the columns, pass the row's type to `testEach` or `describeEach`, as in `testEach<{ a: number }>`.
- */
+/** One row of a table, by column name. */
 type Row = Record<string, any>;
 type AnyRow = any;
 /** Registers one `node:test` test per row. */
