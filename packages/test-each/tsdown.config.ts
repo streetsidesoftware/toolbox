@@ -7,5 +7,5 @@ export default mergeConfig(base, {
   // The output is committed, so other packages' tests can import test-each without a build.
   outDir: 'lib',
   // Keep the JSDoc out of the committed JavaScript. It stays in `lib/index.d.ts`, where editors read it.
-  outputOptions: { comments: false },
+  outputOptions: { comments: { jsdoc: false } },
 });
