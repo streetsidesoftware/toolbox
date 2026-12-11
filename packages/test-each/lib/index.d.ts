@@ -1,6 +1,11 @@
 import { SuiteContext, TestContext, TestOptions } from "node:test";
-/** One row of a table, by column name. */
-type Row = Record<string, unknown>;
+/**
+ * One row of a table, by column name.
+ *
+ * Its values are `any`, as in vitest, so a test can use a column without declaring its type. To have TypeScript check
+ * the columns, annotate the row in the test function.
+ */
+type Row = Record<string, any>;
 /** Registers one `node:test` test per row. */
 interface EachTest {
   <R = Row>(title: string, fn: EachTestFn<R>): void;
@@ -36,7 +41,7 @@ type EachSuiteFn<R> = (row: R, s: SuiteContext) => void | Promise<void>;
  *     a    | b    | sum
  *     ${1} | ${2} | ${3}
  *     ${2} | ${3} | ${5}
- * `('$a + $b', ({ a, b, sum }: { a: number; b: number; sum: number }) => {
+ * `('$a + $b', ({ a, b, sum }) => {
  *     assert.equal(a + b, sum);
  * });
  * // ✔ 1 + 2
@@ -66,7 +71,7 @@ export declare function testEach(strings: TemplateStringsArray, ...values: unkno
  *     name       | input
  *     ${'empty'} | ${''}
  *     ${'word'}  | ${'hello'}
- * `('$name', ({ input }: { name: string; input: string }) => {
+ * `('$name', ({ input }) => {
  *     test('round-trips', () => {
  *         assert.equal(JSON.parse(JSON.stringify(input)), input);
  *     });
