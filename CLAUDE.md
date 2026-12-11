@@ -12,7 +12,7 @@ The contributor guide and the build guide apply in full. Both are imported here,
 
 - Read [Writing comments and JSDoc](docs/writing-comments.md) before writing or changing a comment. The JSDoc of an
   exported function follows stricter rules there, since users read it on hover.
-- Read [READMEs](docs/readmes.md) before writing or changing a `README.md`.
+- Read [READMEs](docs/README.md) before writing or changing a `README.md`.
 - Read [Dependency licenses](docs/dependency-licenses.md) before adding a dependency, bundling one, or copying code
   or data in.
 - Read [Releasing](docs/releasing.md) before adding, renaming or removing a package, or changing

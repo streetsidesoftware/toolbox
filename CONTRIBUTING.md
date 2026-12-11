@@ -17,7 +17,7 @@ This repo holds small tools and libraries shared across Street Side Software's r
   capability, and `fix:` for any other change to a published package's behavior. A change with no behavior
   change is `refactor:`, and everything else is `chore:`, `docs:`, etc.
 - **Comments and JSDoc:** follow [writing comments and JSDoc](docs/writing-comments.md).
-- **READMEs:** follow [READMEs](docs/readmes.md).
+- **READMEs:** follow [READMEs](docs/README.md).
 - **Terms:** use the words in the [glossary](docs/glossary.md).
 - **PR descriptions:** short, with a `## Summary` that stands on its own.
 

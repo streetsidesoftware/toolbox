@@ -64,7 +64,7 @@ hand, as an alpha, and CI publishes every version after it, starting with `1.0.0
   the root `README.md` like any other package.
 - Keep `files` as `["dist", "!dist/**/*.map"]`, and every published `src/*.ts` file in `tsdown.config.ts`'s `entry`.
   The build writes `exports` from it.
-- Write the `README.md` following [READMEs](./readmes.md), which says what to leave out of a new package's PR.
+- Write the `README.md` following [READMEs](./README.md), which says what to leave out of a new package's PR.
 - Run `pnpm run lint`.
 - Merge it. The Update Release Please Config workflow then opens a `chore:` PR that adds the package at
   `0.0.1-alpha.0`. Merge that too.
