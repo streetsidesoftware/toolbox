@@ -41,7 +41,7 @@ testEach`
 <!--- @@inject-end: examples/usage.test.ts --->
 
 The row's values are typed `any`, so a test can use the columns without declaring their types. To have TypeScript
-check them, annotate the row, as in `({ a, b, sum }: { a: number; b: number; sum: number })`.
+check them, pass the row's type, as in `testEach<{ a: number; b: number; sum: number }>`.
 
 ### Test context
 
@@ -61,7 +61,9 @@ import assert from 'node:assert/strict';
 
 import { testEach } from '@streetsidesoftware/test-each';
 
-testEach`
+type Row = { input: string; expected: number; todo: string };
+
+testEach<Row>`
   input    | expected | todo
   ${'1.5'} | ${1.5}   | ${''}
   ${'1,5'} | ${1.5}   | ${'decimal comma'}
