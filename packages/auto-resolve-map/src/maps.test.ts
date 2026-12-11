@@ -21,11 +21,6 @@ interface Value {
 
 type Key = { id: string };
 
-interface IteratorRow {
-  method: string;
-  iterate: (map: Map<string, Value>) => MapIterator<unknown>;
-}
-
 const keyA: Key = { id: 'a' };
 const keyB: Key = { id: 'b' };
 const one: Value = { n: 1 };
@@ -236,7 +231,7 @@ describeEach`
     ${'keys'}              | ${(map: Map<string, Value>) => map.keys()}
     ${'values'}            | ${(map: Map<string, Value>) => map.values()}
     ${'[Symbol.iterator]'} | ${(map: Map<string, Value>) => map[Symbol.iterator]()}
-  `('an iterator from $method can be continued after stopping early', ({ iterate }: IteratorRow) => {
+  `('an iterator from $method can be continued after stopping early', ({ iterate }) => {
     const map = entries();
     const iterator = iterate(map);
     const [first] = iterator;
@@ -300,7 +295,7 @@ describeEach`
     kind                          | key
     ${'a function'}               | ${() => {}}
     ${'a non-registered symbol'}  | ${Symbol('key')}
-  `('accepts $kind as a key', ({ key }: { kind: string; key: WeakKey }) => {
+  `('accepts $kind as a key', ({ key }) => {
     const map = new MapClass<WeakKey, Value>();
     assert.equal(
       map.getOrInsertComputed(key, () => one),

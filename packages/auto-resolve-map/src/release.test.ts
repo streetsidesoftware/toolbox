@@ -11,16 +11,6 @@ interface Value {
   text: string;
 }
 
-interface IterateRow {
-  method: string;
-  iterate: (map: Map<string, Value>) => Iterator<unknown>;
-}
-
-interface RemoveRow {
-  method: string;
-  remove: (map: Map<object, Value>, key: object) => void;
-}
-
 const value = (): Value => ({ text: 'value' });
 
 describeEach`
@@ -155,7 +145,7 @@ describeEach`
     method       | iterate
     ${'values'}  | ${(map: Map<string, Value>) => map.values()}
     ${'entries'} | ${(map: Map<string, Value>) => map.entries()}
-  `('a paused $method iterator lets go of the last value it gave', async ({ iterate }: IterateRow) => {
+  `('a paused $method iterator lets go of the last value it gave', async ({ iterate }) => {
     const map = new MapClass<string, Value>();
     map.set('a', value()).set('b', value());
     const iterator = iterate(map);
@@ -168,7 +158,7 @@ describeEach`
     method      | remove
     ${'delete'} | ${(map: Map<object, Value>, key: object) => map.delete(key)}
     ${'clear'}  | ${(map: Map<object, Value>) => map.clear()}
-  `('lets go of a key removed by $method while its value is in use', async ({ remove }: RemoveRow) => {
+  `('lets go of a key removed by $method while its value is in use', async ({ remove }) => {
     const map = new MapClass<object, Value>();
     const used = value();
     const ref = new WeakRef({});
