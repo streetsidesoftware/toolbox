@@ -4,13 +4,6 @@ import { describe, test } from 'node:test';
 import { testEach } from '@streetsidesoftware/test-each';
 
 import { hasPlaceholders, isValidPlaceholderName, listPlaceholders, replacePlaceholders } from './index.ts';
-import type { PlaceholderOptions } from './index.ts';
-
-interface ReplaceRow {
-  text: string;
-  replacements: object;
-  expected: string;
-}
 
 describe('replacePlaceholders', () => {
   testEach`
@@ -39,7 +32,7 @@ describe('replacePlaceholders', () => {
     ${'{@ constructor.name @}'}      | ${{}}                                 | ${'{@ constructor.name @}'}
     ${'{@ v @}'}                     | ${{ v: '{@ v @}' }}                   | ${'{@ v @}'}
     ${'{@ v @}'}                     | ${{ v: '$& $1' }}                     | ${'$& $1'}
-  `('replacePlaceholders($text, $replacements)', ({ text, replacements, expected }: ReplaceRow) => {
+  `('replacePlaceholders($text, $replacements)', ({ text, replacements, expected }) => {
     assert.equal(replacePlaceholders(text, replacements), expected);
   });
 
@@ -73,12 +66,9 @@ describe('multi-line replacements', () => {
     ${'  {@ v @}\nnext'}          | ${'a\nb\n'}                  | ${'  a\n  b\n\nnext'}
     ${'  {@ v @}'}                | ${'a\r\nb'}                  | ${'  a\r\n  b'}
     ${'  {@ v @}'}                | ${'a\r\n\r\nb'}              | ${'  a\r\n\r\n  b'}
-  `(
-    '$text with $replacement',
-    ({ text, replacement, expected }: { text: string; replacement: string; expected: string }) => {
-      assert.equal(replacePlaceholders(text, { v: replacement }), expected);
-    },
-  );
+  `('$text with $replacement', ({ text, replacement, expected }) => {
+    assert.equal(replacePlaceholders(text, { v: replacement }), expected);
+  });
 
   test('takes the indent from the template, not from earlier replacements', () => {
     assert.equal(replacePlaceholders('{@ pad @}{@ v @}', { pad: '    ', v: 'a\nb' }), '    a\nb');
@@ -97,12 +87,6 @@ describe('multi-line replacements', () => {
 });
 
 describe('delimiters', () => {
-  interface DelimiterRow {
-    text: string;
-    options: PlaceholderOptions;
-    expected: string;
-  }
-
   testEach`
     text                     | options                            | expected
     ${'{{ name }}'}          | ${{ open: '{{', close: '}}' }}     | ${'X'}
@@ -117,7 +101,7 @@ describe('delimiters', () => {
     ${'<% name @}'}          | ${{ open: '<%' }}                  | ${'X'}
     ${'{@ name @}'}          | ${{ open: '{{', close: '}}' }}     | ${'{@ name @}'}
     ${'a.b'}                 | ${{ open: 'a', close: 'b' }}       | ${'a.b'}
-  `('$text with $options', ({ text, options, expected }: DelimiterRow) => {
+  `('$text with $options', ({ text, options, expected }) => {
     assert.equal(replacePlaceholders(text, { name: 'X' }, options), expected);
   });
 
@@ -174,7 +158,7 @@ describe('hasPlaceholders', () => {
     ${'plain'}           | ${false}
     ${'{@ @}'}           | ${false}
     ${'{@ a b @}'}       | ${false}
-  `('hasPlaceholders($text)', ({ text, expected }: { text: string; expected: boolean }) => {
+  `('hasPlaceholders($text)', ({ text, expected }) => {
     assert.equal(hasPlaceholders(text), expected);
   });
 
@@ -239,7 +223,7 @@ describe('name grammar', () => {
     ${'.a'}        | ${false}
     ${'a b'}       | ${false}
     ${''}          | ${false}
-  `('isValidPlaceholderName($name)', ({ name, expected }: { name: string; expected: boolean }) => {
+  `('isValidPlaceholderName($name)', ({ name, expected }) => {
     assert.equal(isValidPlaceholderName(name), expected);
     assert.equal(hasPlaceholders(`{@ ${name} @}`), expected);
   });
