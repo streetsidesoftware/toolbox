@@ -8,7 +8,7 @@ import { inspect } from 'node:util';
  * Its values are `any`, as in vitest, so a test can use a column without declaring its type. To have TypeScript check
  * the columns, annotate the row in the test function.
  */
-// oxlint-disable-next-line typescript/no-explicit-any -- a table can't type its columns, so rows are used as is
+// oxlint-disable-next-line typescript/no-explicit-any -- a test uses a row without declaring its type, as in vitest
 export type Row = Record<string, any>;
 
 /** Registers one `node:test` test per row. */

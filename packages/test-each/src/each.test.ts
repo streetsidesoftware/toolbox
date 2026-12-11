@@ -133,15 +133,16 @@ describe('testEach', () => {
     seen.push(t.name);
   });
 
+  test('ran one test per row with the formatted title', () => {
+    assert.deepEqual(seen, ['1 + 2', '2 + 3']);
+  });
+
+  // Typecheck fails here if a row's columns aren't `any`.
   testEach`
     a    | b    | sum
     ${1} | ${2} | ${3}
   `('uses a row without a type: $a + $b', ({ a, b, sum }) => {
     assert.equal(a + b, sum);
-  });
-
-  test('ran one test per row with the formatted title', () => {
-    assert.deepEqual(seen, ['1 + 2', '2 + 3']);
   });
 
   const skipped: unknown[] = [];

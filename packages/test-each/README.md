@@ -41,7 +41,7 @@ testEach`
 <!--- @@inject-end: examples/usage.test.ts --->
 
 The row's values are typed `any`, so a test can use the columns without declaring their types. To have TypeScript
-check them, annotate the row, such as `({ a, b, sum }: { a: number; b: number; sum: number })`.
+check them, annotate the row, as in `({ a, b, sum }: { a: number; b: number; sum: number })`.
 
 ### Test context
 
