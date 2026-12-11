@@ -88,8 +88,8 @@ testEach`
 To write or update the snapshot file, see [snapshot testing](https://nodejs.org/api/test.html#snapshot-testing) in the
 Node.js docs.
 
-Give each row its own title. Rows that share a title share a snapshot name, and only a number in row order tells
-their snapshots apart. Reordering those rows makes their snapshots fail.
+Give each row its own title. Rows that share a title are told apart only by a number in row order. Reordering those
+rows makes their snapshots fail.
 
 ### `describeEach`
 
