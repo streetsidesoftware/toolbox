@@ -27,7 +27,7 @@ describe('sanitize reveal', () => {
     ${'two comments side by side'}       | ${'a <!-- x --><!-- y --> b'}                 | ${'a `<!-- x -->` `<!-- y -->` b'}
     ${'a block with CRLF line endings'}  | ${'a\r\n\r\n<!-- x\r\ny -->\r\n\r\nb'}        | ${'a\r\n\r\n```\r\n<!-- x\r\ny -->\r\n```\r\n\r\nb'}
     ${'a block and HTML in one node'}    | ${'<!-- a --> text <!-- b -->'}               | ${'```\n<!-- a -->\n```\n text <code>&lt;!-- b --&gt;</code>'}
-  `('shows $name as code', ({ markdown, revealed }: { markdown: string; revealed: string }) => {
+  `('shows $name as code', ({ markdown, revealed }) => {
     assert.equal(sanitize(markdown, 'reveal'), revealed);
     assert.deepEqual(findHidden(revealed), []);
   });
@@ -42,7 +42,7 @@ describe('sanitize reveal', () => {
     ${'a character in a comment'}     | ${'x <!-- a\u{E0041} --> y'}               | ${'x `<!-- a\\u{E0041} -->` y'}
     ${'a character in a code block'}  | ${'<!--\n\u{E0041}\n-->'}                  | ${'```\n<!--\n\\u{E0041}\n-->\n```'}
     ${'a character after a backslash'} | ${'C:\\\u{E0041}x'}                      | ${'C:\\ `\\u{E0041}`x'}
-  `('shows $name as escapes', ({ markdown, revealed }: { markdown: string; revealed: string }) => {
+  `('shows $name as escapes', ({ markdown, revealed }) => {
     assert.equal(sanitize(markdown, 'reveal'), revealed);
     assert.deepEqual(findHidden(revealed), []);
   });
@@ -72,7 +72,7 @@ describe('sanitize remove', () => {
     ${'a character in a reference'}     | ${'&#xE00\u{E0041}41;'}                   | ${'&#xE00\u{200B}41;'}
     ${'a comment before a definition'}  | ${'<!-- c -->[d]: # (z)'}                 | ${'\u{200B}[d]: # (z)'}
     ${'a comment before indented text'} | ${'   <!-- c -->after'}                   | ${'   \u{200B}after'}
-  `('removes $name', ({ markdown, removed }: { markdown: string; removed: string }) => {
+  `('removes $name', ({ markdown, removed }) => {
     assert.equal(sanitize(markdown, 'remove'), removed);
     assert.deepEqual(findHidden(removed), []);
   });
@@ -91,7 +91,7 @@ describe('sanitize remove', () => {
     ${'a quote marker'}           | ${'> <!-- x -->[d]: # (z)'}                   | ${'> \u{200B}[d]: # (z)'}
     ${'a footnote label'}         | ${'a[^1]\n\n[^1]: <!-- x -->[d]: # (z)'}      | ${'a[^1]\n\n[^1]: \u{200B}[d]: # (z)'}
     ${'a byte order mark'}        | ${'\uFEFF <!-- x -->[d]: # (z)'}            | ${'\uFEFF \u{200B}[d]: # (z)'}
-  `('removes hidden text after spaces and $name', ({ markdown, removed }: { markdown: string; removed: string }) => {
+  `('removes hidden text after spaces and $name', ({ markdown, removed }) => {
     assert.equal(sanitize(markdown, 'remove'), removed);
     assert.deepEqual(findHidden(removed), []);
   });

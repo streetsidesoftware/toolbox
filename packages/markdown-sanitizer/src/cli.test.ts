@@ -87,7 +87,7 @@ describe('check', () => {
     ${'a line separator'}         | ${'<!-- a\u{2028}b -->'}      | ${'"<!-- a\\u{2028}b -->"'}
     ${'a default ignorable'}      | ${'<!-- a\u{34F}b -->'}       | ${'"<!-- a\\u{34F}b -->"'}
     ${'quotes and backslashes'}   | ${'<!-- "a\\b" -->'}         | ${'"<!-- \\"a\\\\b\\" -->"'}
-  `('shows $name as escapes', async ({ markdown, quoted }: { markdown: string; quoted: string }) => {
+  `('shows $name as escapes', async ({ markdown, quoted }) => {
     const { stdout } = await call(['check'], markdown);
     assert.equal(stdout.slice(stdout.indexOf('"')), `${quoted}\n`);
   });
@@ -250,7 +250,7 @@ describe('wrong calls', () => {
     ${'a --max-size of 0'}            | ${['check', '--max-size', '0']}      | ${'--max-size must be a whole number of bytes, at least 1'}
     ${'a --max-size with a unit'}     | ${['check', '--max-size', '5MB']}    | ${'--max-size must be a whole number of bytes, at least 1'}
     ${'a missing file'}               | ${['check', 'missing.md']}           | ${'missing.md: must be a readable file'}
-  `('reports $name and exits with 2', async ({ args, message }: { args: string[]; message: string }) => {
+  `('reports $name and exits with 2', async ({ args, message }) => {
     assert.deepEqual(await call(args), { code: 2, stdout: '', stderr: `markdown-sanitizer: ${message}\n` });
   });
 
@@ -258,7 +258,7 @@ describe('wrong calls', () => {
     flag
     ${'--help'}
     ${'-h'}
-  `('shows the help with $flag', async ({ flag }: { flag: string }) => {
+  `('shows the help with $flag', async ({ flag }) => {
     const { code, stdout } = await call([flag]);
     assert.equal(code, 0);
     assert.match(stdout, /^Usage: markdown-sanitizer <command>/);
