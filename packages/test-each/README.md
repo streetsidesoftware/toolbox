@@ -145,6 +145,41 @@ A title can use the row's values:
 - A path such as `$input.length` or `$a.val` reaches into the value, as in vitest. A missing key gives `undefined`.
 - A `$name` that isn't a column is left as it is.
 
+### Options
+
+To pass `node:test` options, such as `timeout` or `skip`, put them between the title and the function. Every row's
+test or suite gets the same options.
+
+For example, give each row's test a time limit:
+
+<!--- @@inject: examples/options.test.ts --->
+
+```ts
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+import { testEach } from '@streetsidesoftware/test-each';
+
+testEach`
+  key
+  ${'name'}
+  ${'version'}
+`(
+  'package.json has $key',
+  { timeout: 1000 },
+  async ({ key }: { key: string }) => {
+    const json = JSON.parse(await readFile('package.json', 'utf8'));
+    assert.ok(Object.hasOwn(json, key));
+  },
+);
+// ✔ package.json has 'name'
+// ✔ package.json has 'version'
+```
+
+<!--- @@inject-end: examples/options.test.ts --->
+
+To skip or mark a single row of `testEach`, call the [test context](#test-context) instead, such as `t.skip()`.
+
 ### Errors
 
 A malformed table throws when it's tagged, before any test is registered:

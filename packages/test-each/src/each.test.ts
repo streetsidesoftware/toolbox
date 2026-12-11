@@ -137,6 +137,20 @@ describe('testEach', () => {
     assert.deepEqual(seen, ['1 + 2', '2 + 3']);
   });
 
+  const skipped: unknown[] = [];
+
+  testEach`
+    a
+    ${1}
+    ${2}
+  `('skips $a', { skip: 'passed as an option' }, ({ a }: { a: number }) => {
+    skipped.push(a);
+  });
+
+  test('passes the options to every row', () => {
+    assert.deepEqual(skipped, []);
+  });
+
   test('throws when the table is tagged, before any test is registered', () => {
     assert.throws(() => testEach`a | b\n${1}`, /^Error: testEach: 1 values don't fill rows/);
   });
@@ -160,6 +174,23 @@ describe('describeEach', () => {
       ["'one'", 1],
       ["'two'", 2],
     ]);
+  });
+
+  const skipped: unknown[] = [];
+
+  describeEach`
+    a
+    ${1}
+    ${2}
+  `('skips $a', { skip: 'passed as an option' }, ({ a }: { a: number }) => {
+    skipped.push(a);
+    test('would run inside the suite', () => {
+      skipped.push(a);
+    });
+  });
+
+  test('passes the options to every row', () => {
+    assert.deepEqual(skipped, []);
   });
 
   test('throws when the table is tagged', () => {
