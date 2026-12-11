@@ -171,7 +171,7 @@ testEach<{ CacheClass: CacheClass }>`
 });
 
 describe('looping', () => {
-  testEach<{ CacheClass: StrongKeyCacheClass }>`
+  testEach`
     CacheClass
     ${AutoResolveCache satisfies StrongKeyCacheClass}
     ${StrongWeakCache satisfies StrongKeyCacheClass}
