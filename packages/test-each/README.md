@@ -11,8 +11,14 @@ npm install --save-dev @streetsidesoftware/test-each
 
 ## Usage
 
-The first line of the table names the columns, separated by `|`. Each line after it is one row, with one `${value}`
-per column. `testEach` registers one `test` per row and passes the row to the test function:
+Use `testEach` to register one `test` per row of a table.
+
+Write the table as a tagged template:
+
+- The first line names the columns, separated by `|`.
+- Each line after it is one row, with one `${value}` per column.
+
+The test function gets the row, with a property for each column:
 
 ```ts
 import assert from 'node:assert/strict';
@@ -30,12 +36,66 @@ testEach`
 // ✔ 2 + 3
 ```
 
-The test function also gets the `node:test` `TestContext` as its second argument.
+### Test context
+
+The test function also gets the `node:test` `TestContext` as its second argument. Each row has its own test, so it also
+has its own context. What you do through the context applies only to that row:
+
+- `t.todo()` and `t.skip()` mark the row.
+- `t.diagnostic()` adds a message to the row's result.
+- Mocks from `t.mock` are restored when the row's test ends.
+
+For example, mark a row with a known gap as todo:
+
+```ts
+import assert from 'node:assert/strict';
+
+import { testEach } from '@streetsidesoftware/test-each';
+
+testEach`
+  input    | expected | todo
+  ${'1.5'} | ${1.5}   | ${''}
+  ${'1,5'} | ${1.5}   | ${'decimal comma'}
+`('parse $input', ({ input, expected, todo }: { input: string; expected: number; todo: string }, t) => {
+  if (todo) t.todo(todo);
+  assert.equal(Number.parseFloat(input), expected);
+});
+// ✔ parse '1.5'
+// ⚠ parse '1,5' # decimal comma
+```
+
+A todo row still runs, but its failure doesn't fail the run.
+
+Snapshots work per row too. Each row's snapshot is named after its test title.
+
+For example, snapshot how each path is parsed:
+
+```ts
+import path from 'node:path';
+
+import { testEach } from '@streetsidesoftware/test-each';
+
+testEach`
+  file
+  ${'/home/user/notes.txt'}
+  ${'archive.tar.gz'}
+`('parse $file', ({ file }: { file: string }, t) => {
+  t.assert.snapshot(path.posix.parse(file));
+});
+// The snapshot file holds `parse '/home/user/notes.txt' 1` and `parse 'archive.tar.gz' 1`.
+```
+
+To write or update the snapshot file, see [snapshot testing](https://nodejs.org/api/test.html#snapshot-testing) in the
+Node.js docs.
+
+Give each row its own title. Rows that share a title are told apart only by a number in row order. Reordering those
+rows makes their snapshots fail.
 
 ### `describeEach`
 
-Use `describeEach` to register one `describe` suite per row instead. The suite function gets the row and the
-`SuiteContext`:
+Use `describeEach` to register one `describe` suite per row instead.
+
+The suite function gets the row. Register the row's tests inside it:
 
 ```ts
 import assert from 'node:assert/strict';
@@ -54,12 +114,16 @@ describeEach`
 });
 ```
 
+The suite function also gets the `node:test` `SuiteContext` as its second argument.
+
 ### Titles
 
-A `$column` in the title is replaced by that row's value, formatted with
-[`util.inspect`](https://nodejs.org/api/util.html#utilinspectobject-options), so strings are quoted: `'empty'`. Use
-`$column.key` to reach into an object, as in vitest: `$input.length` or `$a.val`. A missing key gives `undefined`. A
-`$name` that isn't a column is left as it is.
+A title can use the row's values:
+
+- A `$column` is replaced by that row's value, formatted with
+  [`util.inspect`](https://nodejs.org/api/util.html#utilinspectobject-options). A string is quoted: `'empty'`.
+- A path such as `$input.length` or `$a.val` reaches into the value, as in vitest. A missing key gives `undefined`.
+- A `$name` that isn't a column is left as it is.
 
 ### Errors
 
