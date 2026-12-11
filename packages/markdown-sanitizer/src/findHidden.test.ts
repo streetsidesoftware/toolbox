@@ -67,7 +67,7 @@ describe('comments', () => {
     ${'conditional comments'}         | ${'<div>\n<![if IE]>x<![endif]>\n</div>'}        | ${['<![if IE]>', '<![endif]>']}
     ${'a comment after a quote in a name'} | ${'<div>\n<a ="><!-- x -->\n</div>'}        | ${['<!-- x -->']}
     ${'a comment in an attribute left open'} | ${'<div title="<!-- x\n\nhidden'}         | ${['<!-- x\n\nhidden']}
-  `('finds $name', ({ markdown, hidden }: { markdown: string; hidden: string[] }) => {
+  `('finds $name', ({ markdown, hidden }) => {
     assert.deepEqual(texts(markdown, 'comment'), hidden);
   });
 
@@ -80,7 +80,7 @@ describe('comments', () => {
     ${'not closed in text'} | ${'a <!-- x b'}
     ${'in an attribute'}    | ${'See <img alt="<!--" src="x.png"> notes.\n\nMore.'}
     ${'in a block attribute'} | ${"<div title='<!--'>\nshown\n</div>"}
-  `('ignores a comment $name, which the page shows', ({ markdown }: { markdown: string }) => {
+  `('ignores a comment $name, which the page shows', ({ markdown }) => {
     assert.deepEqual(texts(markdown, 'comment'), []);
   });
 
@@ -111,7 +111,7 @@ describe('definitions', () => {
     ${'an unused definition'}           | ${'[a]: https://example.com "title"\n\ntext'}               | ${['[a]: https://example.com "title"']}
     ${'a second with the same label'}   | ${'[a]\n\n[a]: https://a.example\n[A]: https://b.example'}  | ${['[A]: https://b.example']}
     ${'nothing when used'}              | ${'[x][a] ![y][b] [a]\n\n[a]: https://a\n[b]: https://b'}   | ${[]}
-  `('finds $name', ({ markdown, hidden }: { markdown: string; hidden: string[] }) => {
+  `('finds $name', ({ markdown, hidden }) => {
     assert.deepEqual(texts(markdown, 'definition'), hidden);
   });
 
@@ -134,7 +134,7 @@ describe('definitions', () => {
     ${'that cites only itself'}            | ${'Text.\n\n[^a]: Hidden [^a]'}                   | ${['[^a]: Hidden [^a]']}
     ${'cited only by each other'}          | ${'Text.\n\n[^a]: x [^b]\n\n[^b]: y [^a]'}        | ${['[^a]: x [^b]', '[^b]: y [^a]']}
     ${'nothing when cited through a shown one'} | ${'Text[^a].\n\n[^a]: see [^b]\n\n[^b]: Shown.'} | ${[]}
-  `('finds a footnote $name', ({ markdown, hidden }: { markdown: string; hidden: string[] }) => {
+  `('finds a footnote $name', ({ markdown, hidden }) => {
     assert.deepEqual(texts(markdown, 'footnote'), hidden);
   });
 
@@ -157,7 +157,7 @@ describe('invisible characters', () => {
     ${'a flag without its cancel tag'} | ${'\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}'} | ${['\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}']}
     ${'a subdivision with no flag emoji'} | ${'\u{1F3F4}\u{E0075}\u{E0073}\u{E0063}\u{E0061}\u{E007F}'} | ${['\u{E0075}\u{E0073}\u{E0063}\u{E0061}\u{E007F}']}
     ${'characters in code'}            | ${'`a\u{E0041}b`'}                           | ${['\u{E0041}']}
-  `('finds $name', ({ markdown, hidden }: { markdown: string; hidden: string[] }) => {
+  `('finds $name', ({ markdown, hidden }) => {
     assert.deepEqual(texts(markdown, 'invisible'), hidden);
   });
 
@@ -172,7 +172,7 @@ describe('invisible characters', () => {
     ${'family'}                   | ${'\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'}
     ${'Scotland flag'}            | ${'\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}'}
     ${'England flag'}             | ${'\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}'}
-  `('leaves the $name emoji alone', ({ markdown }: { markdown: string }) => {
+  `('leaves the $name emoji alone', ({ markdown }) => {
     assert.deepEqual(findHidden(`I like ${markdown} a lot.`), []);
   });
 
@@ -190,7 +190,7 @@ describe('invisible characters', () => {
     ${'invisible math'}        | ${'f\u2061x'}
     ${'references to them'}    | ${'a&#x200B;&shy;&zwj;&#x202E;&af;b'}
     ${'math variant reference'} | ${'a &lvertneqq; b'}
-  `('leaves the $name alone', ({ markdown }: { markdown: string }) => {
+  `('leaves the $name alone', ({ markdown }) => {
     assert.deepEqual(findHidden(markdown), []);
   });
 
@@ -205,7 +205,7 @@ describe('invisible characters', () => {
     ${'leading zeros in HTML'}    | ${'<div>\n&#x0000E0041;\n</div>'} | ${['&#x0000E0041;']}
     ${'no semicolon in HTML'}     | ${'<div>\n&#xE0041 x\n</div>'}    | ${['&#xE0041']}
     ${'a backslash in HTML'}      | ${'<div>\\&#xE0041;</div>'}       | ${['&#xE0041;']}
-  `('finds $name', ({ markdown, hidden }: { markdown: string; hidden: string[] }) => {
+  `('finds $name', ({ markdown, hidden }) => {
     assert.deepEqual(texts(markdown, 'invisible'), hidden);
   });
 
@@ -218,7 +218,7 @@ describe('invisible characters', () => {
     ${'that is no entity'}    | ${'&bogus;'}
     ${'with leading zeros in text'} | ${'a &#x0000E0041; b'}
     ${'without a semicolon in text'} | ${'a &#xE0041 b'}
-  `('ignores a reference $name', ({ markdown }: { markdown: string }) => {
+  `('ignores a reference $name', ({ markdown }) => {
     assert.deepEqual(texts(markdown, 'invisible'), []);
   });
 
@@ -252,7 +252,7 @@ describe('lineOf', () => {
     ${13}  | ${2} | ${3}
     ${2}   | ${3} | ${0}
     ${6}   | ${2} | ${1}
-  `('finds offset $offset from line $from on line $line', ({ offset, from, line }: Record<string, number>) => {
+  `('finds offset $offset from line $from on line $line', ({ offset, from, line }) => {
     assert.equal(lineOf(starts, offset, from), line);
   });
 });
