@@ -80,8 +80,9 @@ those rows makes their snapshots fail.
 
 ### `describeEach`
 
-Use `describeEach` to register one `describe` suite per row instead. Register the row's tests inside the suite
-function:
+Use `describeEach` to register one `describe` suite per row instead.
+
+Register the row's tests inside the suite function:
 
 ```ts
 import assert from 'node:assert/strict';
