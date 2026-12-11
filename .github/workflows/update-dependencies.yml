@@ -3,6 +3,8 @@ name: '🔗 Update Dependencies'
 # Raises every dependency range in every package.json to the newest version within its major, and refreshes
 # pnpm-lock.yaml to match. Opens a `chore(deps):` PR with any change.
 #
+# The Node range in the root's `devEngines` stays as it is: `update.ignoreDeps` in pnpm-workspace.yaml excludes it.
+#
 # Dependabot still handles major versions, which `pnpm -r up` doesn't cross, and GitHub Actions.
 
 on:
@@ -45,9 +47,8 @@ jobs:
       - uses: ./.github/actions/setup
 
       # Covers the workspace root too.
-      # `!node` keeps the Node range in the root's `devEngines`, which `pnpm up` would pin to the newest version.
       - name: Update the dependencies
-        run: pnpm -r up '!node'
+        run: pnpm -r up
 
       # The build writes each package's `exports`, which a new tsdown may change.
       - name: Build
