@@ -45,13 +45,13 @@ How the packages in this repo are built, tested, and packaged for npm.
 - **Exports follow `entry`.** Every published `src/*.ts` file is an entry in `tsdown.config.ts`. The shared
   config enables tsdown's `exports` option, so the build writes `package.json`'s `exports`, and `bin` for a
   package that has one. Don't edit them by hand; build and commit the result.
-- **ESM only, plain extensions.** Build output is `dist/*.js` and `dist/*.d.ts`, one pair per entry. This needs
-  `fixedExtension: false` in the shared config.
+- **ESM only, plain extensions.** Build output is `dist/*.js` and `dist/*.d.ts`, one pair per entry, or `lib/` for
+  test-each. This needs `fixedExtension: false` in the shared config.
 
 ## What gets published
 
-- **`files` is `["dist", "!dist/**/*.map"]`.** Without it, npm ships everything not gitignored. npm always
-  includes `package.json`, `README.md`, and `LICENSE`.
+- **`files` is `["dist", "!dist/**/*.map"]`**, or `lib` in place of `dist` for test-each. Without it, npm ships
+  everything not gitignored. npm always includes `package.json`, `README.md`, and `LICENSE`.
 - **Source maps stay local.** The shared config sets `sourcemap: true` for debugging from a checkout, and
   `files` keeps the maps out of the tarball.
 - **Each package has its own `LICENSE`**, a copy of the root one, since npm only bundles a `LICENSE` inside the
