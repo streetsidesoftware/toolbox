@@ -91,12 +91,18 @@ describe('a newline in a string is a line break', () => {
     },
   );
 
-  test('in a heading, a line break is <br/> at every depth', () => {
-    for (const depth of [1, 2, 3, 4, 5, 6] as const) {
-      const hashes = '#'.repeat(depth);
-      assert.equal(heading(depth, 'a\nb').toString(), `${hashes} a<br/>b`);
-      assert.equal(heading(depth, ['a', lineBreak(), 'b']).toString(), `${hashes} a<br/>b`);
-    }
+  testEach`
+    depth
+    ${1}
+    ${2}
+    ${3}
+    ${4}
+    ${5}
+    ${6}
+  `('in a heading, a line break is <br/> at depth $depth', ({ depth }) => {
+    const hashes = '#'.repeat(depth);
+    assert.equal(heading(depth, 'a\nb').toString(), `${hashes} a<br/>b`);
+    assert.equal(heading(depth, ['a', lineBreak(), 'b']).toString(), `${hashes} a<br/>b`);
   });
 });
 
