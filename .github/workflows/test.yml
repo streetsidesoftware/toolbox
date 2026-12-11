@@ -123,16 +123,8 @@ jobs:
       - name: Build
         run: pnpm run build
 
-      # The summary gets the lines between Node's "start/end of coverage report" markers, each without its
-      # leading info symbol.
       - name: Coverage
-        shell: bash
-        run: |
-          for dir in packages/*; do
-            pnpm --dir "$dir" run coverage | tee "$RUNNER_TEMP/coverage.txt"
-            echo "### ${dir#packages/}" >> "$GITHUB_STEP_SUMMARY"
-            { echo '```text'; sed -n '/start of coverage report/,/end of coverage report/p' "$RUNNER_TEMP/coverage.txt" | sed '1d;$d;s/^[^ ]* //'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          done
+        run: pnpm run coverage
 
   # this is a workaround to have a final step that runs after all tests, regardless of OS
   test-finalize:
