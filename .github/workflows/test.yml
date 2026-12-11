@@ -23,8 +23,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Publishing rebuilds every package and stops if that changes a committed file, such as test-each's lib/ or a
-  # package.json's exports. Type checking doesn't depend on the Node.js version, so it runs once, here.
   build:
     runs-on: ubuntu-latest
 
