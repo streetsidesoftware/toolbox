@@ -83,10 +83,39 @@ jobs:
       - name: Test under Deno
         run: pnpm -r --if-present run test:deno
 
+  coverage:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm run build
+
+      # The summary gets the lines between Node's "start/end of coverage report" markers, each without its
+      # leading info symbol.
+      - name: Coverage
+        shell: bash
+        run: |
+          for dir in packages/*; do
+            pnpm --dir "$dir" run coverage | tee "$RUNNER_TEMP/coverage.txt"
+            echo "### ${dir#packages/}" >> "$GITHUB_STEP_SUMMARY"
+            { echo '```text'; sed -n '/start of coverage report/,/end of coverage report/p' "$RUNNER_TEMP/coverage.txt" | sed '1d;$d;s/^[^ ]* //'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
+
   # this is a workaround to have a final step that runs after all tests, regardless of OS
   test-finalize:
     runs-on: ubuntu-latest
-    needs: [test, test-deno]
+    needs: [test, test-deno, coverage]
     steps:
       - name: Finished
         run: echo "All tests completed."

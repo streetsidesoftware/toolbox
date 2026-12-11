@@ -10,7 +10,7 @@ This repo holds small tools and libraries shared across Street Side Software's r
 - **Set up:** `pnpm install`, then `pnpm run build` and `pnpm test`.
 - **Add a package:** follow "New packages" in [releasing](docs/releasing.md). New packages start private.
 - **Before a PR:** `pnpm run build`, `pnpm run typecheck`, `pnpm run lint` (auto-fixes), `pnpm test`. CI runs
-  `build`, `typecheck`, and `test`, plus `pnpm run lint-ci` (a read-only lint) in a separate workflow.
+  `build`, `typecheck`, `test`, and `coverage`, plus `pnpm run lint-ci` (a read-only lint) in a separate workflow.
   On a PR, the autofix.ci workflow pushes what the fixers can fix; the `no-autofix` label turns it off.
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/). Use `feat:` only for a new
   capability, and `fix:` for any other change to a published package's behavior. A change with no behavior
@@ -43,6 +43,7 @@ pnpm test            # pnpm -r run test      — node --test, per package, then 
 pnpm run lint        # fix-package-json + oxlint --fix + prettier --write
 pnpm run lint-ci     # read-only lint, what CI runs
 pnpm run spell       # cspell, as CI runs it
+pnpm run coverage    # pnpm -r run coverage  — the tests, with a coverage table and coverage/lcov.info
 pnpm run clean       # pnpm -r run clean
 ```
 
