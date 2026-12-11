@@ -44,7 +44,7 @@ at a time.
 - Don't restate what a well-named identifier already says.
 - Keep a comment line to 140 characters or fewer.
 
-Source code uses explicit escape sequences, not literal invisible characters. The one exception is a U+200B (zero-width
+Source code uses [explicit escape sequences](../CONTRIBUTING.md#style). The one exception is a U+200B (zero-width
 space) in a comment, to break up text that JSDoc, TypeScript or editors would misread:
 
 - A placeholder such as `{@ name @}`, which TypeScript reads as an inline tag. Put a U+200B between `{` and `@` and
@@ -140,8 +140,7 @@ renders the comment as Markdown.
 - Help the reader choose. When another function fits a case better, point to it: "For a string that's already
   Markdown, use {@link parse}." Never tell the reader not to use a function.
 - Use plain words.
-- Don't start a sentence with a code span; lead with a word. A `@param` description, like a list item, may start
-  with code.
+- Follow the [style rules](../CONTRIBUTING.md#style) for text users read.
 
 ### The summary
 
