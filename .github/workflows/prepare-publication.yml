@@ -138,7 +138,12 @@ jobs:
               pnpm exec trusted-publishing
               ```
 
-            Never publish `1.0.0` by hand: `lerna publish from-package` skips versions already on npm, so it would stay the one version without provenance, and the `alpha` tag keeps `latest` unset until CI publishes `1.0.0`. `--provenance=false` overrides the package's `publishConfig.provenance`, which fails outside CI, since npm can only create provenance there.
+            Why an alpha:
+
+            - CI publishes `1.0.0` with provenance. It skips any version that's already on npm, so publishing that version by hand would leave it without provenance for good.
+            - The `alpha` tag keeps `latest` unset until CI publishes.
+
+            Why `--provenance=false`: every package sets `publishConfig.provenance`, and npm can only create provenance in CI. Without the flag, this publish fails.
 
             ### 3. Commit the Trusted Publishing status
 
