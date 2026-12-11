@@ -34,6 +34,5 @@ it into its own doc under `docs/` and link to that from both.
 
 ## Dependency updates
 
-Dependency updates are handled by Dependabot (`.github/dependabot.yml`) — dev and production dependencies are
-grouped into separate PRs, as are GitHub Actions version bumps. The Update Dependencies workflow raises every range
-to the newest version within its major and refreshes `pnpm-lock.yaml`, weekly and after a change to either on `main`.
+Dependabot (`.github/dependabot.yml`) and the Update Dependencies workflow
+(`.github/workflows/update-dependencies.yml`) keep dependencies up to date.

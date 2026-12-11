@@ -14,6 +14,8 @@ minimumReleaseAgeExclude:
   - cspell-*
   - inject-markdown
 
+# Tools declared once in the root package.json, such as tsdown, still resolve in every package through Node's
+# ancestor node_modules lookup.
 nodeLinker: isolated
 
 saveWorkspaceProtocol: rolling
