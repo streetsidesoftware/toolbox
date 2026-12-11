@@ -61,6 +61,32 @@ A `$column` in the title is replaced by that row's value, formatted with
 `$column.key` to reach into an object, as in vitest: `$input.length` or `$a.val`. A missing key gives `undefined`. A
 `$name` that isn't a column is left as it is.
 
+### Options
+
+To pass `node:test` options, such as `timeout` or `skip`, put them between the title and the function. They apply to
+every row:
+
+```ts
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+import { testEach } from '@streetsidesoftware/test-each';
+
+testEach`
+  key
+  ${'name'}
+  ${'version'}
+`('package.json has $key', { timeout: 1000 }, async ({ key }: { key: string }) => {
+  const json = JSON.parse(await readFile('package.json', 'utf8'));
+  assert.ok(Object.hasOwn(json, key));
+});
+// ✔ package.json has 'name'
+// ✔ package.json has 'version'
+```
+
+With `describeEach`, the options apply to the suite of every row. To skip or mark a single row, call the test context
+instead, such as `t.skip()`.
+
 ### Errors
 
 A malformed table throws when it's tagged, before any test is registered:

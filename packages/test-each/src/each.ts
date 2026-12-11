@@ -1,15 +1,24 @@
 import { describe, test } from 'node:test';
-import type { SuiteContext, TestContext } from 'node:test';
+import type { SuiteContext, TestContext, TestOptions } from 'node:test';
 import { inspect } from 'node:util';
 
 /** One row of a table, by column name. */
 export type Row = Record<string, unknown>;
 
 /** Registers one `node:test` test per row. */
-export type EachTest = <R = Row>(title: string, fn: (row: R, t: TestContext) => void | Promise<void>) => void;
+export interface EachTest {
+  <R = Row>(title: string, fn: EachTestFn<R>): void;
+  <R = Row>(title: string, options: TestOptions, fn: EachTestFn<R>): void;
+}
 
 /** Registers one `node:test` suite per row. */
-export type EachSuite = <R = Row>(title: string, fn: (row: R, s: SuiteContext) => void | Promise<void>) => void;
+export interface EachSuite {
+  <R = Row>(title: string, fn: EachSuiteFn<R>): void;
+  <R = Row>(title: string, options: TestOptions, fn: EachSuiteFn<R>): void;
+}
+
+type EachTestFn<R> = (row: R, t: TestContext) => void | Promise<void>;
+type EachSuiteFn<R> = (row: R, s: SuiteContext) => void | Promise<void>;
 
 /**
  * Register one `test` per row of a table written as a tagged template, like vitest's `test.each`.
@@ -23,6 +32,9 @@ export type EachSuite = <R = Row>(title: string, fn: (row: R, s: SuiteContext) =
  * - A `$name` that isn't a column stays as written.
  *
  * The test function gets the row and the test context.
+ *
+ * To pass `node:test` options, such as `timeout` or `skip`, put them between the title and the test function. They
+ * apply to the test of every row.
  *
  * For one `describe` suite per row, use {@link describeEach}.
  *
@@ -39,9 +51,10 @@ export type EachSuite = <R = Row>(title: string, fn: (row: R, s: SuiteContext) =
  */
 export function testEach(strings: TemplateStringsArray, ...values: unknown[]): EachTest {
   const rows = parseTable('testEach', strings, values);
-  return (title, fn) => {
+  return (title: string, ...args: [EachTestFn<never>] | [TestOptions, EachTestFn<never>]) => {
+    const [options, fn] = splitArgs(args);
     for (const row of rows) {
-      test(formatTitle(title, row), (t) => fn(row as never, t));
+      test(formatTitle(title, row), options, (t) => fn(row as never, t));
     }
   };
 }
@@ -58,6 +71,9 @@ export function testEach(strings: TemplateStringsArray, ...values: unknown[]): E
  * - A `$name` that isn't a column stays as written.
  *
  * The suite function gets the row and the suite context.
+ *
+ * To pass `node:test` options, such as `concurrency` or `skip`, put them between the title and the suite function.
+ * They apply to the suite of every row.
  *
  * For one `test` per row, use {@link testEach}.
  *
@@ -78,11 +94,17 @@ export function testEach(strings: TemplateStringsArray, ...values: unknown[]): E
  */
 export function describeEach(strings: TemplateStringsArray, ...values: unknown[]): EachSuite {
   const rows = parseTable('describeEach', strings, values);
-  return (title, fn) => {
+  return (title: string, ...args: [EachSuiteFn<never>] | [TestOptions, EachSuiteFn<never>]) => {
+    const [options, fn] = splitArgs(args);
     for (const row of rows) {
-      describe(formatTitle(title, row), (s) => fn(row as never, s));
+      describe(formatTitle(title, row), options, (s) => fn(row as never, s));
     }
   };
+}
+
+// The options are optional and come before the function, as in `node:test`.
+function splitArgs<F>(args: [F] | [TestOptions, F]): [TestOptions | undefined, F] {
+  return args.length === 1 ? [undefined, args[0]] : args;
 }
 
 export function parseTable(name: string, strings: readonly string[], values: readonly unknown[]): Row[] {
