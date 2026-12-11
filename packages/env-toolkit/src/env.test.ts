@@ -9,12 +9,6 @@ const VAR = 'ENV_TOOLKIT_TEST_VAR';
 
 type GlobalWithDeno = typeof globalThis & { Deno?: unknown };
 
-interface PermissionRow {
-  deno: string | undefined;
-  readable: boolean;
-  value: string | undefined;
-}
-
 describe('env', () => {
   beforeEach(() => {
     process.env[VAR] = 'value';
@@ -31,7 +25,7 @@ describe('env', () => {
     ${'granted'} | ${true}  | ${'value'}
     ${'prompt'}  | ${false} | ${undefined}
     ${'denied'}  | ${false} | ${undefined}
-  `('Deno permission: $deno', ({ deno, readable, value }: PermissionRow) => {
+  `('Deno permission: $deno', ({ deno, readable, value }) => {
     const querySync = mock.fn((_descriptor: { name: 'env'; variable: string }) => ({ state: deno ?? '' }));
     if (deno) (globalThis as GlobalWithDeno).Deno = { permissions: { querySync } };
 
@@ -56,7 +50,7 @@ describe('env', () => {
     ${'toString'}
     ${'hasOwnProperty'}
     ${'__proto__'}
-  `('a name of an Object.prototype property: $name', ({ name }: { name: string }) => {
+  `('a name of an Object.prototype property: $name', ({ name }) => {
     test('is undefined when no variable is set', () => {
       assert.equal(getEnv(name), undefined);
     });
