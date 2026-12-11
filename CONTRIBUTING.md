@@ -21,6 +21,14 @@ This repo holds small tools and libraries shared across Street Side Software's r
 - **Terms:** use the words in the [glossary](docs/glossary.md).
 - **PR descriptions:** short, with a `## Summary` that stands on its own.
 
+## Style
+
+- Source code uses explicit escape sequences, such as `\u2028` and `\t`, not literal invisible or non-printing
+  characters, including inside string and regex literals. The one exception, a zero-width space in a comment, is in
+  [writing comments and JSDoc](docs/writing-comments.md).
+- In a README, JSDoc and any other text users read, don't start a sentence with a code span; lead with a word
+  instead. A list item or a `@param` description may start with code.
+
 The rest of this file is the full reference, written mainly for coding agents.
 
 <details>
@@ -66,14 +74,6 @@ pnpm run spell
 ```
 
 All of these run in CI and must pass.
-
-## Style
-
-- Source code uses explicit escape sequences, such as `\u2028` and `\t`, not literal invisible or non-printing
-  characters, including inside string and regex literals. The one exception, a zero-width space in a comment, is in
-  [writing comments and JSDoc](docs/writing-comments.md).
-- In a README, JSDoc and any other text users read, don't start a sentence with a code span; lead with a word
-  instead. A list item or a `@param` description may start with code.
 
 ## Commits & pull requests
 
