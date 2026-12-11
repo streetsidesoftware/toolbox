@@ -102,10 +102,10 @@ describe('table', () => {
     });
   });
 
-  test('a short row is padded with empty cells, and a long row adds a column', () => {
+  test('a short row keeps its own cells, and a long row adds a column', () => {
     assert.equal(
       table(['A', 'B'], [['1', '', '3'], ['x']]).toString(),
-      ['| A | B |   |', '| - | - | - |', '| 1 |   | 3 |', '| x |   |   |'].join('\n'),
+      ['| A | B |   |', '| - | - | - |', '| 1 |   | 3 |', '| x |'].join('\n'),
     );
   });
 
