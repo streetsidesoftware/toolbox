@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.1](https://github.com/streetsidesoftware/toolbox/compare/@streetsidesoftware/markdown-sanitizer@1.0.0...@streetsidesoftware/markdown-sanitizer@1.0.1) (2026-12-11)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @streetsidesoftware/test-each bumped to 1.1.0
+
 ## [1.0.0](https://github.com/streetsidesoftware/toolbox/compare/@streetsidesoftware/markdown-sanitizer@0.0.1-alpha.0...@streetsidesoftware/markdown-sanitizer@1.0.0) (2026-11-23)
 
 

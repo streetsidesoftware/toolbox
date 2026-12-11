@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/streetsidesoftware/toolbox/compare/@streetsidesoftware/test-each@1.0.0...@streetsidesoftware/test-each@1.1.0) (2026-12-11)
+
+
+### Features
+
+* **test-each:** pass node:test options to every row ([#281](https://github.com/streetsidesoftware/toolbox/issues/281)) ([67557b7](https://github.com/streetsidesoftware/toolbox/commit/67557b78712705d9d9bb41794fe0472976173a16))
+* **test-each:** pass the row type to testEach and describeEach ([#290](https://github.com/streetsidesoftware/toolbox/issues/290)) ([d9ad07b](https://github.com/streetsidesoftware/toolbox/commit/d9ad07b448cb1f8ee4195dc4623cd30f1cf46e38))
+
+
+### Updates and Bug Fixes
+
+* **test-each:** let a test use a row without declaring its type ([#288](https://github.com/streetsidesoftware/toolbox/issues/288)) ([749f108](https://github.com/streetsidesoftware/toolbox/commit/749f1089d41998bb5e2333cc43f99f0e718f0cd5))
+
 ## [1.0.0](https://github.com/streetsidesoftware/toolbox/compare/@streetsidesoftware/test-each@0.0.1-alpha.0...@streetsidesoftware/test-each@1.0.0) (2026-10-27)
 
 
