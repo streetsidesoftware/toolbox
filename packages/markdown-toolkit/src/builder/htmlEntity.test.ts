@@ -216,7 +216,7 @@ describe('an entity written in Markdown', () => {
     source                             | expected
     ${'![a [b&copy;](u)](x.png)'}      | ${'![a b\u00A9](x.png)'}
     ${'[b ![c&copy;](i.png)](u)'}      | ${'[b ![c\u00A9](i.png)](u)'}
-    ${'```js&amp;x\ny\n```'}           | ${'```js&x\ny\n```'}
+    ${'```js&amp;x\ny\n```'}           | ${'```js\\&x\ny\n```'}
     ${'[^a&amp;]\n\n[^a&amp;]: n'}      | ${'[^a&]\n\n[^a&]: n'}
   `(
     'a string holds the character, even nested: $source',

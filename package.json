@@ -10,7 +10,7 @@
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": ">=26",
+      "version": "26.15.0",
       "onFail": "warn"
     }
   },
@@ -36,17 +36,17 @@
   },
   "devDependencies": {
     "@internal/scripts": "workspace:*",
-    "@lerna-lite/cli": "^5.8.0",
-    "@lerna-lite/publish": "^5.8.0",
-    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
-    "@tsconfig/node22": "^22.0.6",
-    "@types/node": "^24.13.4",
-    "cspell": "^10.3.4",
-    "inject-markdown": "^6.1.0",
-    "oxlint": "^1.89.0",
-    "prettier": "^3.9.6",
+    "@lerna-lite/cli": "^5.9.1",
+    "@lerna-lite/publish": "^5.9.1",
+    "@trivago/prettier-plugin-sort-imports": "^6.1.0",
+    "@tsconfig/node22": "^22.0.7",
+    "@types/node": "^24.19.4",
+    "cspell": "^10.7.0",
+    "inject-markdown": "^6.3.0",
+    "oxlint": "^1.97.0",
+    "prettier": "^3.10.2",
     "shx": "^0.4.0",
-    "tsdown": "^0.23.0",
+    "tsdown": "^0.23.9",
     "typescript": "^7.0.2"
   }
 }
