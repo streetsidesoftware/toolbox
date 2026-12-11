@@ -1,5 +1,6 @@
 import { describe, test } from "node:test";
 import { inspect } from "node:util";
+// src/each.ts
 function testEach(strings, ...values) {
 	const rows = parseTable("testEach", strings, values);
 	return (title, ...args) => {
