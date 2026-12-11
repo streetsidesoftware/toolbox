@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.1](https://github.com/streetsidesoftware/toolbox/compare/@streetsidesoftware/copy-github-files@1.1.0...@streetsidesoftware/copy-github-files@1.1.1) (2026-12-11)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @streetsidesoftware/test-each bumped to 1.1.0
+
 ## [1.1.0](https://github.com/streetsidesoftware/toolbox/compare/@streetsidesoftware/copy-github-files@1.0.0...@streetsidesoftware/copy-github-files@1.1.0) (2026-11-25)
 
 
