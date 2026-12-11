@@ -126,6 +126,12 @@ jobs:
       - name: Coverage
         run: pnpm run coverage
 
+      - name: Upload coverage to Codecov
+        if: github.repository_owner == 'streetsidesoftware'
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+
   # this is a workaround to have a final step that runs after all tests, regardless of OS
   test-finalize:
     runs-on: ubuntu-latest
