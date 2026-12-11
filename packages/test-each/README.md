@@ -30,12 +30,36 @@ testEach`
 // ✔ 2 + 3
 ```
 
-The test function also gets the `node:test` `TestContext` as its second argument.
+### Test context
+
+The test function also gets the `node:test` `TestContext` as its second argument. Each row has its own test, so a call
+on the context affects only that row. For example, mark a row with a known gap as todo:
+
+```ts
+import assert from 'node:assert/strict';
+
+import { testEach } from '@streetsidesoftware/test-each';
+
+testEach`
+  input    | expected | todo
+  ${'1.5'} | ${1.5}   | ${''}
+  ${'1,5'} | ${1.5}   | ${'decimal comma'}
+`('parse $input', ({ input, expected, todo }: { input: string; expected: number; todo: string }, t) => {
+  if (todo) t.todo(todo);
+  assert.equal(Number.parseFloat(input), expected);
+});
+// ✔ parse '1.5'
+// ⚠ parse '1,5' # decimal comma
+```
+
+A todo row still runs, but its failure doesn't fail the run.
+
+Other calls on the context also apply to one row, such as `t.skip()`, `t.diagnostic()` and the mocks from `t.mock`.
 
 ### `describeEach`
 
-Use `describeEach` to register one `describe` suite per row instead. The suite function gets the row and the
-`SuiteContext`:
+Use `describeEach` to register one `describe` suite per row instead. Register the row's tests inside the suite
+function:
 
 ```ts
 import assert from 'node:assert/strict';
@@ -53,6 +77,8 @@ describeEach`
   });
 });
 ```
+
+The suite function also gets the `node:test` `SuiteContext` as its second argument.
 
 ### Titles
 
