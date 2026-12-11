@@ -34,7 +34,9 @@ testEach`
 
 The test function also gets the `node:test` `TestContext` as its second argument. Each row has its own test, so what
 you do through the context, such as `t.todo()`, `t.skip()`, `t.diagnostic()` or the mocks from `t.mock`, applies only to
-that row. For example, mark a row with a known gap as todo:
+that row.
+
+For example, mark a row with a known gap as todo:
 
 ```ts
 import assert from 'node:assert/strict';
