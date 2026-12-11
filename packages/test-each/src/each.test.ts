@@ -145,6 +145,16 @@ describe('testEach', () => {
     assert.equal(a + b, sum);
   });
 
+  // Typecheck fails here if the type passed to `testEach` doesn't reach the row.
+  testEach<{ a: number; b: number }>`
+    a    | b
+    ${1} | ${2}
+  `('checks the row type: $a + $b', (row) => {
+    assert.equal(row.a + row.b, 3);
+    // @ts-expect-error -- `c` isn't in the row's type
+    assert.equal(row.c, undefined);
+  });
+
   const skipped: unknown[] = [];
 
   testEach`
@@ -182,6 +192,18 @@ describe('describeEach', () => {
       ["'one'", 1],
       ["'two'", 2],
     ]);
+  });
+
+  // Typecheck fails here if the type passed to `describeEach` doesn't reach the row.
+  describeEach<{ a: number }>`
+    a
+    ${1}
+  `('checks the row type: $a', (row) => {
+    test('reads the row', () => {
+      assert.equal(row.a, 1);
+      // @ts-expect-error -- `c` isn't in the row's type
+      assert.equal(row.c, undefined);
+    });
   });
 
   const skipped: unknown[] = [];
