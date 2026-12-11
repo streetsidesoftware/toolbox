@@ -20,7 +20,6 @@ import {
   table,
   template,
 } from '../index.ts';
-import type { MDInline } from '../index.ts';
 import { readBack } from './readBack.testHelper.ts';
 
 describe('strong, emphasis, strikethrough', () => {
@@ -135,7 +134,7 @@ describe('sup, sub', () => {
         ${sup} | ${'superscript'}
         ${sub} | ${'subscript'}
     `('$name: a block is refused', ({ build, name }) => {
-    assert.throws(() => build(paragraph('a') as unknown as MDInline), {
+    assert.throws(() => build(paragraph('a')), {
       name: 'TypeError',
       message: `${name} content must be inline`,
     });
