@@ -238,10 +238,10 @@ function parseColumns(name: string, strings: readonly string[]): string[] {
 }
 
 export function formatTitle(title: string, item: unknown): string {
-  // Only an object's own properties have a `$name`. Any other item is `$0`.
-  const values = typeof item === 'object' && item !== null ? item : { 0: item };
+  // Only an object's properties have a `$name`. Any other item is `$0`, and nothing else, so its holder inherits nothing.
+  const values = typeof item === 'object' && item !== null ? item : { __proto__: null, 0: item };
   return title.replace(/\$(\w+)((?:\.\w+)*)/g, (match, name: string, path: string) =>
-    Object.hasOwn(values, name) ? inspect(followPath(values, name + path)) : match,
+    name in values ? inspect(followPath(values, name + path)) : match,
   );
 }
 

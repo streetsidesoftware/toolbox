@@ -119,7 +119,10 @@ describe('formatTitle', () => {
   });
 
   testFor([null, undefined, 'abc', 5])('treats an item that is not an object as its own element 0: $0', (item) => {
-    assert.equal(formatTitle('$0 $1 $name $length', item), `${inspect(item)} $1 $name $length`);
+    assert.equal(
+      formatTitle('$0 $1 $name $length $constructor', item),
+      `${inspect(item)} $1 $name $length $constructor`,
+    );
   });
 
   test('follows a $0.path into an item that is not an object', () => {
@@ -133,12 +136,18 @@ describe('formatTitle', () => {
     assert.equal(formatTitle('$0.a', [{ a: 1 }]), '1');
   });
 
+  test('reads a property that an object inherits', () => {
+    assert.equal(formatTitle('$href', new URL('https://example.com/a')), "'https://example.com/a'");
+    assert.equal(formatTitle('$size', new Map([['a', 1]])), '1');
+    assert.equal(formatTitle('$name $message', new Error('bad')), "'Error' 'bad'");
+  });
+
   test('leaves $0 for an object', () => {
     assert.equal(formatTitle('$0 $a', { a: 1 }), '$0 1');
   });
 
   test('leaves $names that are not columns', () => {
-    assert.equal(formatTitle('$a $other $constructor $', { a: 1 }), '1 $other $constructor $');
+    assert.equal(formatTitle('$a $other $constructor $', row({ a: 1 })), '1 $other $constructor $');
   });
 });
 
