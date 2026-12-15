@@ -236,13 +236,13 @@ function parseColumns(name: string, strings: readonly string[]): string[] {
 export function formatTitle(title: string, item: unknown): string {
   if (typeof item !== 'object' || item === null) return title;
   return title.replace(/\$(\w+)((?:\.\w+)*)/g, (match, name: string, path: string) =>
-    Object.hasOwn(item, name) ? inspect(followPath(item, `.${name}${path}`)) : match,
+    Object.hasOwn(item, name) ? inspect(followPath(item, name + path)) : match,
   );
 }
 
-// Follow a `.a.b` path into a value, like vitest's `$a.b`. A missing step gives `undefined`.
+// Follow an `a.b` path into a value, like vitest's `$a.b`. A missing step gives `undefined`.
 function followPath(value: unknown, path: string): unknown {
-  for (const key of path.split('.').slice(1)) {
+  for (const key of path.split('.')) {
     value = value == null ? undefined : (value as Record<string, unknown>)[key];
   }
   return value;
