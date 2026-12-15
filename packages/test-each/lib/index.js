@@ -52,8 +52,8 @@ function parseColumns(name, strings) {
 	return columns;
 }
 function formatTitle(title, item) {
-	if (typeof item !== "object" || item === null) return title;
-	return title.replace(/\$(\w+)((?:\.\w+)*)/g, (match, name, path) => Object.hasOwn(item, name) ? inspect(followPath(item, name + path)) : match);
+	const values = typeof item === "object" && item !== null ? item : { 0: item };
+	return title.replace(/\$(\w+)((?:\.\w+)*)/g, (match, name, path) => Object.hasOwn(values, name) ? inspect(followPath(values, name + path)) : match);
 }
 function followPath(value, path) {
 	for (const key of path.split(".")) value = value == null ? void 0 : value[key];

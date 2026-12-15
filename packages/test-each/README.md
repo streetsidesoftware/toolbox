@@ -186,7 +186,32 @@ A title can use the row's values:
 - A path such as `$input.length` or `$a.val` reaches into the value, as in vitest. A missing key gives `undefined`.
 - A `$name` that isn't a column is left as it is.
 
-For a list of objects, each property of an item works like a column.
+For a list:
+
+- Each property of an object works like a column.
+- For an array, `$0` is the first element, `$1` the second, and so on.
+- For any other item, such as a string or a class, `$0` is the item itself, and `$0.name` reads its `name`.
+
+For example, show each file name in the title:
+
+<!--- @@inject: examples/item-title.test.ts --->
+
+```ts
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+
+import { testFor } from '@streetsidesoftware/test-each';
+
+testFor(['LICENSE', 'README.md'])('has a $0 file', (file) => {
+  assert.ok(existsSync(file));
+});
+// ✔ has a 'LICENSE' file
+// ✔ has a 'README.md' file
+```
+
+<!--- @@inject-end: examples/item-title.test.ts --->
+
+The `%` codes of vitest, such as `%s`, stay as written.
 
 ### Options
 

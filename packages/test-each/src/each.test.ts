@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
+import { inspect } from 'node:util';
 
 import type { Row } from './each.ts';
 import { formatTitle, parseTable } from './each.ts';
@@ -117,8 +118,23 @@ describe('formatTitle', () => {
     assert.equal(formatTitle('$a.', { a: 1 }), '1.');
   });
 
-  testFor([null, undefined, 'abc', 5])('leaves the $names for an item that is not an object', (item) => {
-    assert.equal(formatTitle('$name $length', item), '$name $length');
+  testFor([null, undefined, 'abc', 5])('treats an item that is not an object as its own element 0: $0', (item) => {
+    assert.equal(formatTitle('$0 $1 $name $length', item), `${inspect(item)} $1 $name $length`);
+  });
+
+  test('follows a $0.path into an item that is not an object', () => {
+    class Named {}
+    assert.equal(formatTitle('$0.name', Named), "'Named'");
+    assert.equal(formatTitle('$0.length', 'abc'), '3');
+  });
+
+  test('replaces each $<n> with that element of an array', () => {
+    assert.equal(formatTitle('$1 words in $0, not $2', ['a.dic', 3]), "3 words in 'a.dic', not $2");
+    assert.equal(formatTitle('$0.a', [{ a: 1 }]), '1');
+  });
+
+  test('leaves $0 for an object', () => {
+    assert.equal(formatTitle('$0 $a', { a: 1 }), '$0 1');
   });
 
   test('leaves $names that are not columns', () => {

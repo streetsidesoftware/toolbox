@@ -96,9 +96,11 @@ export declare function testFor<R = Row>(strings: TemplateStringsArray, ...value
  * TypeScript takes the item's type from the list. To have it check the items, pass their type, as in
  * `testFor<{ a: number }>`.
  *
- * In the title, for an item that is an object:
- * - A `$name` is replaced by that property, as `util.inspect` shows it, so a string keeps its quotes.
- * - A path such as `$user.name` reads a property of the value.
+ * In the title:
+ * - A `$name` is replaced by that property of the item, as `util.inspect` shows it, so a string keeps its quotes.
+ * - For an array, `$0` is replaced by the first element, `$1` by the second, and so on.
+ * - For an item that isn't an object, such as a string or a class, `$0` is replaced by the item itself.
+ * - A path such as `$user.name` or `$0.name` reads a property of the value.
  * - A `$name` that isn't a property of the item stays as written.
  *
  * To pass `node:test` options, such as `timeout` or `skip`, put them between the title and the test function. They
@@ -130,9 +132,11 @@ export declare function describeFor<R = Row>(strings: TemplateStringsArray, ...v
  * TypeScript takes the item's type from the list. To have it check the items, pass their type, as in
  * `describeFor<{ a: number }>`.
  *
- * In the title, for an item that is an object:
- * - A `$name` is replaced by that property, as `util.inspect` shows it, so a string keeps its quotes.
- * - A path such as `$user.name` reads a property of the value.
+ * In the title:
+ * - A `$name` is replaced by that property of the item, as `util.inspect` shows it, so a string keeps its quotes.
+ * - For an array, `$0` is replaced by the first element, `$1` by the second, and so on.
+ * - For an item that isn't an object, such as a string or a class, `$0` is replaced by the item itself.
+ * - A path such as `$user.name` or `$0.name` reads a property of the value.
  * - A `$name` that isn't a property of the item stays as written.
  *
  * To pass `node:test` options, such as `concurrency` or `skip`, put them between the title and the suite function.
