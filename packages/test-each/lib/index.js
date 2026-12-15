@@ -2,18 +2,27 @@ import { describe, test } from "node:test";
 import { inspect } from "node:util";
 // src/each.ts
 function testEach(strings, ...values) {
-	const rows = parseTable("testEach", strings, values);
-	return (title, ...args) => {
-		const [options, fn] = splitArgs(args);
-		for (const row of rows) test(formatTitle(title, row), options, (t) => fn(row, t));
-	};
+	return testFor(parseTable("testEach", strings, values));
 }
 function describeEach(strings, ...values) {
-	const rows = parseTable("describeEach", strings, values);
+	return describeFor(parseTable("describeEach", strings, values));
+}
+function testFor(source, ...values) {
+	const items = isTemplate(source) ? parseTable("testFor", source, values) : source;
 	return (title, ...args) => {
 		const [options, fn] = splitArgs(args);
-		for (const row of rows) describe(formatTitle(title, row), options, (s) => fn(row, s));
+		for (const item of items) test(formatTitle(title, item), options, (t) => fn(item, t));
 	};
+}
+function describeFor(source, ...values) {
+	const items = isTemplate(source) ? parseTable("describeFor", source, values) : source;
+	return (title, ...args) => {
+		const [options, fn] = splitArgs(args);
+		for (const item of items) describe(formatTitle(title, item), options, (s) => fn(item, s));
+	};
+}
+function isTemplate(source) {
+	return "raw" in source;
 }
 function splitArgs(args) {
 	return args.length === 1 ? [void 0, args[0]] : args;
@@ -42,13 +51,15 @@ function parseColumns(name, strings) {
 	if (duplicate) throw new Error(`${name}: the column "${duplicate}" is named twice`);
 	return columns;
 }
-function formatTitle(title, row) {
-	return title.replace(/\$(\w+)((?:\.\w+)*)/g, (match, column, path) => Object.hasOwn(row, column) ? inspect(followPath(row[column], path)) : match);
+function formatTitle(title, item) {
+	if (typeof item !== "object" || item === null) return title;
+	const values = item;
+	return title.replace(/\$(\w+)((?:\.\w+)*)/g, (match, name, path) => Object.hasOwn(values, name) ? inspect(followPath(values[name], path)) : match);
 }
 function followPath(value, path) {
 	for (const key of path.split(".").slice(1)) value = value == null ? void 0 : value[key];
 	return value;
 }
-export { describeEach, testEach };
+export { describeEach, describeFor, testEach, testFor };
 
 //# sourceMappingURL=index.js.map

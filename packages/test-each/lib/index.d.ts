@@ -5,12 +5,12 @@ import { SuiteContext, TestContext, TestOptions } from "node:test";
  * It is `any`, as in vitest, so when no row type is passed, a test can use the columns as they are or annotate the row.
  */
 type Row = any;
-/** Registers one `node:test` test per row. */
+/** Registers one `node:test` test per row of a table or item of a list. */
 interface EachTest<R = Row> {
   (title: string, fn: EachTestFn<R>): void;
   (title: string, options: TestOptions, fn: EachTestFn<R>): void;
 }
-/** Registers one `node:test` suite per row. */
+/** Registers one `node:test` suite per row of a table or item of a list. */
 interface EachSuite<R = Row> {
   (title: string, fn: EachSuiteFn<R>): void;
   (title: string, options: TestOptions, fn: EachSuiteFn<R>): void;
@@ -34,7 +34,7 @@ type EachSuiteFn<R> = (row: R, s: SuiteContext) => void | Promise<void>;
  * To pass `node:test` options, such as `timeout` or `skip`, put them between the title and the test function. They
  * apply to the test of every row.
  *
- * For one `describe` suite per row, use {@link describeEach}.
+ * For one `describe` suite per row, use {@link describeEach}. For a list instead of a table, use {@link testFor}.
  *
  * @example
  * testEach`
@@ -65,7 +65,7 @@ export declare function testEach<R = Row>(strings: TemplateStringsArray, ...valu
  * To pass `node:test` options, such as `concurrency` or `skip`, put them between the title and the suite function.
  * They apply to the suite of every row.
  *
- * For one `test` per row, use {@link testEach}.
+ * For one `test` per row, use {@link testEach}. For a list instead of a table, use {@link describeFor}.
  *
  * @example
  * describeEach`
@@ -83,4 +83,70 @@ export declare function testEach<R = Row>(strings: TemplateStringsArray, ...valu
  * //   ✔ round-trips
  */
 export declare function describeEach<R = Row>(strings: TemplateStringsArray, ...values: unknown[]): EachSuite<R>;
+/** The same as {@link testEach}. */
+export declare function testFor<R = Row>(strings: TemplateStringsArray, ...values: unknown[]): EachTest<R>;
+/**
+ * Register one `test` per item of a list, like vitest's `test.for`.
+ *
+ * The list can be built when the tests load, such as from the files in a folder. An empty list registers no tests.
+ *
+ * The test function gets the item as it is, an array included, and the test context. TypeScript takes the item's type
+ * from the list. To have it check the items, pass their type, as in `testFor<{ a: number }>`.
+ *
+ * In the title, for an item that is an object:
+ * - A `$name` is replaced by that property, as `util.inspect` shows it, so a string keeps its quotes.
+ * - A path such as `$user.name` reads a property of the value.
+ * - A `$name` that isn't a property of the item stays as written.
+ *
+ * To pass `node:test` options, such as `timeout` or `skip`, put them between the title and the test function. They
+ * apply to the test of every item.
+ *
+ * For one `describe` suite per item, use {@link describeFor}.
+ *
+ * @example
+ * testFor([
+ *     { a: 1, b: 2, sum: 3 },
+ *     { a: 2, b: 3, sum: 5 },
+ * ])('$a + $b', ({ a, b, sum }) => {
+ *     assert.equal(a + b, sum);
+ * });
+ * // ✔ 1 + 2
+ * // ✔ 2 + 3
+ */
+export declare function testFor<T>(items: readonly T[]): EachTest<T>;
+/** The same as {@link describeEach}. */
+export declare function describeFor<R = Row>(strings: TemplateStringsArray, ...values: unknown[]): EachSuite<R>;
+/**
+ * Register one `describe` suite per item of a list, like vitest's `describe.for`.
+ *
+ * The list can be built when the tests load, such as from the files in a folder. An empty list registers no suites.
+ *
+ * The suite function gets the item as it is, an array included, and the suite context. TypeScript takes the item's type
+ * from the list. To have it check the items, pass their type, as in `describeFor<{ a: number }>`.
+ *
+ * In the title, for an item that is an object:
+ * - A `$name` is replaced by that property, as `util.inspect` shows it, so a string keeps its quotes.
+ * - A path such as `$user.name` reads a property of the value.
+ * - A `$name` that isn't a property of the item stays as written.
+ *
+ * To pass `node:test` options, such as `concurrency` or `skip`, put them between the title and the suite function.
+ * They apply to the suite of every item.
+ *
+ * For one `test` per item, use {@link testFor}.
+ *
+ * @example
+ * describeFor([
+ *     { name: 'empty', input: '' },
+ *     { name: 'word', input: 'hello' },
+ * ])('$name', ({ input }) => {
+ *     test('round-trips', () => {
+ *         assert.equal(JSON.parse(JSON.stringify(input)), input);
+ *     });
+ * });
+ * // ▶ 'empty'
+ * //   ✔ round-trips
+ * // ▶ 'word'
+ * //   ✔ round-trips
+ */
+export declare function describeFor<T>(items: readonly T[]): EachSuite<T>;
 export type { EachSuite, EachTest, Row };
