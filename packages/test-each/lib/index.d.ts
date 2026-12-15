@@ -97,11 +97,11 @@ export declare function testFor<R = Row>(strings: TemplateStringsArray, ...value
  * `testFor<{ a: number }>`.
  *
  * In the title:
- * - A `$name` is replaced by that property of the item, as `util.inspect` shows it, so a string keeps its quotes.
+ * - For an object, a `$name` is replaced by that property, as `util.inspect` shows it, so a string keeps its quotes.
  * - For an array, `$0` is replaced by the first element, `$1` by the second, and so on.
  * - For an item that isn't an object, such as a string or a class, `$0` is replaced by the item itself.
  * - A path such as `$user.name` or `$0.name` reads a property of the value.
- * - A `$name` that isn't a property of the item stays as written.
+ * - Any other `$name` stays as written.
  *
  * To pass `node:test` options, such as `timeout` or `skip`, put them between the title and the test function. They
  * apply to the test of every item.
@@ -133,11 +133,11 @@ export declare function describeFor<R = Row>(strings: TemplateStringsArray, ...v
  * `describeFor<{ a: number }>`.
  *
  * In the title:
- * - A `$name` is replaced by that property of the item, as `util.inspect` shows it, so a string keeps its quotes.
+ * - For an object, a `$name` is replaced by that property, as `util.inspect` shows it, so a string keeps its quotes.
  * - For an array, `$0` is replaced by the first element, `$1` by the second, and so on.
  * - For an item that isn't an object, such as a string or a class, `$0` is replaced by the item itself.
  * - A path such as `$user.name` or `$0.name` reads a property of the value.
- * - A `$name` that isn't a property of the item stays as written.
+ * - Any other `$name` stays as written.
  *
  * To pass `node:test` options, such as `concurrency` or `skip`, put them between the title and the suite function.
  * They apply to the suite of every item.

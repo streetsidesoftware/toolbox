@@ -190,7 +190,8 @@ For a list:
 
 - Each property of an object works like a column.
 - For an array, `$0` is the first element, `$1` the second, and so on.
-- For any other item, such as a string or a class, `$0` is the item itself, and `$0.name` reads its `name`.
+- For any other item, such as a string or a class, `$0` is the item itself. A path works too, so `$0.name` is the
+  name of a class.
 
 For example, show each file name in the title:
 
