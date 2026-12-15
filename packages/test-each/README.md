@@ -153,7 +153,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { testFor } from '@streetsidesoftware/test-each';
 
 const { exports } = JSON.parse(readFileSync('package.json', 'utf8'));
-const items = Object.entries<string>(exports).map(([name, file]) => ({ name, file }));
+const items = Object.entries<string>(exports).map(([name, file]) => ({
+  name,
+  file,
+}));
 
 testFor(items)('$name points to a file', ({ file }) => {
   assert.ok(existsSync(file));
@@ -214,7 +217,8 @@ testEach`
 
 <!--- @@inject-end: examples/options.test.ts --->
 
-To skip or mark a single row of `testEach`, call the [test context](#test-context) instead, such as `t.skip()`.
+To skip or mark a single row or item of `testEach` or `testFor`, call the [test context](#test-context) instead, such
+as `t.skip()`.
 
 ### Errors
 

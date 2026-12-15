@@ -117,6 +117,10 @@ describe('formatTitle', () => {
     assert.equal(formatTitle('$a.', { a: 1 }), '1.');
   });
 
+  testFor([null, undefined, 'abc', 5])('leaves the $names for an item that is not an object', (item) => {
+    assert.equal(formatTitle('$name $length', item), '$name $length');
+  });
+
   test('leaves $names that are not columns', () => {
     assert.equal(formatTitle('$a $other $constructor $', { a: 1 }), '1 $other $constructor $');
   });

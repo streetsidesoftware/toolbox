@@ -90,8 +90,11 @@ export declare function testFor<R = Row>(strings: TemplateStringsArray, ...value
  *
  * The list can be built when the tests load, such as from the files in a folder. An empty list registers no tests.
  *
- * The test function gets the item as it is, an array included, and the test context. TypeScript takes the item's type
- * from the list. To have it check the items, pass their type, as in `testFor<{ a: number }>`.
+ * The test function gets the item as it is, and the test context as its second argument. An array isn't spread into
+ * separate arguments.
+ *
+ * TypeScript takes the item's type from the list. To have it check the items, pass their type, as in
+ * `testFor<{ a: number }>`.
  *
  * In the title, for an item that is an object:
  * - A `$name` is replaced by that property, as `util.inspect` shows it, so a string keeps its quotes.
@@ -121,8 +124,11 @@ export declare function describeFor<R = Row>(strings: TemplateStringsArray, ...v
  *
  * The list can be built when the tests load, such as from the files in a folder. An empty list registers no suites.
  *
- * The suite function gets the item as it is, an array included, and the suite context. TypeScript takes the item's type
- * from the list. To have it check the items, pass their type, as in `describeFor<{ a: number }>`.
+ * The suite function gets the item as it is, and the suite context as its second argument. An array isn't spread into
+ * separate arguments.
+ *
+ * TypeScript takes the item's type from the list. To have it check the items, pass their type, as in
+ * `describeFor<{ a: number }>`.
  *
  * In the title, for an item that is an object:
  * - A `$name` is replaced by that property, as `util.inspect` shows it, so a string keeps its quotes.

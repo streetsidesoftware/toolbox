@@ -104,8 +104,11 @@ export function testFor<R = Row>(strings: TemplateStringsArray, ...values: unkno
  *
  * The list can be built when the tests load, such as from the files in a folder. An empty list registers no tests.
  *
- * The test function gets the item as it is, an array included, and the test context. TypeScript takes the item's type
- * from the list. To have it check the items, pass their type, as in `testFor<{ a: number }>`.
+ * The test function gets the item as it is, and the test context as its second argument. An array isn't spread into
+ * separate arguments.
+ *
+ * TypeScript takes the item's type from the list. To have it check the items, pass their type, as in
+ * `testFor<{ a: number }>`.
  *
  * In the title, for an item that is an object:
  * - A `$name` is replaced by that property, as `util.inspect` shows it, so a string keeps its quotes.
@@ -145,8 +148,11 @@ export function describeFor<R = Row>(strings: TemplateStringsArray, ...values: u
  *
  * The list can be built when the tests load, such as from the files in a folder. An empty list registers no suites.
  *
- * The suite function gets the item as it is, an array included, and the suite context. TypeScript takes the item's type
- * from the list. To have it check the items, pass their type, as in `describeFor<{ a: number }>`.
+ * The suite function gets the item as it is, and the suite context as its second argument. An array isn't spread into
+ * separate arguments.
+ *
+ * TypeScript takes the item's type from the list. To have it check the items, pass their type, as in
+ * `describeFor<{ a: number }>`.
  *
  * In the title, for an item that is an object:
  * - A `$name` is replaced by that property, as `util.inspect` shows it, so a string keeps its quotes.
@@ -229,9 +235,8 @@ function parseColumns(name: string, strings: readonly string[]): string[] {
 
 export function formatTitle(title: string, item: unknown): string {
   if (typeof item !== 'object' || item === null) return title;
-  const values = item as Record<string, unknown>;
   return title.replace(/\$(\w+)((?:\.\w+)*)/g, (match, name: string, path: string) =>
-    Object.hasOwn(values, name) ? inspect(followPath(values[name], path)) : match,
+    Object.hasOwn(item, name) ? inspect(followPath(item, `.${name}${path}`)) : match,
   );
 }
 
