@@ -52,13 +52,11 @@ function parseColumns(name, strings) {
 	return columns;
 }
 function formatTitle(title, item) {
-	const self = {
-		__proto__: null,
-		0: item
-	};
+	const isObject = typeof item === "object" && item !== null;
 	return title.replace(/\$(\w+)((?:\.\w+)*)/g, (match, name, path) => {
-		const values = typeof item === "object" && item !== null && name in item ? item : self;
-		return name in values ? inspect(followPath(values, name + path)) : match;
+		if (isObject && name in item) return inspect(followPath(item, name + path));
+		if (name === "0") return inspect(followPath({ 0: item }, name + path));
+		return match;
 	});
 }
 function followPath(value, path) {

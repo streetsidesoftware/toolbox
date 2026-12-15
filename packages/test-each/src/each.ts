@@ -238,11 +238,12 @@ function parseColumns(name: string, strings: readonly string[]): string[] {
 }
 
 export function formatTitle(title: string, item: unknown): string {
-  // `$0` is the item itself, unless the item has a `0` of its own, as an array does.
-  const self = { __proto__: null, 0: item };
+  const isObject = typeof item === 'object' && item !== null;
   return title.replace(/\$(\w+)((?:\.\w+)*)/g, (match, name: string, path: string) => {
-    const values = typeof item === 'object' && item !== null && name in item ? item : self;
-    return name in values ? inspect(followPath(values, name + path)) : match;
+    if (isObject && name in item) return inspect(followPath(item, name + path));
+    // `$0` is the item itself, unless the item has a `0` of its own, as an array does.
+    if (name === '0') return inspect(followPath({ 0: item }, name + path));
+    return match;
   });
 }
 
