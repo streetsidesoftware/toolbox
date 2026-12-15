@@ -142,8 +142,8 @@ describe('formatTitle', () => {
     assert.equal(formatTitle('$name $message', new Error('bad')), "'Error' 'bad'");
   });
 
-  test('leaves $0 for an object', () => {
-    assert.equal(formatTitle('$0 $a', { a: 1 }), '$0 1');
+  test('shows the whole object for $0', () => {
+    assert.equal(formatTitle('$0 $0.a $a', { a: 1 }), '{ a: 1 } 1 1');
   });
 
   test('leaves $names that are not columns', () => {

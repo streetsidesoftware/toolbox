@@ -112,8 +112,8 @@ export function testFor<R = Row>(strings: TemplateStringsArray, ...values: unkno
  *
  * In the title:
  * - For an object, a `$name` is replaced by that property, as `util.inspect` shows it, so a string keeps its quotes.
+ * - `$0` is replaced by the item itself, such as a string or a class.
  * - For an array, `$0` is replaced by the first element, `$1` by the second, and so on.
- * - For an item that isn't an object, such as a string or a class, `$0` is replaced by the item itself.
  * - A path such as `$user.name` or `$0.name` reads a property of the value.
  * - Any other `$name` stays as written.
  *
@@ -158,8 +158,8 @@ export function describeFor<R = Row>(strings: TemplateStringsArray, ...values: u
  *
  * In the title:
  * - For an object, a `$name` is replaced by that property, as `util.inspect` shows it, so a string keeps its quotes.
+ * - `$0` is replaced by the item itself, such as a string or a class.
  * - For an array, `$0` is replaced by the first element, `$1` by the second, and so on.
- * - For an item that isn't an object, such as a string or a class, `$0` is replaced by the item itself.
  * - A path such as `$user.name` or `$0.name` reads a property of the value.
  * - Any other `$name` stays as written.
  *
@@ -238,11 +238,12 @@ function parseColumns(name: string, strings: readonly string[]): string[] {
 }
 
 export function formatTitle(title: string, item: unknown): string {
-  // Only an object's properties have a `$name`. Any other item is `$0`, and nothing else, so its holder inherits nothing.
-  const values = typeof item === 'object' && item !== null ? item : { __proto__: null, 0: item };
-  return title.replace(/\$(\w+)((?:\.\w+)*)/g, (match, name: string, path: string) =>
-    name in values ? inspect(followPath(values, name + path)) : match,
-  );
+  // `$0` is the item itself, unless the item has a `0` of its own, as an array does.
+  const self = { __proto__: null, 0: item };
+  return title.replace(/\$(\w+)((?:\.\w+)*)/g, (match, name: string, path: string) => {
+    const values = typeof item === 'object' && item !== null && name in item ? item : self;
+    return name in values ? inspect(followPath(values, name + path)) : match;
+  });
 }
 
 // Follow an `a.b` path into a value, like vitest's `$a.b`. A missing step gives `undefined`.
