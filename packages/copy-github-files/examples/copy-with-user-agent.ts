@@ -4,7 +4,7 @@ const source = {
   repo: 'streetsidesoftware/.github',
   userAgent: 'my-tool',
 };
-const folder = '.';
+const output = '.';
 const files = ['static/sponsor.md', 'static/footer.md'];
-const results = copyGitHubFiles(source, folder, files);
+const results = copyGitHubFiles(source, output, files);
 for await (const result of results) console.log(result);

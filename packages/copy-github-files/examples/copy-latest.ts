@@ -1,9 +1,9 @@
 import { copyLatestGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/cspell' };
-const folder = '.';
+const output = '.';
 const files = ['cspell.schema.json'];
-const results = copyLatestGitHubFiles(source, folder, files);
+const results = copyLatestGitHubFiles(source, output, files);
 for await (const result of results) {
   if ('error' in result) {
     console.error(

@@ -33,19 +33,19 @@ const defaultConcurrency = 8;
  *
  * To copy from the latest release, use {@link copyLatestGitHubFiles}.
  *
- * @param folder - the local folder to copy into, such as `.` for the current folder.
+ * @param output - the local folder to copy into, such as `.` for the current folder.
  * @param paths - from the root of the repository, such as `static/sponsor.md`.
  * @example
  * const source = { repo: 'streetsidesoftware/.github' };
- * const folder = '.';
- * for await (const result of copyGitHubFiles(source, folder, ['static/sponsor.md'])) {
+ * const output = '.';
+ * for await (const result of copyGitHubFiles(source, output, ['static/sponsor.md'])) {
  *   console.log('error' in result ? `Failed to copy ${result.path}` : `Copied ${result.file}`);
  * }
  * // Copied static/sponsor.md
  */
 export async function* copyGitHubFiles(
   source: GitHubSource,
-  folder: string,
+  output: string,
   paths: Iterable<string>,
   options?: CopyOptions,
 ): AsyncIterable<CopyResult> {
@@ -75,7 +75,7 @@ export async function* copyGitHubFiles(
       const finished = await Promise.race(running);
       running.delete(finished.task);
       callerSignal?.throwIfAborted();
-      yield await write(finished.downloaded, folder);
+      yield await write(finished.downloaded, output);
       callerSignal?.throwIfAborted();
     }
   } finally {
@@ -96,25 +96,25 @@ export async function* copyGitHubFiles(
  *
  * The results, and the ways to stop early, are those of {@link copyGitHubFiles}.
  *
- * @param folder - the local folder to copy into, such as `.` for the current folder.
+ * @param output - the local folder to copy into, such as `.` for the current folder.
  * @param paths - from the root of the repository, such as `static/sponsor.md`.
  * @example
  * const source = { repo: 'streetsidesoftware/cspell' };
- * const folder = '.';
- * for await (const result of copyLatestGitHubFiles(source, folder, ['cspell.schema.json'])) {
+ * const output = '.';
+ * for await (const result of copyLatestGitHubFiles(source, output, ['cspell.schema.json'])) {
  *   console.log('error' in result ? `Failed to copy ${result.path}` : `Copied ${result.file}`);
  * }
  * // Copied cspell.schema.json
  */
 export async function* copyLatestGitHubFiles(
   source: Omit<GitHubSource, 'ref'>,
-  folder: string,
+  output: string,
   paths: Iterable<string>,
   options?: CopyOptions,
 ): AsyncIterable<CopyResult> {
   const ref = await fetchLatestGitHubReleaseTag(source, options);
   if (ref === undefined) throw new GitHubError(`No latest release was found in ${source.repo}.`, 404, source, '');
-  yield* copyGitHubFiles({ ...source, ref }, folder, paths, options);
+  yield* copyGitHubFiles({ ...source, ref }, output, paths, options);
 }
 
 type Download = { path: string; content: Uint8Array } | { path: string; error: Error };
@@ -149,11 +149,11 @@ async function download(source: GitHubSource, filePath: string, signal: AbortSig
  * Write a downloaded file right before its result is given, so every file written is a file reported.
  * Takes no signal: an abort would stop the write after the file was emptied.
  */
-async function write(downloaded: Download, folder: string): Promise<CopyResult> {
+async function write(downloaded: Download, output: string): Promise<CopyResult> {
   if ('error' in downloaded) return downloaded;
-  const file = path.join(folder, ...downloaded.path.split('/'));
+  const file = path.join(output, ...downloaded.path.split('/'));
   // A file name in a repository may hold a backslash, which Windows reads as a separator, so `..` can climb out.
-  const relative = path.relative(folder, file);
+  const relative = path.relative(output, file);
   if (!relative || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
     return { path: downloaded.path, error: new Error('A path must name a file inside the folder.') };
   }
