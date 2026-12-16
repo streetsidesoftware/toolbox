@@ -121,6 +121,12 @@ A path given in full is always copied, even when an exclude matches it.
 
 With `--output docs`, `static/sponsor.md` is written to `docs/static/sponsor.md`.
 
+To name your own tool in the requests to GitHub, use `--user-agent`:
+
+```sh
+copy-github-files streetsidesoftware/.github static/sponsor.md --user-agent my-tool
+```
+
 ### Authentication
 
 A public repository needs no token. When `GITHUB_TOKEN` is set, it authenticates the requests:
