@@ -155,7 +155,7 @@ async function download(source: GitHubSource, filePath: string, signal: AbortSig
 async function write(downloaded: Download, targetFolder: string): Promise<CopyResult> {
   if ('error' in downloaded) return downloaded;
   try {
-    const file = path.join(targetFolder, ...downloaded.path.split('/'));
+    const file = path.join(targetFolder, downloaded.path);
     // A file name in a repository may hold a backslash, which Windows reads as a separator, so `..` can climb out.
     const relative = path.relative(targetFolder, file);
     const isOutside = relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative);
