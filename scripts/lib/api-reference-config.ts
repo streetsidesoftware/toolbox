@@ -28,7 +28,9 @@ export interface ApiGroup {
 
 /**
  * Read and check a reference config.
+ *
  * In errors, the file goes by `name`, such as `packages/x/.api-referencerc.json`.
+ *
  * @throws if the file is missing or isn't a valid config.
  */
 export async function readApiReferenceConfig(file: string, name: string): Promise<ApiReferenceConfig> {
