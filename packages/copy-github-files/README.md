@@ -361,10 +361,13 @@ const source = { repo: 'streetsidesoftware/.github' };
 const files = ['static/sponsor.md', 'static/missing.md'];
 const results = copyGitHubFiles(source, files, '.');
 for await (const result of results) {
-  if (!('error' in result)) continue;
-  const { path, error } = result;
-  if (error instanceof GitHubError && error.status === 404) {
-    console.warn(`No file at ${path}.`);
+  if ('error' in result) {
+    const { path, error } = result;
+    if (error instanceof GitHubError && error.status === 404) {
+      console.warn(`No file at ${path}.`);
+    } else {
+      console.error(`Failed to copy ${path}: ${error.message}`);
+    }
   }
 }
 ```
