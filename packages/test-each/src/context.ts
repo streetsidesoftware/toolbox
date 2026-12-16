@@ -47,12 +47,13 @@ export function wrapTestFn(
 
 function startTest(real: NodeTestContext): RunningTest {
   const subtests: Promise<void>[] = [];
-  const register: RunningTest['register'] = (name, options, fn) => {
+  return { context: createContext(real, register), register, subtests };
+
+  function register(...[name, options, fn]: Parameters<RunningTest['register']>): Promise<void> {
     const subtest = real.test(name, options, wrapTestFn(fn));
     subtests.push(subtest);
     return subtest;
-  };
-  return { context: createContext(real, register), register, subtests };
+  }
 }
 
 function callTestFn(running: RunningTest, fn: TestFn, done?: Done): void | Promise<void> {
@@ -74,7 +75,6 @@ function createContext(real: NodeTestContext, register: RunningTest['register'])
     each: createFor('t.each', register) as TestEach,
     for: createFor('t.for', register) as TestFor,
   };
-  const test = (...args: unknown[]) => register(...parseArgs<TestFn>(args));
   const added: Record<PropertyKey, unknown> = { ...methods, test: Object.assign(test, methods) };
   const proxy = new Proxy(real, {
     has: (target, key) => Object.hasOwn(added, key) || Reflect.has(target, key),
@@ -86,4 +86,8 @@ function createContext(real: NodeTestContext, register: RunningTest['register'])
     },
   });
   return proxy as TestContext;
+
+  function test(...args: unknown[]): Promise<void> {
+    return register(...parseArgs<TestFn>(args));
+  }
 }

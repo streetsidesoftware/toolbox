@@ -88,16 +88,16 @@ function wrapTestFn(fn) {
 }
 function startTest(real) {
 	const subtests = [];
-	const register = (name, options, fn) => {
-		const subtest = real.test(name, options, wrapTestFn(fn));
-		subtests.push(subtest);
-		return subtest;
-	};
 	return {
 		context: createContext(real, register),
 		register,
 		subtests
 	};
+	function register(...[name, options, fn]) {
+		const subtest = real.test(name, options, wrapTestFn(fn));
+		subtests.push(subtest);
+		return subtest;
+	}
 }
 function callTestFn(running, fn, done) {
 	const args = [running.context, done];
@@ -111,7 +111,6 @@ function createContext(real, register) {
 		each: createFor("t.each", register),
 		for: createFor("t.for", register)
 	};
-	const test = (...args) => register(...parseArgs(args));
 	const added = {
 		...methods,
 		test: Object.assign(test, methods)
@@ -124,6 +123,9 @@ function createContext(real, register) {
 			return typeof value === "function" && !Object.hasOwn(target, key) ? value.bind(target) : value;
 		}
 	});
+	function test(...args) {
+		return register(...parseArgs(args));
+	}
 }
 // src/describe.ts
 const eachSuite = createFor("describeEach", register$1);
