@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict';
+
 /** The user agent that requests send when the source has no `userAgent`. */
 export const defaultUserAgent = 'copy-github-files';
 
@@ -191,20 +193,19 @@ interface ListedEntry {
  */
 export function checkSource(source: GitHubSource): void {
   // An owner has no dots, and a repository name is never `.` or `..`.
-  if (!/^[\w-]+\/(?!\.\.?$)[\w.-]+$/.test(source.repo)) {
-    throw new Error('The repository must be written as <owner>/<repo>, such as streetsidesoftware/.github.');
-  }
-  if (source.ref === '') throw new Error('The ref must name a branch, tag or commit.');
-  if (source.userAgent === '') throw new Error('The user agent must be a string of at least one character.');
+  const isRepo = /^[\w-]+\/(?!\.\.?$)[\w.-]+$/.test(source.repo);
+  assert(isRepo, 'The repository must be written as <owner>/<repo>, such as streetsidesoftware/.github.');
+  assert(source.ref !== '', 'The ref must name a branch, tag or commit.');
+  assert(source.userAgent !== '', 'The user agent must be a string of at least one character.');
 }
 
 /** Throw when a path can't name a file or folder below the root, so a request never reaches outside the repository. */
 export function checkRepoPath(repoPath: string): void {
-  if (repoPath.split('/').some((segment) => segment === '' || segment === '.' || segment === '..')) {
-    throw new Error(
-      'A path must be written from the root of the repository, such as static/sponsor.md, without . or .. segments.',
-    );
-  }
+  const isFromRoot = repoPath.split('/').every((segment) => segment !== '' && segment !== '.' && segment !== '..');
+  assert(
+    isFromRoot,
+    'A path must be written from the root of the repository, such as static/sponsor.md, without . or .. segments.',
+  );
 }
 
 /**
