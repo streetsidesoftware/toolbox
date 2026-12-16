@@ -115,7 +115,7 @@ function isListItemOptions(value: ListItemOptions | ListItemContent | undefined)
  *
  * The list is bulleted, or numbered with `{ ordered: true }`. For one kind only, {@link ul} and {@link ol} are shorter.
  *
- * The `start` option sets the first number of a numbered list, a whole number from 0 to 999999999.
+ * The `start` option sets the first number of a numbered list.
  *
  * @example <caption>A list</caption>
  * md.list(['Dutch', 'French', 'German']);
@@ -149,7 +149,7 @@ export function list(entries: readonly ListEntry[], options?: ListOptions): MDLi
  *
  * It's the same as {@link list} with `ordered: true`.
  *
- * The `start` option sets the first number, a whole number from 0 to 999999999. It's 1 by default.
+ * The `start` option sets the first number. It's 1 by default.
  *
  * @example
  * md.ol(['Install', 'Run'], { start: 3 });
