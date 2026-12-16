@@ -104,9 +104,7 @@ export function formatJson(value: unknown): string {
   return JSON.stringify(value, null, 2) + '\n';
 }
 
-/**
- * Set `release-as` to `version` for the named packages, or remove it when `version` is `undefined`.
- */
+/** Set `release-as` to `version` for the named packages, or remove it when `version` is `undefined`. */
 export function applyReleaseAs(
   config: ReleasePleaseConfig,
   names: string[],
