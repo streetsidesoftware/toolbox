@@ -200,8 +200,8 @@ import { copyGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/.github' };
 const sourceFilePaths = ['static/sponsor.md', 'static/footer.md'];
-const options = { signal: AbortSignal.timeout(30_000) };
 const targetFolder = '.';
+const options = { signal: AbortSignal.timeout(30_000) };
 const results = copyGitHubFiles(
   source,
   sourceFilePaths,
@@ -222,8 +222,8 @@ import { copyGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/.github' };
 const sourceFilePaths = ['static/sponsor.md', 'static/footer.md'];
-const options = { concurrency: 2 };
 const targetFolder = '.';
+const options = { concurrency: 2 };
 const results = copyGitHubFiles(
   source,
   sourceFilePaths,
