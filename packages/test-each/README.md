@@ -246,8 +246,8 @@ Everything else, such as hooks and mocks, still comes from `node:test`. Hooks ge
 For every test registered through this package, Node.js reports a line in the package as its location. The stack trace
 of a failure still shows your file.
 
-Don't use `--test-rerun-failures` with this package. Node.js recognizes a test by its location, so it mixes up tests in
-different files. A failing test can then be reported as passed without being run.
+Node.js can't rerun only the failed tests with this package, since it recognizes a test by its location. With
+`--test-rerun-failures`, importing the package throws an error.
 
 ### Titles
 

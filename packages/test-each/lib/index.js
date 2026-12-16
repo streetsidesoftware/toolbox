@@ -1,7 +1,13 @@
+import assert from "node:assert/strict";
+import process from "node:process";
 import { describe as describe$1, test as test$1 } from "node:test";
 import { AsyncLocalStorage, AsyncResource } from "node:async_hooks";
-import assert from "node:assert/strict";
 import { inspect } from "node:util";
+// src/assertNoReruns.ts
+function assertNoReruns() {
+	const reruns = process.execArgv.some((arg) => /^--test-rerun-failures(=|$)/.test(arg));
+	assert(!reruns, "@streetsidesoftware/test-each: `--test-rerun-failures` is not supported");
+}
 // src/table.ts
 function parseTable(name, strings, values) {
 	const columns = parseColumns(name, strings);
@@ -190,6 +196,8 @@ function register(name, options, fn) {
 	const running = getRunningTest();
 	return running ? running.register(name, options, fn) : test$1(name, options, wrapTestFn(fn));
 }
+// src/index.ts
+assertNoReruns();
 export { describe, describeEach, describeFor, test, testEach, testFor };
 
 //# sourceMappingURL=index.js.map
