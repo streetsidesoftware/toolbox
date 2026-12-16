@@ -156,9 +156,9 @@ async function write(downloaded: Download, targetFolder: string): Promise<CopyRe
   const file = path.join(targetFolder, ...downloaded.path.split('/'));
   // A file name in a repository may hold a backslash, which Windows reads as a separator, so `..` can climb out.
   const relative = path.relative(targetFolder, file);
+  // Only Windows gets into this block, and coverage is measured on Linux.
+  /* node:coverage ignore next 3 */
   if (!relative || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
-    // Only Windows gets here, and coverage is measured on Linux.
-    /* node:coverage ignore next 2 */
     return { path: downloaded.path, error: new Error('A path must name a file inside the target folder.') };
   }
   try {
