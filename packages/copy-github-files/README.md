@@ -166,9 +166,9 @@ The same copy is available from code:
 import { copyGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/.github' };
-const targetFolder = '.';
 const files = ['static/sponsor.md', 'static/footer.md'];
-const results = copyGitHubFiles(source, targetFolder, files);
+const targetFolder = '.';
+const results = copyGitHubFiles(source, files, targetFolder);
 for await (const result of results) {
   if ('error' in result) {
     console.error(
@@ -195,10 +195,10 @@ files already given as results are written. An aborted signal ends the loop by t
 import { copyGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/.github' };
-const targetFolder = '.';
 const files = ['static/sponsor.md', 'static/footer.md'];
 const signal = AbortSignal.timeout(30_000);
-const results = copyGitHubFiles(source, targetFolder, files, {
+const targetFolder = '.';
+const results = copyGitHubFiles(source, files, targetFolder, {
   signal,
 });
 for await (const result of results) console.log(result);
@@ -214,10 +214,10 @@ To change how many files download at once, pass `concurrency`:
 import { copyGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/.github' };
-const targetFolder = '.';
 const files = ['static/sponsor.md', 'static/footer.md'];
 const options = { concurrency: 2 };
-const results = copyGitHubFiles(source, targetFolder, files, options);
+const targetFolder = '.';
+const results = copyGitHubFiles(source, files, targetFolder, options);
 for await (const result of results) console.log(result);
 ```
 
@@ -238,9 +238,9 @@ To copy from the latest release, use `copyLatestGitHubFiles`:
 import { copyLatestGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/cspell' };
-const targetFolder = '.';
 const files = ['cspell.schema.json'];
-const results = copyLatestGitHubFiles(source, targetFolder, files);
+const targetFolder = '.';
+const results = copyLatestGitHubFiles(source, files, targetFolder);
 for await (const result of results) {
   if ('error' in result) {
     console.error(
@@ -268,7 +268,6 @@ import {
 } from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/.github' };
-const targetFolder = '.';
 const patterns = ['static/*.md'];
 const options = { exclude: ['footer.md'] };
 const found = await findGitHubFiles(source, patterns, options);
@@ -276,7 +275,8 @@ for (const pattern of found.unmatched) {
   console.error(`No file matches ${pattern}`);
 }
 
-const results = copyGitHubFiles(source, targetFolder, found.files);
+const targetFolder = '.';
+const results = copyGitHubFiles(source, found.files, targetFolder);
 for await (const result of results) {
   if ('error' in result) {
     console.error(
@@ -310,9 +310,9 @@ const ref = await fetchLatestGitHubReleaseTag({ repo });
 console.log(`Copying from ${ref ?? 'the default branch'}`);
 
 const source = { repo, ref };
-const targetFolder = '.';
 const found = await findGitHubFiles(source, ['*.schema.json']);
-const results = copyGitHubFiles(source, targetFolder, found.files);
+const targetFolder = '.';
+const results = copyGitHubFiles(source, found.files, targetFolder);
 for await (const result of results) {
   if ('error' in result) {
     console.error(
@@ -377,9 +377,9 @@ import {
 } from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/.github' };
-const targetFolder = '.';
 const files = ['static/sponsor.md', 'static/missing.md'];
-const results = copyGitHubFiles(source, targetFolder, files);
+const targetFolder = '.';
+const results = copyGitHubFiles(source, files, targetFolder);
 for await (const result of results) {
   if ('error' in result) {
     const { path, error } = result;

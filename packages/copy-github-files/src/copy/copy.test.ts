@@ -33,7 +33,7 @@ afterEach(async () => {
 describe('copyGitHubFiles', () => {
   test('writes each file below the folder, at its path in the repository', async (t) => {
     fakeGitHub(t, upstream);
-    const results = await collect(copyGitHubFiles(source, folder, ['static/sponsor.md', 'static/footer.md']));
+    const results = await collect(copyGitHubFiles(source, ['static/sponsor.md', 'static/footer.md'], folder));
 
     assert.deepEqual(byPath(results), [
       { path: 'static/footer.md', file: path.join(folder, 'static', 'footer.md') },
@@ -45,7 +45,7 @@ describe('copyGitHubFiles', () => {
 
   test('sends the user agent with each download', async (t) => {
     const requests = fakeGitHub(t, upstream);
-    await collect(copyGitHubFiles({ ...source, userAgent: 'my-tool' }, folder, Object.keys(upstream)));
+    await collect(copyGitHubFiles({ ...source, userAgent: 'my-tool' }, Object.keys(upstream), folder));
 
     assert.deepEqual(
       requests.map((request) => request.headers['User-Agent']),
@@ -64,7 +64,7 @@ describe('copyGitHubFiles', () => {
         closed = true;
       }
     }
-    for await (const result of copyGitHubFiles(source, folder, paths(), { concurrency: 2 })) {
+    for await (const result of copyGitHubFiles(source, paths(), folder, { concurrency: 2 })) {
       assert.ok('error' in result);
       break;
     }
@@ -75,7 +75,7 @@ describe('copyGitHubFiles', () => {
 
   test('reads a path named twice once', async (t) => {
     const requests = fakeGitHub(t, upstream);
-    const results = await collect(copyGitHubFiles(source, folder, ['static/sponsor.md', 'static/sponsor.md']));
+    const results = await collect(copyGitHubFiles(source, ['static/sponsor.md', 'static/sponsor.md'], folder));
 
     assert.equal(results.length, 1);
     assert.equal(requests.length, 1);
@@ -83,7 +83,7 @@ describe('copyGitHubFiles', () => {
 
   test('gives each file as soon as it finishes', async (t) => {
     slowGitHub(t, { 'slow.md': 30, 'fast.md': 0 });
-    const results = await collect(copyGitHubFiles(source, folder, ['slow.md', 'fast.md']));
+    const results = await collect(copyGitHubFiles(source, ['slow.md', 'fast.md'], folder));
 
     assert.deepEqual(
       results.map((result) => result.path),
@@ -93,7 +93,7 @@ describe('copyGitHubFiles', () => {
 
   test('downloads up to the concurrency at once', async (t) => {
     const github = slowGitHub(t, { 'a.md': 10, 'b.md': 10, 'c.md': 10, 'd.md': 10, 'e.md': 10 });
-    await collect(copyGitHubFiles(source, folder, ['a.md', 'b.md', 'c.md', 'd.md', 'e.md'], { concurrency: 2 }));
+    await collect(copyGitHubFiles(source, ['a.md', 'b.md', 'c.md', 'd.md', 'e.md'], folder, { concurrency: 2 }));
 
     assert.equal(github.mostAtOnce, 2);
   });
@@ -101,7 +101,7 @@ describe('copyGitHubFiles', () => {
   test('downloads 8 files at once by default', async (t) => {
     const delays = Object.fromEntries(Array.from({ length: 10 }, (_, index) => [`${index}.md`, 10]));
     const github = slowGitHub(t, delays);
-    await collect(copyGitHubFiles(source, folder, Object.keys(delays)));
+    await collect(copyGitHubFiles(source, Object.keys(delays), folder));
 
     assert.equal(github.mostAtOnce, 8);
   });
@@ -115,7 +115,7 @@ describe('copyGitHubFiles', () => {
   `('refuses a concurrency of $concurrency, before any request', async ({ concurrency }, t) => {
     const requests = fakeGitHub(t, upstream);
 
-    await assert.rejects(collect(copyGitHubFiles(source, folder, ['static/sponsor.md'], { concurrency })), {
+    await assert.rejects(collect(copyGitHubFiles(source, ['static/sponsor.md'], folder, { concurrency })), {
       message: 'The concurrency must be a whole number of at least 1.',
     });
     assert.deepEqual(requests, []);
@@ -124,7 +124,7 @@ describe('copyGitHubFiles', () => {
   test('gives a failed file as a result and copies the others', async (t) => {
     fakeGitHub(t, upstream);
     const results = await collect(
-      copyGitHubFiles(source, folder, ['static/sponsor.md', 'static/missing.md', 'static/footer.md']),
+      copyGitHubFiles(source, ['static/sponsor.md', 'static/missing.md', 'static/footer.md'], folder),
     );
 
     assert.deepEqual(
@@ -144,7 +144,7 @@ describe('copyGitHubFiles', () => {
   test('gives a file that cannot be written as a failed result', async (t) => {
     fakeGitHub(t, upstream);
     await mkdir(path.join(folder, 'static/sponsor.md'), { recursive: true });
-    const [result] = await collect(copyGitHubFiles(source, folder, ['static/sponsor.md']));
+    const [result] = await collect(copyGitHubFiles(source, ['static/sponsor.md'], folder));
 
     assert.ok(result && 'error' in result);
     assert.equal((result.error as NodeJS.ErrnoException).code, 'EISDIR');
@@ -152,7 +152,7 @@ describe('copyGitHubFiles', () => {
 
   test('gives a folder as a failed result, with no file found', async (t) => {
     fakeGitHub(t, upstream);
-    const [result] = await collect(copyGitHubFiles(source, folder, ['static']));
+    const [result] = await collect(copyGitHubFiles(source, ['static'], folder));
 
     assert.ok(result && 'error' in result && result.error instanceof GitHubError);
     assert.equal(result.error.status, 404);
@@ -162,7 +162,7 @@ describe('copyGitHubFiles', () => {
 
   test('never writes outside the folder', async (t) => {
     const requests = fakeGitHub(t, upstream);
-    const results = await collect(copyGitHubFiles(source, folder, ['../escape.md', 'static/../../escape.md']));
+    const results = await collect(copyGitHubFiles(source, ['../escape.md', 'static/../../escape.md'], folder));
 
     assert.ok(results.every((result) => 'error' in result));
     assert.deepEqual(requests, []);
@@ -172,7 +172,7 @@ describe('copyGitHubFiles', () => {
   test('never writes outside the folder through a backslash, which Windows reads as a separator', async (t) => {
     const name = 'a\\..\\..\\escape.md';
     fakeGitHub(t, { [name]: 'Escaped.\n' });
-    await collect(copyGitHubFiles(source, path.join(folder, 'out'), [name]));
+    await collect(copyGitHubFiles(source, [name], path.join(folder, 'out')));
 
     await assert.rejects(readFile(path.join(folder, 'escape.md')), { code: 'ENOENT' });
   });
@@ -180,7 +180,7 @@ describe('copyGitHubFiles', () => {
   test('refuses a source that is not a repository, before any request', async (t) => {
     const requests = fakeGitHub(t, upstream);
 
-    await assert.rejects(collect(copyGitHubFiles({ repo: '../..' }, folder, ['static/sponsor.md'])), {
+    await assert.rejects(collect(copyGitHubFiles({ repo: '../..' }, ['static/sponsor.md'], folder)), {
       message: 'The repository must be written as <owner>/<repo>, such as streetsidesoftware/.github.',
     });
     assert.deepEqual(requests, []);
@@ -189,7 +189,7 @@ describe('copyGitHubFiles', () => {
   test('refuses a lone path in place of a list, before any request', async (t) => {
     const requests = fakeGitHub(t, upstream);
 
-    await assert.rejects(collect(copyGitHubFiles(source, folder, 'static/sponsor.md')), {
+    await assert.rejects(collect(copyGitHubFiles(source, 'static/sponsor.md', folder)), {
       message: "The paths must be a list of paths, such as ['static/sponsor.md'].",
     });
     assert.deepEqual(requests, []);
@@ -197,7 +197,7 @@ describe('copyGitHubFiles', () => {
 
   test('stops the running downloads when the loop breaks', async (t) => {
     const github = slowGitHub(t, { 'fast.md': 0, 'slow.md': 1000 });
-    for await (const result of copyGitHubFiles(source, folder, ['fast.md', 'slow.md'])) {
+    for await (const result of copyGitHubFiles(source, ['fast.md', 'slow.md'], folder)) {
       assert.equal(result.path, 'fast.md');
       break;
     }
@@ -210,7 +210,7 @@ describe('copyGitHubFiles', () => {
   test('writes no file that finished downloading after the loop breaks', async (t) => {
     fakeGitHub(t, upstream);
     let given = '';
-    for await (const result of copyGitHubFiles(source, folder, ['static/sponsor.md', 'static/footer.md'])) {
+    for await (const result of copyGitHubFiles(source, ['static/sponsor.md', 'static/footer.md'], folder)) {
       // The other file has finished downloading by now, but its result hasn't been given.
       await delay(10);
       given = result.path;
@@ -226,7 +226,7 @@ describe('copyGitHubFiles', () => {
     const given: CopyResult[] = [];
     await assert.rejects(
       async () => {
-        const results = copyGitHubFiles(source, folder, ['static/sponsor.md', 'static/footer.md'], {
+        const results = copyGitHubFiles(source, ['static/sponsor.md', 'static/footer.md'], folder, {
           signal: controller.signal,
         });
         for await (const result of results) {
@@ -252,7 +252,7 @@ describe('copyGitHubFiles', () => {
       void abortAfter(turns, controller);
       const given: CopyResult[] = [];
       try {
-        for await (const result of copyGitHubFiles(source, folder, ['big.md'], { signal: controller.signal })) {
+        for await (const result of copyGitHubFiles(source, ['big.md'], folder, { signal: controller.signal })) {
           given.push(result);
         }
       } catch (error) {
@@ -267,7 +267,7 @@ describe('copyGitHubFiles', () => {
   test('passes an abort of the signal on to each request', async (t) => {
     const requests = fakeGitHub(t, upstream);
     const controller = new AbortController();
-    await collect(copyGitHubFiles(source, folder, ['static/sponsor.md'], { signal: controller.signal }));
+    await collect(copyGitHubFiles(source, ['static/sponsor.md'], folder, { signal: controller.signal }));
     controller.abort();
 
     assert.equal(requests[0]?.signal?.aborted, true);
@@ -279,7 +279,7 @@ describe('copyLatestGitHubFiles', () => {
     const requests = fakeGitHub(t, upstream, 'v1.0.0');
     const paths = ['static/sponsor.md', 'static/footer.md'];
     const results = await collect(
-      copyLatestGitHubFiles({ ...source, token: 'secret', userAgent: 'my-tool' }, folder, paths),
+      copyLatestGitHubFiles({ ...source, token: 'secret', userAgent: 'my-tool' }, paths, folder),
     );
 
     assert.deepEqual(byPath(results), [
@@ -301,7 +301,7 @@ describe('copyLatestGitHubFiles', () => {
   test('throws and copies nothing when there is no latest release', async (t) => {
     const requests = fakeGitHub(t, upstream);
 
-    await assert.rejects(collect(copyLatestGitHubFiles(source, folder, ['static/sponsor.md'])), (error) => {
+    await assert.rejects(collect(copyLatestGitHubFiles(source, ['static/sponsor.md'], folder)), (error) => {
       assert.ok(error instanceof GitHubError);
       assert.equal(error.status, 404);
       assert.equal(error.message, 'No latest release was found in owner/repo.');
@@ -313,7 +313,7 @@ describe('copyLatestGitHubFiles', () => {
 
   test('passes the options on to the copy', async (t) => {
     fakeGitHub(t, upstream, 'v1.0.0');
-    const results = copyLatestGitHubFiles(source, folder, ['static/sponsor.md'], { concurrency: 0 });
+    const results = copyLatestGitHubFiles(source, ['static/sponsor.md'], folder, { concurrency: 0 });
 
     await assert.rejects(collect(results), { message: 'The concurrency must be a whole number of at least 1.' });
   });
@@ -323,7 +323,7 @@ describe('copyLatestGitHubFiles', () => {
     const reason = new Error('stop');
     const signal = AbortSignal.abort(reason);
 
-    await assert.rejects(collect(copyLatestGitHubFiles(source, folder, ['static/sponsor.md'], { signal })), reason);
+    await assert.rejects(collect(copyLatestGitHubFiles(source, ['static/sponsor.md'], folder, { signal })), reason);
   });
 });
 
