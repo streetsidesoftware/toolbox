@@ -1,2 +1,3 @@
-export type { EachSuite, EachTest, Row } from './each.ts';
-export { describeEach, describeFor, testEach, testFor } from './each.ts';
+export { describe, describeEach, describeFor } from './describe.ts';
+export { test, testEach, testFor } from './test.ts';
+export type { EachSuite, EachTest, Row, TestContext } from './types.ts';
