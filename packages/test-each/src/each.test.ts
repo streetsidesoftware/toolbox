@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import { setImmediate } from 'node:timers/promises';
+import { inspect } from 'node:util';
 
 import type { Row } from './each.ts';
 import { formatTitle, parseTable } from './each.ts';
-import { describeEach, testEach } from './index.ts';
+import { describeEach, describeFor, testEach, testFor } from './index.ts';
 
 describe('parseTable header', () => {
   test('names the columns from the first line', () => {
@@ -116,8 +118,36 @@ describe('formatTitle', () => {
     assert.equal(formatTitle('$a.', { a: 1 }), '1.');
   });
 
+  testFor([null, undefined, 'abc', 5])('treats an item that is not an object as its own element 0: $0', (item) => {
+    assert.equal(
+      formatTitle('$0 $1 $name $length $constructor', item),
+      `${inspect(item)} $1 $name $length $constructor`,
+    );
+  });
+
+  test('follows a $0.path into an item that is not an object', () => {
+    class Named {}
+    assert.equal(formatTitle('$0.name', Named), "'Named'");
+    assert.equal(formatTitle('$0.length', 'abc'), '3');
+  });
+
+  test('replaces each $<n> with that element of an array', () => {
+    assert.equal(formatTitle('$1 words in $0, not $2', ['a.dic', 3]), "3 words in 'a.dic', not $2");
+    assert.equal(formatTitle('$0.a', [{ a: 1 }]), '1');
+  });
+
+  test('reads a property that an object inherits', () => {
+    assert.equal(formatTitle('$href', new URL('https://example.com/a')), "'https://example.com/a'");
+    assert.equal(formatTitle('$size', new Map([['a', 1]])), '1');
+    assert.equal(formatTitle('$name $message', new Error('bad')), "'Error' 'bad'");
+  });
+
+  test('shows the whole object for $0', () => {
+    assert.equal(formatTitle('$0 $0.a $a', { a: 1 }), '{ a: 1 } 1 1');
+  });
+
   test('leaves $names that are not columns', () => {
-    assert.equal(formatTitle('$a $other $constructor $', { a: 1 }), '1 $other $constructor $');
+    assert.equal(formatTitle('$a $other $constructor $', row({ a: 1 })), '1 $other $constructor $');
   });
 });
 
@@ -225,6 +255,106 @@ describe('describeEach', () => {
 
   test('throws when the table is tagged', () => {
     assert.throws(() => describeEach`a || b`, /^Error: describeEach: the first line must name the columns/);
+  });
+});
+
+describe('testFor', () => {
+  const seen: unknown[] = [];
+
+  testFor([1, 2].map((a) => ({ a, double: a * 2 })))('twice $a', ({ a, double }, t) => {
+    assert.equal(a * 2, double);
+    seen.push(t.name);
+  });
+
+  test('ran one test per item with the formatted title', () => {
+    assert.deepEqual(seen, ['twice 1', 'twice 2']);
+  });
+
+  const items = ['text', 1, null, undefined, [1, 2], { a: 1 }, class Named {}];
+  const passed: unknown[] = [];
+
+  testFor(items)('passes the item as it is', (item) => {
+    passed.push(item);
+  });
+
+  test('passed every kind of item as it is', () => {
+    assert.equal(passed.length, items.length);
+    for (const [i, item] of items.entries()) assert.equal(passed[i], item);
+  });
+
+  // Typecheck fails here if the item's type isn't taken from the list.
+  testFor([{ a: 1 }])('infers the item type: $a', (item) => {
+    assert.equal(item.a.toFixed(1), '1.0');
+    // @ts-expect-error -- `c` isn't in the item's type
+    assert.equal(item.c, undefined);
+  });
+
+  test('checks the items against a type passed to it', () => {
+    // @ts-expect-error -- a string isn't a number
+    assert.equal(typeof testFor<{ a: number }>([{ a: 'x' }]), 'function');
+  });
+
+  testFor([])('an empty list registers no tests', () => {
+    assert.fail('ran without an item');
+  });
+
+  testFor([1, 2])('skips', { skip: 'passed as an option' }, () => {
+    assert.fail('ran a skipped item');
+  });
+
+  testFor`
+    a    | b    | sum
+    ${1} | ${2} | ${3}
+  `('takes a table: $a + $b', ({ a, b, sum }, t) => {
+    assert.equal(a + b, sum);
+    assert.equal(t.name, 'takes a table: 1 + 2');
+  });
+
+  test('throws when a malformed table is tagged', () => {
+    assert.throws(() => testFor`a | b\n${1}`, /^Error: testFor: 1 values don't fill rows/);
+  });
+});
+
+describe('describeFor', () => {
+  const seen: unknown[] = [];
+
+  describeFor([{ name: 'one' }, { name: 'two' }])('$name', async ({ name }, s) => {
+    await setImmediate();
+    testFor([`${name}.a`, `${name}.b`])('registered after an await', (item) => {
+      seen.push([s.name, item]);
+    });
+  });
+
+  test('ran the tests each async suite registers after an await', () => {
+    assert.deepEqual(seen, [
+      ["'one'", 'one.a'],
+      ["'one'", 'one.b'],
+      ["'two'", 'two.a'],
+      ["'two'", 'two.b'],
+    ]);
+  });
+
+  describeFor([])('an empty list registers no suites', () => {
+    assert.fail('ran without an item');
+  });
+
+  describeFor([1, 2])('skips', { skip: 'passed as an option' }, () => {
+    test('would run inside the suite', () => {
+      assert.fail('ran a skipped item');
+    });
+  });
+
+  describeFor`
+    a
+    ${1}
+  `('takes a table: $a', ({ a }) => {
+    test('reads the row', () => {
+      assert.equal(a, 1);
+    });
+  });
+
+  test('throws when a malformed table is tagged', () => {
+    assert.throws(() => describeFor`a || b`, /^Error: describeFor: the first line must name the columns/);
   });
 });
 

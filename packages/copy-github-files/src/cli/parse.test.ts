@@ -11,7 +11,16 @@ describe('parseCommandLine', () => {
   test('reads the repository, the paths and every option', () => {
     const args = ['owner/repo', 'a.md', 'b.md', '--output', 'docs', '--ref', 'v2', '--concurrency', '2'];
 
-    const more = ['--exclude', 'banner.png', '--exclude', '!logo.png', '--fail-fast', '--silent'];
+    const more = [
+      '--exclude',
+      'banner.png',
+      '--exclude',
+      '!logo.png',
+      '--user-agent',
+      'my-tool',
+      '--fail-fast',
+      '--silent',
+    ];
 
     assert.deepEqual(parseCommandLine([...args, ...more]), {
       repo: 'owner/repo',
@@ -22,6 +31,7 @@ describe('parseCommandLine', () => {
       ref: 'v2',
       exclude: ['banner.png', '!logo.png'],
       concurrency: 2,
+      userAgent: 'my-tool',
       failFast: true,
       silent: true,
       help: false,
@@ -38,6 +48,7 @@ describe('parseCommandLine', () => {
       ref: undefined,
       exclude: [],
       concurrency: undefined,
+      userAgent: undefined,
       failFast: false,
       silent: false,
       help: false,
@@ -52,7 +63,7 @@ describe('parseCommandLine', () => {
   `('names the unknown option in $option', ({ option, rawName }) => {
     assert.equal(
       parseCommandLine(['owner/repo', 'a.md', option]),
-      `Unknown option ${rawName}. The options are --output, --latest, --default-branch, --ref, --exclude, --concurrency, --fail-fast, --silent and --help.`,
+      `Unknown option ${rawName}. The options are --output, --latest, --default-branch, --ref, --exclude, --concurrency, --user-agent, --fail-fast, --silent and --help.`,
     );
   });
 
@@ -112,6 +123,7 @@ describe('parseCommandLine', () => {
     ${'--output='} | ${'The --output option must name a folder.'}
     ${'--ref='}    | ${'The --ref option must name a branch, tag or commit.'}
     ${'--exclude='} | ${'The --exclude option must name a file or folder, such as footer.md.'}
+    ${'--user-agent='} | ${'The --user-agent option must name a user agent, such as my-tool.'}
   `('refuses an empty $option', ({ option, message }) => {
     assert.equal(parseCommandLine(['owner/repo', 'a.md', option]), message);
   });

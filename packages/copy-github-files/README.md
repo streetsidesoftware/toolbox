@@ -106,19 +106,26 @@ A path given in full is always copied, even when an exclude matches it.
 
 ### Options
 
-| Option              | What it does                                                                      |
-| ------------------- | --------------------------------------------------------------------------------- |
-| `--output <dir>`    | Write the files below `<dir>` instead of the current folder, keeping their paths. |
-| `--latest`          | Copy from the latest release, and fail when there is none.                        |
-| `--default-branch`  | Copy from the default branch, even when there is a latest release.                |
-| `--ref <ref>`       | Copy from a branch, tag or commit.                                                |
-| `--exclude <glob>`  | Skip the files a pattern matches that `<glob>` matches. Repeat it for more globs. |
-| `--concurrency <n>` | Download up to `<n>` files at once. Default: 8.                                   |
-| `--fail-fast`       | Stop at the first file that fails.                                                |
-| `--silent`          | Show only failures.                                                               |
-| `--help`            | Show the usage.                                                                   |
+| Option                | What it does                                                                      |
+| --------------------- | --------------------------------------------------------------------------------- |
+| `--output <dir>`      | Write the files below `<dir>` instead of the current folder, keeping their paths. |
+| `--latest`            | Copy from the latest release, and fail when there is none.                        |
+| `--default-branch`    | Copy from the default branch, even when there is a latest release.                |
+| `--ref <ref>`         | Copy from a branch, tag or commit.                                                |
+| `--exclude <glob>`    | Skip the files a pattern matches that `<glob>` matches. Repeat it for more globs. |
+| `--concurrency <n>`   | Download up to `<n>` files at once. Default: 8.                                   |
+| `--user-agent <name>` | Send `<name>` as the user agent of each request. Default: `copy-github-files`.    |
+| `--fail-fast`         | Stop at the first file that fails.                                                |
+| `--silent`            | Show only failures.                                                               |
+| `--help`              | Show the usage.                                                                   |
 
 With `--output docs`, `static/sponsor.md` is written to `docs/static/sponsor.md`.
+
+To name your own tool in the requests to GitHub, use `--user-agent`:
+
+```sh
+copy-github-files streetsidesoftware/.github static/sponsor.md --user-agent my-tool
+```
 
 ### Authentication
 
@@ -214,8 +221,12 @@ for await (const result of results) console.log(result);
 
 <!--- @@inject-end: examples/copy-two-at-once.ts --->
 
-The source also takes a `ref`, and a `token` for a private repository. Without a `ref`, the files come from the default
-branch.
+The source also takes:
+
+- `ref`: the branch, tag or commit to read from. Without it, the files come from the default branch.
+- `token`: a token for GitHub's API. A private repository needs it.
+- `userAgent`: the user agent to send with each request. Without it, requests send `copy-github-files`, which the
+  package exports as `defaultUserAgent`.
 
 To copy from the latest release, use `copyLatestGitHubFiles`:
 
