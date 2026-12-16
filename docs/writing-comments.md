@@ -2,8 +2,9 @@
 
 How to write comments and JSDoc in this repo, in every package and in `scripts/`:
 
-- [Voice](#voice) sums up the voice of every comment.
+- [Voice](#voice) covers the voice of every comment.
 - [Every comment](#every-comment) covers all comments.
+- [Layout](#layout) covers how a doc comment is laid out.
 - [Internal functions](#internal-functions) covers functions a package doesn't export.
 - [Exported functions and types](#exported-functions-and-types) covers the JSDoc users read on hover.
 
@@ -17,6 +18,9 @@ at a time.
 
 ## Voice
 
+The voice is how a comment's summary starts. The details after it are plain statements, such as "A newline in it starts
+a new line."
+
 | Comment on                                                             | Voice                                       | Example                                           |
 | ---------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------- |
 | A function or method                                                   | Imperative                                  | "Create bold text."                               |
@@ -24,30 +28,37 @@ at a time.
 | A function type                                                        | Third person, present tense                 | "Returns the replacement for a placeholder name." |
 | Any other class, interface, type or property, a constant or a variable | Noun phrase, or third person, present tense | "The marker around italic text."                  |
 
+A property that holds a function runs when called, like a method, so its comment is imperative.
+
+In the last row, use whichever best describes the intent. A noun phrase suits most comments, and a verb suits booleans.
+
 ## Every comment
 
 - A comment clears something up, so the reader never has to decode it. It covers the "what" and, only when it's
   non-obvious, a bit of the "why".
+- When you rewrite a comment, start from the code. The old comment may be wrong.
 - Write short sentences, one idea each, as many as the comment needs. Don't squeeze several facts into one long line.
   There's no one-line limit.
-- Start a function or method comment with a verb in the imperative: "Render Markdown nodes as text.", "Create bold
-  text." A property that holds a function does the same, since it runs when called.
-- Write the comment on a function type in the third person, present tense: "Returns…".
-- Open the comment on any other class, interface, type or property, a constant or a variable with a noun phrase or a
-  verb in the third person, present tense, whichever best describes its intent. Most are best served by a noun phrase,
-  and booleans by a verb.
+- A comment covers its own subject. A type's comment doesn't explain how a function creates a value of that type.
+  That goes in the function's comment.
+- A type's comment says what the type is for, not what it holds. Its members already show that, and they change.
 - Don't open with a verb that adds nothing. "Holds the URL." says no more than "The URL.", and "Describes a link." no
   more than "A link."
 - Use a list when a comment covers several cases.
+- Don't write a paragraph full of code references. Split it into sentences or a list.
 - Give a boolean a list when its values do different things, with a line for `undefined` when that behaves differently
   too. A boolean that only turns one effect on or off gets a sentence that says what `true` does.
 - Don't restate what a well-named identifier already says.
+- Leave out alternatives you rejected.
+- Say what the caller should pass. The code may accept more, such as `null` where the comment says `undefined`. Don't
+  loosen the comment to match.
 - A function's doc comment says what the function does, then what it needs. Give a `@param` for every parameter or for
   none. A list of only some looks like a mistake.
   - When no parameter needs explaining, leave the list out. Lines that only repeat the names are bookkeeping.
   - When only one of several needs explaining, say it in the text.
   - When more do, or when the text would get crowded, give every parameter a `@param`, in order, and keep the obvious
     ones short. Short `@param` lines read better than a description packed with parameters.
+- In tests, the test name states the intent. Comment only on setup that isn't obvious.
 - Keep a comment line to 140 characters or fewer.
 
 Source code uses [explicit escape sequences](../CONTRIBUTING.md#style). The one exception is a U+200B (zero-width
@@ -58,6 +69,41 @@ space) in a comment, to break up text that JSDoc, TypeScript or editors would mi
 - A glob such as `src/**/*.ts`, whose `*/` ends the comment. Put a U+200B between `*` and `/`.
 
 This doc leaves them out, since they can't be seen.
+
+## Layout
+
+A doc comment is the `/** … */` comment on a function, class, type, property or variable. These rules cover all of
+them, internal and exported.
+
+- The summary is the first line: one sentence on a line of its own, followed by a blank line, even when only tags such
+  as `@param` follow. Where [Voice](#voice) allows a noun phrase, it can be that instead of a sentence. When there's
+  nothing to add, the summary is the whole comment.
+- Rules, exceptions and edge cases go in the details, after the summary.
+- Give each point a paragraph of its own, or use a list when the points are parallel. Two facts about the same function
+  are two points.
+- Keep sentences together only when they make the same point, such as a rule and its reason, or two sides of one rule.
+- Markdown joins consecutive lines into one paragraph, so a new line isn't enough. Put a blank line between points.
+
+Before: three points run together.
+
+```ts
+/**
+ * Choose the ref to copy from, with a description of it to print. An undefined ref is the default branch.
+ * The latest release is looked up once, so every file comes from the same release.
+ */
+```
+
+After: the summary, then a paragraph for each point. The last one keeps its reason.
+
+```ts
+/**
+ * Choose the ref to copy from, with a description of it to print.
+ *
+ * An undefined ref is the default branch.
+ *
+ * The latest release is looked up once, so every file comes from the same release.
+ */
+```
 
 ## Internal functions
 
@@ -80,8 +126,8 @@ helper in `htmlBlocks.ts` doesn't need "HTML" in its name.
 
 A comment that's hard to write can mean the name is wrong. Fix the name first.
 
-The rules for exported functions don't apply. There's no summary or `@example`, and internal terms such as "node" are
-fine.
+The rules for exported functions don't apply. An internal function needs no `@example`, and internal terms such as
+"node" are fine.
 
 To check a comment, cover the body and read only the signature and the comment. Could you call the function correctly?
 Would you leave its deliberate parts alone?
@@ -94,7 +140,7 @@ When a function changes:
 
 Examples:
 
-The contract, including the `undefined` case a caller must handle:
+The contract in one sentence, including what an `undefined` result means:
 
 ```ts
 /** Read the frontmatter at the very start of a whole file, or return `undefined` if it has none. */
@@ -105,6 +151,7 @@ What it does, then why it doesn't escape, so nobody adds escaping:
 ```ts
 /**
  * Render Markdown nodes as text, without a trailing newline.
+ *
  * Escaping is left to remark, which knows where each node sits.
  */
 ```
@@ -114,6 +161,7 @@ A contract with several cases, as a list:
 ```ts
 /**
  * Look up a placeholder name.
+ *
  * Each top-level key acts as a declaration, and the newest one wins:
  * - Keys are tried from last to first.
  * - A key matches when it equals the name, or a leading part of it whose rest resolves inside its value.
@@ -150,28 +198,24 @@ renders the comment as Markdown.
 
 ### The summary
 
-The summary is the first paragraph: one sentence that says what the function does. It starts with a verb in the
-imperative for a function, a method or a property that holds a function, and in the third person for a function type.
-Anything else may use a noun phrase instead of a sentence. [Every comment](#every-comment) has the details.
+The summary tells the reader what the function does. [Voice](#voice) says how it starts, and [Layout](#layout) where it
+goes.
 
 - Say what it makes or does, from the reader's side: "Create bold text.", "Start a new line without starting a new
   paragraph."
 - Keep advice out of it. "Use it for notes to tools" tells the reader when to call the function, not what it does.
-- Leave rules, exceptions and edge cases for the details.
 
 ### The details
 
 The paragraphs after the summary answer what a user would ask next: what the function accepts, what it gives back, and
 which function to use instead.
 
-- One topic per paragraph or list. Every sentence in a paragraph is about that paragraph's subject.
-- The hover joins consecutive lines into one paragraph. Separate ideas need a blank line between them, or a list.
 - Use a list when there are several parallel rules or cases.
 - Say what isn't allowed and, when another function allows it, point to that function: "A cell holds text, links,
   formatting or code, but not lists or paragraphs. For those, use {@link htmlTable}."
 - What an argument can hold goes in the details, where the hover gives it room. A short fact about writing one
   argument, such as a range or a naming rule, goes in its `@param` when the comment has them, or else
-  in a sentence of its own.
+  in a paragraph of its own.
 - Drop a sentence that answers nothing the reader would ask.
 
 ### Tags
