@@ -113,11 +113,9 @@ function isListItemOptions(value: ListItemOptions | ListItemContent | undefined)
  *
  * An entry can be an array of pieces, and a list among them makes a nested list.
  *
- * The list is bulleted, or numbered with `{ ordered: true }`.
+ * The list is bulleted, or numbered with `{ ordered: true }`. For one kind only, {@link ul} and {@link ol} are shorter.
  *
  * The `start` option sets the first number of a numbered list, a whole number from 0 to 999999999.
- *
- * For one kind only, {@link ul} and {@link ol} are shorter.
  *
  * @example <caption>A list</caption>
  * md.list(['Dutch', 'French', 'German']);
