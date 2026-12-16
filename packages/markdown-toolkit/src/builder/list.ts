@@ -113,7 +113,7 @@ function isListItemOptions(value: ListItemOptions | ListItemContent | undefined)
  *
  * An entry can be an array of pieces, and a list among them makes a nested list.
  *
- * The list is bulleted, or numbered with `{ ordered: true }`. For one kind only, {@link ul} and {@link ol} are shorter.
+ * The list is bulleted, or numbered with `{ ordered: true }`.
  *
  * The `start` option sets the first number of a numbered list.
  *
