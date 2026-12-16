@@ -1,11 +1,11 @@
 import { copyLatestGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/cspell' };
-const sourceFilePaths = ['cspell.schema.json'];
+const sourceFiles = ['cspell.schema.json'];
 const targetFolder = '.';
 const results = copyLatestGitHubFiles(
   source,
-  sourceFilePaths,
+  sourceFiles,
   targetFolder,
 );
 for await (const result of results) {
