@@ -5,7 +5,7 @@ import { inspect } from 'node:util';
 import { testEach } from '@streetsidesoftware/test-each';
 
 import { fakeGitHub } from '../testing/fake-github.ts';
-import { fetchGitHubFile, fetchGitHubPath, fetchLatestGitHubRelease, GitHubError } from './github.ts';
+import { fetchGitHubFile, fetchGitHubPath, fetchLatestGitHubReleaseTag, GitHubError } from './github.ts';
 
 describe('fetchGitHubFile', () => {
   test('reads a file from the default branch, without a token', async (t) => {
@@ -291,12 +291,12 @@ describe('fetchGitHubPath', () => {
   });
 });
 
-describe('fetchLatestGitHubRelease', () => {
+describe('fetchLatestGitHubReleaseTag', () => {
   test('gives the tag of the latest release', async (t) => {
     const requests = fakeGitHub(t, {}, 'v1.0.0');
     const controller = new AbortController();
     const source = { repo: 'owner/repo', token: 'secret' };
-    const tag = await fetchLatestGitHubRelease(source, { signal: controller.signal });
+    const tag = await fetchLatestGitHubReleaseTag(source, { signal: controller.signal });
 
     assert.equal(tag, 'v1.0.0');
     assert.deepEqual(
@@ -310,7 +310,7 @@ describe('fetchLatestGitHubRelease', () => {
   test('gives undefined when there is no latest release', async (t) => {
     fakeGitHub(t, { 'a.md': '' });
 
-    assert.equal(await fetchLatestGitHubRelease({ repo: 'owner/repo' }), undefined);
+    assert.equal(await fetchLatestGitHubReleaseTag({ repo: 'owner/repo' }), undefined);
   });
 
   testEach`
@@ -324,7 +324,7 @@ describe('fetchLatestGitHubRelease', () => {
       async () => new Response('{}', { status, headers: { 'x-ratelimit-remaining': remaining } }),
     );
 
-    await assert.rejects(fetchLatestGitHubRelease({ repo: 'owner/repo' }), (error) => {
+    await assert.rejects(fetchLatestGitHubReleaseTag({ repo: 'owner/repo' }), (error) => {
       assert.ok(error instanceof GitHubError);
       assert.deepEqual([error.status, error.repo, error.ref, error.path], [status, 'owner/repo', undefined, '']);
       assert.equal(error.message, message);
@@ -335,7 +335,7 @@ describe('fetchLatestGitHubRelease', () => {
   test('refuses a wrong repository, without a request', async (t) => {
     const requests = fakeGitHub(t, {}, 'v1.0.0');
 
-    await assert.rejects(fetchLatestGitHubRelease({ repo: 'owner' }), {
+    await assert.rejects(fetchLatestGitHubReleaseTag({ repo: 'owner' }), {
       message: 'The repository must be written as <owner>/<repo>, such as streetsidesoftware/.github.',
     });
     assert.deepEqual(requests, []);

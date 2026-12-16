@@ -4,6 +4,6 @@ export {
   checkSource,
   fetchGitHubFile,
   fetchGitHubPath,
-  fetchLatestGitHubRelease,
+  fetchLatestGitHubReleaseTag,
   GitHubError,
 } from './github.ts';

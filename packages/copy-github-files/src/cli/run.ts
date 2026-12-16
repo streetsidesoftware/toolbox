@@ -1,4 +1,4 @@
-import { copyGitHubFiles, fetchLatestGitHubRelease, findGitHubFiles } from '../index.ts';
+import { copyGitHubFiles, fetchLatestGitHubReleaseTag, findGitHubFiles } from '../index.ts';
 import type { CommandLine } from './parse.ts';
 import { parseCommandLine, usage } from './parse.ts';
 
@@ -94,7 +94,7 @@ async function chooseRef(
 ): Promise<{ ref: string | undefined; description: string }> {
   const { repo, latest, defaultBranch, ref } = commandLine;
   if (ref !== undefined) return { ref, description: ref };
-  const tag = defaultBranch ? undefined : await fetchLatestGitHubRelease({ repo, token });
+  const tag = defaultBranch ? undefined : await fetchLatestGitHubReleaseTag({ repo, token });
   if (tag !== undefined) return { ref: tag, description: `${tag}, the latest release` };
   if (latest) throw new Error(`No latest release was found in ${repo}.`);
   return { ref: undefined, description: 'the default branch' };

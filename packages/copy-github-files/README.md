@@ -183,14 +183,14 @@ const results = copyGitHubFiles(source, paths, '.', { concurrency: 2 });
 The source also takes a `ref`, and a `token` for a private repository. Without a `ref`, the files come from the default
 branch.
 
-To copy from the latest release, as the command does, find its tag with `fetchLatestGitHubRelease`, and use it as the
+To copy from the latest release, as the command does, find its tag with `fetchLatestGitHubReleaseTag`, and use it as the
 `ref`:
 
 ```ts
-import { copyGitHubFiles, fetchLatestGitHubRelease } from '@streetsidesoftware/copy-github-files';
+import { copyGitHubFiles, fetchLatestGitHubReleaseTag } from '@streetsidesoftware/copy-github-files';
 
 const repo = 'Jason3S/hunspell.tmLanguage';
-const ref = await fetchLatestGitHubRelease({ repo });
+const ref = await fetchLatestGitHubReleaseTag({ repo });
 for await (const result of copyGitHubFiles({ repo, ref }, ['aff.tmLanguage.json'], '.')) {
   if ('error' in result) console.error(`Failed to copy ${result.path}: ${result.error.message}`);
   else console.log(`Copied ${result.file} from ${ref ?? 'the default branch'}`);
