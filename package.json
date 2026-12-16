@@ -36,17 +36,17 @@
   },
   "devDependencies": {
     "@internal/scripts": "workspace:*",
-    "@lerna-lite/cli": "^5.9.1",
-    "@lerna-lite/publish": "^5.9.1",
-    "@trivago/prettier-plugin-sort-imports": "^6.1.0",
-    "@tsconfig/node22": "^22.0.7",
-    "@types/node": "^24.19.4",
+    "@lerna-lite/cli": "^5.9.2",
+    "@lerna-lite/publish": "^5.9.2",
+    "@trivago/prettier-plugin-sort-imports": "^6.1.2",
+    "@tsconfig/node22": "^22.0.8",
+    "@types/node": "^24.19.5",
     "cspell": "^10.7.0",
-    "inject-markdown": "^6.3.0",
-    "oxlint": "^1.97.0",
-    "prettier": "^3.10.2",
+    "inject-markdown": "^6.4.0",
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
     "shx": "^0.4.0",
-    "tsdown": "^0.23.9",
+    "tsdown": "^0.23.10",
     "typescript": "^7.0.2"
   }
 }
