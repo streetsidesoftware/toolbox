@@ -28,6 +28,7 @@ export function getInput(name: string): string {
  * workflow run, set it yourself, or the call throws.
  *
  * @param name - the output's name in `action.yaml`.
+ * @param value - what later steps read from the output, as a string.
  * @example
  * setOutput('updated', 3);
  * // A later step reads '3' from `steps.<step id>.outputs.updated`.

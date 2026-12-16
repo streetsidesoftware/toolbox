@@ -53,7 +53,10 @@ export interface FindResult {
  *
  * To copy the files, pass `files` to `copyGitHubFiles`.
  *
- * @param paths - from the root of the repository, such as `static/sponsor.md` or `static/img/*.png`.
+ * @param source - the repository to look in, such as `{ repo: 'streetsidesoftware/.github' }`.
+ * @param paths - the files to find, as paths or patterns from the root of the repository, such as `static/sponsor.md`
+ *   or `static/img/*.png`.
+ * @param options - which files to skip, such as `{ exclude: ['footer.md'] }`, and a signal that can stop the search.
  * @example
  * const source = { repo: 'streetsidesoftware/.github' };
  * const found = await findGitHubFiles(source, ['static/*.md'], { exclude: ['footer.md'] });

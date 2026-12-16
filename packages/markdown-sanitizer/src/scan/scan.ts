@@ -92,8 +92,8 @@ function placeComment({ start, end, node }: CommentSpan, inline: Set<Html>, offs
 }
 
 /**
- * Tell where each run of invisible characters sits: in code or raw HTML, or in text.
- * @param literal - the spans of code and raw HTML, sorted and not overlapping.
+ * Tell where each run of invisible characters sits: in one of the `literal` spans, which are code and raw HTML, or in
+ * text. Both lists must be sorted and not overlap.
  */
 function placeInvisible(runs: Span[], literal: Span[]): Found[] {
   let index = 0;

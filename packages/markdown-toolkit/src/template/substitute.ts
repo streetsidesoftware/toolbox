@@ -34,6 +34,7 @@ import type { TemplateReplacements, TemplateResolver } from './replacements.ts';
  *   Markdown allows no spaces in a URL, so write `{​@name@​}` there, or wrap the URL in `<…>`.
  * - A placeholder without a replacement stays in place, so a later call can substitute it.
  *
+ * @param content - the element or text that holds the placeholders. An element isn't changed.
  * @param replacements - by placeholder name, or a {@link TemplateResolver}. In an object, a dotted name, such as
  *   `engines.cspell`, reaches into a nested object.
  * @example

@@ -23,6 +23,7 @@ import type {
  * Create a heading.
  *
  * @param depth - 1 for the page title, 2 for its sections, and so on down to 6.
+ * @param content - the heading's text.
  * @example
  * md.heading(2, 'Install');
  * // ## Install

@@ -19,6 +19,7 @@ export function inlineCode(code: string): MDInlineCode {
 /**
  * Create a block of code.
  *
+ * @param code - the code itself, without a fence around it.
  * @param lang - the language, such as `ts` or `sh`, so the page can highlight the code.
  * @example
  * md.codeBlock('npm install', 'sh');

@@ -39,9 +39,9 @@ function lineStarts(markdown: string): number[] {
 }
 
 /**
- * Return the index of the line holding `offset`.
- * @param from - the line to search from, such as the last line returned, since offsets mostly come in order. An offset
- *   before it is searched for from the first line.
+ * Return the index of the line holding `offset`, given the offset where each line starts.
+ * The search begins at the line `from`, such as the last line returned, since offsets mostly come in order. An offset
+ * before that line is searched for from the first line.
  */
 export function lineOf(starts: number[], offset: number, from: number): number {
   let low = starts[from] <= offset ? from : 0;

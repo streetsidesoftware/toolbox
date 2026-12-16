@@ -90,6 +90,9 @@ export const definitionList: typeof dl = dl;
  *
  * With an empty header, the table has no header row.
  *
+ * @param header - the cells of the header row.
+ * @param rows - the rows below the header, each an array of cells. On the page, a shorter row gets empty cells at
+ *   its end.
  * @param options - `align` sets each column's alignment: `'left'`, `'center'` or `'right'`.
  * @example
  * md.htmlTable(['Language', 'Dialects'], [['Dutch', md.list(['Flemish', 'Limburgish'])]]);

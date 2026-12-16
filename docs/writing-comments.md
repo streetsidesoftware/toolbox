@@ -75,7 +75,8 @@ helper in `htmlBlocks.ts` doesn't need "HTML" in its name.
 A comment that's hard to write can mean the name is wrong. Fix the name first.
 
 The rules for exported functions don't apply. There's no summary or `@example`, and internal terms such as "node" are
-fine. A `@param` helps when one argument needs explaining.
+fine. One rule does apply: give a [`@param`](#tags) for every parameter or for none. When only one argument needs
+explaining, a sentence in the comment's text can do it instead.
 
 To check a comment, cover the body and read only the signature and the comment. Could you call the function correctly?
 Would you leave its deliberate parts alone?
@@ -170,8 +171,16 @@ which function to use instead.
 ### Tags
 
 - `@default` on a line of its own for a field's default: `@default true`. Quote a string: `@default '{@'`.
-- `@param` only where the name and type don't say enough: `@param depth - 1 for the page title, 2 for its sections,
-and so on down to 6.`
+- Give a `@param` for every parameter or for none. Use them when the name and type of at least one don't say
+  enough:
+
+  ```ts
+  /**
+   * @param depth - 1 for the page title, 2 for its sections, and so on down to 6.
+   * @param content - the heading's text.
+   */
+  ```
+
 - No `@throws`. It goes stale fast and misleads. Say what isn't allowed in the details instead.
 - Name another exported function with `{@link name}`, so the hover links to it.
 - One `@example` per function, two only when a second shows something the first can't. With two, give each a
@@ -283,7 +292,7 @@ Before: escaping, internal terms ("inline values", "blocks", "kind") and an `@th
 ```
 
 After: one list for the replacement rules, one paragraph for where the result goes, and the nested-name rule in
-`@param`.
+the `@param` of `replacements`.
 
 ```ts
 /**
@@ -297,6 +306,7 @@ After: one list for the replacement rules, one paragraph for where the result go
  *
  * A result of one paragraph can go anywhere a string can. A longer one goes where paragraphs can.
  *
+ * @param markdown - the template: Markdown with placeholders in it.
  * @param replacements - by placeholder name. A dotted name, such as `engines.cspell`, reaches into a nested object.
  * @example
  * md.template('Install {@name@} with npm.', { name: 'cspell' });

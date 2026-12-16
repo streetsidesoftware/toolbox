@@ -8,6 +8,9 @@ import type { ColumnAlign, InlineContent, MDTable, TableOptions } from '../types
  *
  * A cell holds text, links, formatting or code, but not lists or paragraphs. For those, use {@link htmlTable}.
  *
+ * @param header - the cells of the header row.
+ * @param rows - the rows below the header, each an array of cells. On the page, a shorter row gets empty cells at
+ *   its end.
  * @param options - `align` sets each column's alignment: `'left'`, `'center'` or `'right'`.
  * @example
  * md.table(['Language', 'Code'], [['Dutch', 'nl'], ['French', 'fr']]);
