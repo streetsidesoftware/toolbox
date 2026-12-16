@@ -1,4 +1,4 @@
-/** The user agent that requests send when the source has none. */
+/** The user agent that requests send when the source has no `userAgent`. */
 export const defaultUserAgent = 'copy-github-files';
 
 /** Where to read files from on GitHub. */

@@ -222,7 +222,8 @@ The source also takes:
 
 - `ref`: the branch, tag or commit to read from. Without it, the files come from the default branch.
 - `token`: a token for GitHub's API. A private repository needs it.
-- `userAgent`: the user agent to send with each request. Without it, requests send `copy-github-files`.
+- `userAgent`: the user agent to send with each request. Without it, requests send `copy-github-files`, which the
+  package exports as `defaultUserAgent`.
 
 To copy from the latest release, use `copyLatestGitHubFiles`:
 
