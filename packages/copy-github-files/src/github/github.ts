@@ -1,3 +1,6 @@
+/** The user agent that requests send when the source has no `userAgent`. */
+export const defaultUserAgent = 'copy-github-files';
+
 /** Where to read files from on GitHub. */
 export interface GitHubSource {
   /** The repository, as `owner/repo`, such as `streetsidesoftware/.github`. */
@@ -6,6 +9,13 @@ export interface GitHubSource {
   ref?: string | undefined;
   /** A token for GitHub's API. Needed for a private repository, and raises the rate limit. */
   token?: string | undefined;
+  /**
+   * The user agent to send with each request.
+   *
+   * It tells GitHub which tool the request comes from.
+   * @default 'copy-github-files'
+   */
+  userAgent?: string | undefined;
 }
 
 export interface FetchOptions {
@@ -155,7 +165,7 @@ export async function fetchLatestGitHubReleaseTag(
 function request(url: URL, accept: string, source: GitHubSource, options: FetchOptions | undefined): Promise<Response> {
   const headers: Record<string, string> = {
     Accept: accept,
-    'User-Agent': 'copy-github-files',
+    'User-Agent': source.userAgent ?? defaultUserAgent,
     'X-GitHub-Api-Version': '2022-11-28',
   };
   if (source.token) headers['Authorization'] = `Bearer ${source.token}`;
@@ -170,13 +180,17 @@ interface ListedEntry {
   download_url: string | null;
 }
 
-/** Throw when the source can't name a repository, so a request never reaches another part of GitHub's API. */
+/**
+ * Throw when a part of the source is written wrong, before any request.
+ * The check of the repository also keeps a request from reaching another part of GitHub's API.
+ */
 export function checkSource(source: GitHubSource): void {
   // An owner has no dots, and a repository name is never `.` or `..`.
   if (!/^[\w-]+\/(?!\.\.?$)[\w.-]+$/.test(source.repo)) {
     throw new Error('The repository must be written as <owner>/<repo>, such as streetsidesoftware/.github.');
   }
   if (source.ref === '') throw new Error('The ref must name a branch, tag or commit.');
+  if (source.userAgent === '') throw new Error('The user agent must be a string of at least one character.');
 }
 
 /** Throw when a path can't name a file or folder below the root, so a request never reaches outside the repository. */

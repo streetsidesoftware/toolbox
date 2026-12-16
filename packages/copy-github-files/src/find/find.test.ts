@@ -267,6 +267,16 @@ describe('findGitHubFiles', () => {
     });
   });
 
+  test('sends the user agent with each listing', async (t) => {
+    const requests = fakeGitHub(t, files);
+    await findGitHubFiles({ ...source, userAgent: 'my-tool' }, ['packages/*/README.md']);
+
+    assert.deepEqual(
+      requests.map((request) => request.headers['User-Agent']),
+      ['my-tool', 'my-tool', 'my-tool', 'my-tool'],
+    );
+  });
+
   test('passes the signal on to each listing', async (t) => {
     const requests = fakeGitHub(t, files);
     const controller = new AbortController();

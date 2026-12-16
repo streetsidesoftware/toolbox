@@ -52,7 +52,7 @@ export async function run(args: string[], context?: Partial<RunContext>): Promis
     return 0;
   }
 
-  const { repo, paths, output, exclude, concurrency, failFast, silent } = commandLine;
+  const { repo, paths, output, exclude, concurrency, userAgent, failFast, silent } = commandLine;
   if (!repo || !paths.length) {
     error('Name a repository and at least one file to copy: copy-github-files <owner>/<repo> <path>...');
     return 1;
@@ -62,7 +62,7 @@ export async function run(args: string[], context?: Partial<RunContext>): Promis
   try {
     const { ref, description } = await chooseRef(commandLine, token);
     if (!silent) log(`Copying from ${description}`);
-    const source = { repo, ref, token };
+    const source = { repo, ref, token, userAgent };
     const found = await findGitHubFiles(source, paths, { exclude });
     for await (const result of copyGitHubFiles(source, found.files, output, { concurrency })) {
       if ('error' in result) {
@@ -92,9 +92,9 @@ async function chooseRef(
   commandLine: CommandLine,
   token: string | undefined,
 ): Promise<{ ref: string | undefined; description: string }> {
-  const { repo, latest, defaultBranch, ref } = commandLine;
+  const { repo, latest, defaultBranch, ref, userAgent } = commandLine;
   if (ref !== undefined) return { ref, description: ref };
-  const tag = defaultBranch ? undefined : await fetchLatestGitHubReleaseTag({ repo, token });
+  const tag = defaultBranch ? undefined : await fetchLatestGitHubReleaseTag({ repo, token, userAgent });
   if (tag !== undefined) return { ref: tag, description: `${tag}, the latest release` };
   if (latest) throw new Error(`No latest release was found in ${repo}.`);
   return { ref: undefined, description: 'the default branch' };
