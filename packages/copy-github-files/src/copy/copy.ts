@@ -34,8 +34,10 @@ const defaultConcurrency = 8;
  *
  * To copy from the latest release, use {@link copyLatestGitHubFiles}.
  *
+ * @param source - the repository to copy from, such as `{ repo: 'streetsidesoftware/.github' }`.
  * @param sourceFilePaths - the files to copy, as paths from the root of the repository, such as `static/sponsor.md`.
  * @param targetFolder - the local folder to copy into, such as `.` for the current folder.
+ * @param options - how to run the copy, such as `{ concurrency: 2 }`.
  * @example
  * const source = { repo: 'streetsidesoftware/.github' };
  * const targetFolder = '.';
@@ -95,8 +97,10 @@ export async function* copyGitHubFiles(
  *
  * The results, and the ways to stop early, are those of {@link copyGitHubFiles}.
  *
+ * @param source - the repository to copy from, such as `{ repo: 'streetsidesoftware/cspell' }`.
  * @param sourceFilePaths - the files to copy, as paths from the root of the repository, such as `static/sponsor.md`.
  * @param targetFolder - the local folder to copy into, such as `.` for the current folder.
+ * @param options - how to run the copy, such as `{ concurrency: 2 }`.
  * @example
  * const source = { repo: 'streetsidesoftware/cspell' };
  * const targetFolder = '.';
