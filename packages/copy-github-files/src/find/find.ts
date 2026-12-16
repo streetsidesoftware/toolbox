@@ -120,7 +120,7 @@ interface Walk {
 
 /** The last segment is always matched, since an expansion such as `static/a.md` can have no wildcard. */
 function parseWalk(pattern: string): Walk {
-  if (pattern.includes('**')) throw new Error("A pattern can't hold **.");
+  assert(!pattern.includes('**'), "A pattern can't hold **.");
   const segments = pattern.split('/');
   const firstWildcard = segments.findIndex(isPattern);
   const matchFrom = firstWildcard < 0 ? segments.length - 1 : firstWildcard;
