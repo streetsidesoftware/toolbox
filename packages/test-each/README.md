@@ -237,10 +237,17 @@ test('has the files', (t) => {
 - The functions above, such as `testFor`, register subtests too when they're called inside this `test`.
 - Inside a `test` from `node:test`, await these calls. On Node.js 22, that test doesn't wait for its subtests. On Deno,
   the functions can't register subtests there.
-- Node.js names a line in this package as the location of a test. The stack trace of a failure still shows your file.
 
 Everything else, such as hooks and mocks, still comes from `node:test`. Hooks get its context, without `t.each` and
 `t.for`.
+
+### Test locations
+
+Node.js reports a line in this package as the location of every test it registers. The stack trace of a failure still
+shows your file.
+
+Don't use `--test-rerun-failures` with this package. Node.js recognizes a test by its location, so it mixes up tests in
+different files. A failing test can then be reported as passed without being run.
 
 ### Titles
 
