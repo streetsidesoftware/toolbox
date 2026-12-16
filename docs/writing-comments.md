@@ -42,6 +42,12 @@ at a time.
 - Give a boolean a list when its values do different things, with a line for `undefined` when that behaves differently
   too. A boolean that only turns one effect on or off gets a sentence that says what `true` does.
 - Don't restate what a well-named identifier already says.
+- A function's doc comment says what the function does, then what it needs. Give a `@param` for every parameter or for
+  none. A list of only some looks like a mistake.
+  - When no parameter needs explaining, leave the list out. Lines that only repeat the names are bookkeeping.
+  - When only one of several needs explaining, say it in the text.
+  - When more do, or when the text would get crowded, give every parameter a `@param`, in order, and keep the obvious
+    ones short. Short `@param` lines read better than a description packed with parameters.
 - Keep a comment line to 140 characters or fewer.
 
 Source code uses [explicit escape sequences](../CONTRIBUTING.md#style). The one exception is a U+200B (zero-width
@@ -75,7 +81,7 @@ helper in `htmlBlocks.ts` doesn't need "HTML" in its name.
 A comment that's hard to write can mean the name is wrong. Fix the name first.
 
 The rules for exported functions don't apply. There's no summary or `@example`, and internal terms such as "node" are
-fine. A `@param` helps when one argument needs explaining.
+fine.
 
 To check a comment, cover the body and read only the signature and the comment. Could you call the function correctly?
 Would you leave its deliberate parts alone?
@@ -164,14 +170,13 @@ which function to use instead.
 - Say what isn't allowed and, when another function allows it, point to that function: "A cell holds text, links,
   formatting or code, but not lists or paragraphs. For those, use {@link htmlTable}."
 - What an argument can hold goes in the details, where the hover gives it room. A short fact about writing one
-  argument, such as a range or a naming rule, goes in its `@param`.
+  argument, such as a range or a naming rule, goes in its `@param` when the comment has them, or else
+  in a sentence of its own.
 - Drop a sentence that answers nothing the reader would ask.
 
 ### Tags
 
 - `@default` on a line of its own for a field's default: `@default true`. Quote a string: `@default '{@'`.
-- `@param` only where the name and type don't say enough: `@param depth - 1 for the page title, 2 for its sections,
-and so on down to 6.`
 - No `@throws`. It goes stale fast and misleads. Say what isn't allowed in the details instead.
 - Name another exported function with `{@link name}`, so the hover links to it.
 - One `@example` per function, two only when a second shows something the first can't. With two, give each a
@@ -187,8 +192,8 @@ When behavior changes, or a fact needs adding:
 
 1. Reread the whole comment: the summary, the details, every `@param` and every example. Then reread the code
    behind that behavior.
-2. Find where the new fact belongs: the summary, a details paragraph, a list, a `@param`, or an example. Rewrite that
-   place so the fact fits, instead of appending it to the nearest sentence.
+2. Find where the new fact belongs: the summary, a details paragraph, a list, a `@param` when the comment has them, or an
+   example. Rewrite that place so the fact fits, instead of appending it to the nearest sentence.
 3. Update every example whose result changed.
 4. After renaming a parameter, search the package's README, the other functions' JSDoc and the package's docs for the
    old name.
@@ -283,7 +288,8 @@ Before: escaping, internal terms ("inline values", "blocks", "kind") and an `@th
 ```
 
 After: one list for the replacement rules, one paragraph for where the result goes, and the nested-name rule in
-`@param`.
+the `@param` of `replacements`. Only `replacements` needs explaining, but the text is already full, so the parameters get
+a `@param` list. The obvious one stays short.
 
 ```ts
 /**
@@ -297,6 +303,7 @@ After: one list for the replacement rules, one paragraph for where the result go
  *
  * A result of one paragraph can go anywhere a string can. A longer one goes where paragraphs can.
  *
+ * @param markdown - the template: Markdown with placeholders in it.
  * @param replacements - by placeholder name. A dotted name, such as `engines.cspell`, reaches into a nested object.
  * @example
  * md.template('Install {@name@} with npm.', { name: 'cspell' });
