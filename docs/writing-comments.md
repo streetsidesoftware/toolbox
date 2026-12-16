@@ -215,7 +215,7 @@ which function to use instead.
   formatting or code, but not lists or paragraphs. For those, use {@link htmlTable}."
 - What an argument can hold goes in the details, where the hover gives it room. A short fact about writing one
   argument, such as a range or a naming rule, goes in its `@param` when the comment has them, or else
-  in a sentence of its own.
+  in a paragraph of its own.
 - Drop a sentence that answers nothing the reader would ask.
 
 ### Tags
