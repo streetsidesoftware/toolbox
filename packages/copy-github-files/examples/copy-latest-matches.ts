@@ -9,9 +9,9 @@ const ref = await fetchLatestGitHubReleaseTag({ repo });
 console.log(`Copying from ${ref ?? 'the default branch'}`);
 
 const source = { repo, ref };
-const output = '.';
+const targetFolder = '.';
 const found = await findGitHubFiles(source, ['*.schema.json']);
-const results = copyGitHubFiles(source, output, found.files);
+const results = copyGitHubFiles(source, targetFolder, found.files);
 for await (const result of results) {
   if ('error' in result) {
     console.error(
