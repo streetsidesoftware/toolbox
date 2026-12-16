@@ -194,6 +194,12 @@ importers:
       '@lerna-lite/publish':
         specifier: ^5.9.2
         version: 5.9.2(@types/node@24.19.5)(conventional-commits-filter@6.0.1)(supports-color@9.4.0)
+      '@streetsidesoftware/test-each':
+        specifier: workspace:*
+        version: link:packages/test-each
+      '@streetsidesoftware/unindent':
+        specifier: workspace:*
+        version: link:packages/unindent
       '@trivago/prettier-plugin-sort-imports':
         specifier: ^7.0.0
         version: 7.0.0(prettier@3.10.3)
@@ -225,23 +231,11 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
-  packages/auto-resolve-map:
-    devDependencies:
-      '@streetsidesoftware/test-each':
-        specifier: workspace:*
-        version: link:../test-each
+  packages/auto-resolve-map: {}
 
-  packages/copy-github-files:
-    devDependencies:
-      '@streetsidesoftware/test-each':
-        specifier: workspace:*
-        version: link:../test-each
+  packages/copy-github-files: {}
 
-  packages/env-toolkit:
-    devDependencies:
-      '@streetsidesoftware/test-each':
-        specifier: workspace:*
-        version: link:../test-each
+  packages/env-toolkit: {}
 
   packages/github-action-toolkit: {}
 
@@ -260,9 +254,6 @@ importers:
         specifier: ^5.2.0
         version: 5.2.0
     devDependencies:
-      '@streetsidesoftware/test-each':
-        specifier: workspace:*
-        version: link:../test-each
       '@types/mdast':
         specifier: ^4.0.4
         version: 4.0.4
@@ -291,12 +282,6 @@ importers:
         specifier: ^5.2.0
         version: 5.2.0
     devDependencies:
-      '@streetsidesoftware/test-each':
-        specifier: workspace:*
-        version: link:../test-each
-      '@streetsidesoftware/unindent':
-        specifier: workspace:*
-        version: link:../unindent
       '@types/mdast':
         specifier: ^4.0.4
         version: 4.0.4
@@ -304,11 +289,7 @@ importers:
         specifier: ^2.1.0
         version: 2.1.0(supports-color@9.4.0)
 
-  packages/placeholders:
-    devDependencies:
-      '@streetsidesoftware/test-each':
-        specifier: workspace:*
-        version: link:../test-each
+  packages/placeholders: {}
 
   packages/test-each: {}
 

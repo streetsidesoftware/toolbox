@@ -38,6 +38,8 @@
     "@internal/scripts": "workspace:*",
     "@lerna-lite/cli": "^5.9.2",
     "@lerna-lite/publish": "^5.9.2",
+    "@streetsidesoftware/test-each": "workspace:*",
+    "@streetsidesoftware/unindent": "workspace:*",
     "@trivago/prettier-plugin-sort-imports": "^7.0.0",
     "@tsconfig/node22": "^22.0.8",
     "@types/node": "^24.19.5",
