@@ -208,8 +208,10 @@ goes.
 
 The paragraphs after the summary describe what the function accepts and what it gives back.
 
-- Say what it accepts. Leave out what it doesn't accept when the reader can tell from that: "A cell holds text, links,
-  formatting or code."
+- Say what it accepts. Leave out what it doesn't accept when the reader can tell from that. In the comment on a function
+  that creates a table:
+  - Good: "A cell holds text, links, formatting or code."
+  - Too much: "A cell holds text, links, formatting or code, but not lists or paragraphs."
 - Leave out a limit that nobody runs into, such as the largest number allowed. The code checks it.
 - Use a list when there are several parallel rules or cases.
 - What an argument can hold goes in the details, where the hover gives it room. A short fact about writing one
