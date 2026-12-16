@@ -21,13 +21,14 @@ export function getInput(name: string): string {
 /**
  * Set one of the action's outputs.
  *
+ * The name is the one the output has in `action.yaml`.
+ *
  * Every output is a string, so a number or boolean is stored as its text, such as `'3'` or `'true'`. A string can
  * span several lines.
  *
  * The runner names the file that holds the outputs in the `GITHUB_OUTPUT` environment variable. Outside a
  * workflow run, set it yourself, or the call throws.
  *
- * @param name - the output's name in `action.yaml`.
  * @example
  * setOutput('updated', 3);
  * // A later step reads '3' from `steps.<step id>.outputs.updated`.
