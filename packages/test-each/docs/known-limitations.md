@@ -3,7 +3,7 @@
 Rare problems that we know about and chose not to fix. Limits that are easier to run into are in the
 [README](../README.md).
 
-## A suite inside a running test stops the run in Deno
+## A suite inside a running test stops the file in Deno
 
 ```ts
 import { describe, test } from '@streetsidesoftware/test-each';
@@ -15,7 +15,7 @@ test('outer', async () => {
 });
 ```
 
-Deno exits with code 1 and this error, and the tests after `outer` don't run:
+The tests after `outer` in that file don't run. Deno still runs the other files, then exits with code 1 and this error:
 
 ```text
 error: Promise resolution is still pending but the event loop has already resolved
@@ -23,7 +23,7 @@ error: Promise resolution is still pending but the event loop has already resolv
 
 - **Cause:** in Deno, a `describe` from `node:test` never finishes inside a running test. Our `test` waits for every
   suite started inside it, even one that isn't awaited.
-- **Also affected:** `describeFor`.
+- **Also affected:** `describeEach` and `describeFor`.
 - **Not affected:** Node.js, and a suite at the top level of a file.
 - **Instead:** group the tests with `t.test`.
 - **Seen with:** Deno 2.3.7.
@@ -37,13 +37,13 @@ misses the option when it's set in one of these ways:
 - in a Node.js config file
 - spelled with underscores, as `--test_rerun_failures`
 
-A failing test can then be reported as passed without running. It takes a rerun with fewer test files than the first
-run:
+A failing test can then be reported as passed without running. It happens when the rerun doesn't register the same
+tests in the same order, such as after adding a test or leaving out a file:
 
 ```sh
 export NODE_OPTIONS=--test-rerun-failures=<state-file>
-node --test --test-isolation=none <passing-file> <failing-file>
-node --test --test-isolation=none <failing-file> # reported as passed
+node --test --test-isolation=none a-passes.test.ts b-fails.test.ts
+node --test --test-isolation=none b-fails.test.ts # reported as passed
 ```
 
 - **Cause:** the check reads `process.execArgv`, which holds only the options on the command line, as they were typed.
