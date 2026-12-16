@@ -1,5 +1,7 @@
 import { parseArgs } from 'node:util';
 
+import { defaultUserAgent } from '../github/index.ts';
+
 /** The help the command prints for `--help`. */
 export const usage: string = `Usage: copy-github-files <owner>/<repo> <path>... [options]
 
@@ -18,7 +20,7 @@ Options:
   --exclude <glob>     Skip matching files, such as footer.md or '*.svg'. Can be repeated.
                        Start the glob with ! to keep matching files instead.
   --concurrency <n>    How many files to download at once. Default: 8.
-  --user-agent <name>  The user agent to send to GitHub. Default: copy-github-files.
+  --user-agent <name>  The user agent to send to GitHub. Default: ${defaultUserAgent}.
   --fail-fast          Stop at the first file that fails. Without it, the other files are still copied.
   --silent             Show only failures.
   --help               Show this help.

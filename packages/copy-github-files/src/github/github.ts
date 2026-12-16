@@ -1,3 +1,6 @@
+/** The user agent that requests send when the source has none. */
+export const defaultUserAgent = 'copy-github-files';
+
 /** Where to read files from on GitHub. */
 export interface GitHubSource {
   /** The repository, as `owner/repo`, such as `streetsidesoftware/.github`. */
@@ -162,7 +165,7 @@ export async function fetchLatestGitHubReleaseTag(
 function request(url: URL, accept: string, source: GitHubSource, options: FetchOptions | undefined): Promise<Response> {
   const headers: Record<string, string> = {
     Accept: accept,
-    'User-Agent': source.userAgent ?? 'copy-github-files',
+    'User-Agent': source.userAgent ?? defaultUserAgent,
     'X-GitHub-Api-Version': '2022-11-28',
   };
   if (source.token) headers['Authorization'] = `Bearer ${source.token}`;
