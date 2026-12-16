@@ -153,15 +153,26 @@ GitHub lists at most 1,000 entries of a folder, so a pattern doesn't see the res
 
 The same copy is available from code:
 
+<!--- @@inject: examples/copy-files.ts --->
+
 ```ts
 import { copyGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/.github' };
-for await (const result of copyGitHubFiles(source, ['static/sponsor.md', 'static/footer.md'], '.')) {
-  if ('error' in result) console.error(`Failed to copy ${result.path}: ${result.error.message}`);
-  else console.log(`Copied ${result.file}`);
+const files = ['static/sponsor.md', 'static/footer.md'];
+const results = copyGitHubFiles(source, files, '.');
+for await (const result of results) {
+  if ('error' in result) {
+    console.error(
+      `Failed to copy ${result.path}: ${result.error.message}`,
+    );
+  } else {
+    console.log(`Copied ${result.file}`);
+  }
 }
 ```
+
+<!--- @@inject-end: examples/copy-files.ts --->
 
 It downloads up to 8 files at once, and gives each file's result as soon as that file is written or fails, so results
 can come in any order. A failed file doesn't stop the others.
@@ -170,15 +181,35 @@ To stop early, break out of the loop, or pass a signal and abort it. Downloads s
 files already given as results are written. An aborted signal ends the loop by throwing its reason, such as the
 `TimeoutError` of `AbortSignal.timeout()`:
 
+<!--- @@inject: examples/copy-with-timeout.ts --->
+
 ```ts
-const results = copyGitHubFiles(source, paths, '.', { signal: AbortSignal.timeout(30_000) });
+import { copyGitHubFiles } from '@streetsidesoftware/copy-github-files';
+
+const source = { repo: 'streetsidesoftware/.github' };
+const files = ['static/sponsor.md', 'static/footer.md'];
+const signal = AbortSignal.timeout(30_000);
+const results = copyGitHubFiles(source, files, '.', { signal });
+for await (const result of results) console.log(result);
 ```
+
+<!--- @@inject-end: examples/copy-with-timeout.ts --->
 
 To change how many files download at once, pass `concurrency`:
 
+<!--- @@inject: examples/copy-two-at-once.ts --->
+
 ```ts
-const results = copyGitHubFiles(source, paths, '.', { concurrency: 2 });
+import { copyGitHubFiles } from '@streetsidesoftware/copy-github-files';
+
+const source = { repo: 'streetsidesoftware/.github' };
+const files = ['static/sponsor.md', 'static/footer.md'];
+const options = { concurrency: 2 };
+const results = copyGitHubFiles(source, files, '.', options);
+for await (const result of results) console.log(result);
 ```
+
+<!--- @@inject-end: examples/copy-two-at-once.ts --->
 
 The source also takes a `ref`, and a `token` for a private repository. Without a `ref`, the files come from the default
 branch.
@@ -211,17 +242,35 @@ It takes the same options as `copyGitHubFiles`. When there is no latest release,
 To copy the files that patterns match, find them with `findGitHubFiles` first, and pass the files it finds to
 `copyGitHubFiles`:
 
+<!--- @@inject: examples/copy-matches.ts --->
+
 ```ts
-import { copyGitHubFiles, findGitHubFiles } from '@streetsidesoftware/copy-github-files';
+import {
+  copyGitHubFiles,
+  findGitHubFiles,
+} from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/.github' };
-const found = await findGitHubFiles(source, ['static/*.md'], { exclude: ['footer.md'] });
-for (const pattern of found.unmatched) console.error(`No file matches ${pattern}`);
-for await (const result of copyGitHubFiles(source, found.files, '.')) {
-  if ('error' in result) console.error(`Failed to copy ${result.path}: ${result.error.message}`);
-  else console.log(`Copied ${result.file}`);
+const patterns = ['static/*.md'];
+const options = { exclude: ['footer.md'] };
+const found = await findGitHubFiles(source, patterns, options);
+for (const pattern of found.unmatched) {
+  console.error(`No file matches ${pattern}`);
+}
+
+const results = copyGitHubFiles(source, found.files, '.');
+for await (const result of results) {
+  if ('error' in result) {
+    console.error(
+      `Failed to copy ${result.path}: ${result.error.message}`,
+    );
+  } else {
+    console.log(`Copied ${result.file}`);
+  }
 }
 ```
+
+<!--- @@inject-end: examples/copy-matches.ts --->
 
 It keeps each path given in full as it is. It lists a file found twice once, and gives in `unmatched` each pattern
 that matched no file. If a folder a pattern looks in can't be listed, it rejects with that folder's error.
@@ -262,24 +311,37 @@ The tag is `undefined` when there is no latest release, and the files then come 
 
 To read one file without writing it, use `fetchGitHubFile`:
 
+<!--- @@inject: examples/read-file.ts --->
+
 ```ts
 import { fetchGitHubFile } from '@streetsidesoftware/copy-github-files';
 
-const content = await fetchGitHubFile({ repo: 'streetsidesoftware/.github' }, 'static/sponsor.md');
+const source = { repo: 'streetsidesoftware/.github' };
+const content = await fetchGitHubFile(source, 'static/sponsor.md');
+console.log(new TextDecoder().decode(content));
 ```
 
+<!--- @@inject-end: examples/read-file.ts --->
+
 To see what's at a path, a file or a folder, use `fetchGitHubPath`:
+
+<!--- @@inject: examples/read-path.ts --->
 
 ```ts
 import { fetchGitHubPath } from '@streetsidesoftware/copy-github-files';
 
-const found = await fetchGitHubPath({ repo: 'streetsidesoftware/.github' }, 'static');
+const source = { repo: 'streetsidesoftware/.github' };
+const found = await fetchGitHubPath(source, 'static');
 if (found.type === 'dir') {
-  for (const entry of found.entries) console.log(`${entry.type} ${entry.path}`);
+  for (const entry of found.entries) {
+    console.log(`${entry.type} ${entry.path}`);
+  }
 } else {
-  console.log(`${found.path} is a file of ${found.content.length} bytes.`);
+  console.log(`A file of ${found.content.length} bytes.`);
 }
 ```
+
+<!--- @@inject-end: examples/read-path.ts --->
 
 To list the root of the repository, pass an empty path.
 
@@ -287,13 +349,27 @@ An error from GitHub is a `GitHubError`. Its `repo`, `ref` and `path` are what w
 went wrong, such as 404 when the repository, release, ref or path wasn't found. Asked for a file, `fetchGitHubFile` also
 gives 404 for a folder, since no file is there. A failed result from `copyGitHubFiles` carries the same error:
 
-```ts
-import { GitHubError } from '@streetsidesoftware/copy-github-files';
+<!--- @@inject: examples/missing-file.ts --->
 
-if ('error' in result && result.error instanceof GitHubError && result.error.status === 404) {
-  console.warn(`No file at ${result.path}.`);
+```ts
+import {
+  copyGitHubFiles,
+  GitHubError,
+} from '@streetsidesoftware/copy-github-files';
+
+const source = { repo: 'streetsidesoftware/.github' };
+const files = ['static/sponsor.md', 'static/missing.md'];
+const results = copyGitHubFiles(source, files, '.');
+for await (const result of results) {
+  if (!('error' in result)) continue;
+  const { path, error } = result;
+  if (error instanceof GitHubError && error.status === 404) {
+    console.warn(`No file at ${path}.`);
+  }
 }
 ```
+
+<!--- @@inject-end: examples/missing-file.ts --->
 
 ## Requirements
 
