@@ -92,6 +92,7 @@ function isBlank(c: string | undefined): boolean {
 
 /**
  * Return the inline nodes without the spaces, tabs and line endings at their start.
+ *
  * When `breaks` is `true`, the line breaks there go too.
  */
 function trimBlanksAtStart(nodes: readonly PhrasingContent[], breaks: boolean): PhrasingContent[] {
@@ -110,6 +111,7 @@ function trimBlanksAtStart(nodes: readonly PhrasingContent[], breaks: boolean): 
 
 /**
  * Return the inline nodes without the spaces, tabs and line endings at their end.
+ *
  * When `breaks` is `true`, the line breaks there go too.
  */
 function trimBlanksAtEnd(nodes: readonly PhrasingContent[], breaks: boolean): PhrasingContent[] {

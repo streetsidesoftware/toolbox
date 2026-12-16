@@ -5,7 +5,9 @@ import type { MarkdownStyle } from '../types.ts';
 
 /**
  * Detect the markers that parsed nodes use, such as their bullets, emphasis and fences, by majority vote.
+ *
  * Rendering them again can then keep those markers, instead of falling back to remark-stringify's defaults.
+ *
  * The markers are read from `content`, the text the nodes were parsed from.
  */
 export function detectMarkdownStyle(nodes: RootContent[], content: string): MarkdownStyle {

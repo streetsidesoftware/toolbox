@@ -27,7 +27,10 @@ const blockConstructs = [
 ];
 
 /**
- * Parse Markdown text into nodes. Each placeholder in its text is a node of its own, and so is each HTML entity.
+ * Parse Markdown text into nodes.
+ *
+ * Each placeholder in its text is a node of its own, and so is each HTML entity.
+ *
  * When `inline` is `true`, the text goes inside a line, so block syntax, such as a list marker, stays text.
  */
 export function parseNodes(markdown: string, inline: boolean): RootContent[] {

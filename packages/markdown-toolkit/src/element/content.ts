@@ -8,6 +8,7 @@ type BlockLike = BlockContent | MDListItem | readonly (BlockContent | MDListItem
 
 /**
  * Return the nodes for inline content.
+ *
  * In error messages, `where` names the content, such as `heading content`.
  */
 export function inlineNodes(content: InlineContent, where: string): PhrasingContent[] {
@@ -20,7 +21,10 @@ export function inlineNodes(content: InlineContent, where: string): PhrasingCont
 }
 
 /**
- * Return the nodes for block content. A list item stays on its own, for {@link inLists} to put in a list.
+ * Return the nodes for block content.
+ *
+ * A list item stays on its own, for {@link inLists} to put in a list.
+ *
  * In error messages, `where` names the content, such as `block content`.
  */
 export function blockNodes(content: BlockLike, where: string): RootContent[] {
@@ -74,8 +78,10 @@ export function mapParagraphsAndBlocks<T>(
 }
 
 /**
- * Return the blocks for mixed content: the inline pieces between blocks form a paragraph, blocks follow, and list
- * items form a list.
+ * Return the blocks for mixed content.
+ *
+ * The inline pieces between blocks form a paragraph, and list items in a row form a list. A block stays on its own.
+ *
  * In error messages, `where` names the content, such as `block content`.
  */
 export function groupedNodes(content: AnyContent | readonly AnyContent[], where: string): MdastBlockContent[] {
@@ -88,8 +94,9 @@ export function groupedNodes(content: AnyContent | readonly AnyContent[], where:
 }
 
 /**
- * Return the blocks for the arguments of `document`, `listItem` or `details`, as {@link groupedNodes} does, but with
- * each argument on its own line:
+ * Return the blocks for the arguments of `document`, `listItem` or `details`.
+ *
+ * It works as {@link groupedNodes} does, but with each argument on its own line:
  * - Inline arguments in a row form one paragraph, a line each. An array is one argument.
  * - Text loses the spaces and tabs at the start and end of an argument, and next to a block within one. So
  *   an argument of only spaces and tabs is empty, and formatting such as `strong(' a ')` isn't written with escapes.
