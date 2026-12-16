@@ -1,23 +1,21 @@
+import assert from 'node:assert/strict';
 import { inspect } from 'node:util';
 
 import type { Row } from './types.ts';
 
 export function parseTable(name: string, strings: readonly string[], values: readonly unknown[]): Row[] {
   const columns = parseColumns(name, strings);
-  if (values.length % columns.length) {
-    throw new Error(
-      `${name}: ${values.length} values don't fill rows of ${columns.length} columns (${columns.join(', ')})`,
-    );
-  }
+  assert(values.length % columns.length === 0, `${name}: each row must have one value per column`);
   const rows: Row[] = [];
   for (let start = 0; start < values.length; start += columns.length) {
     const row: Row = Object.create(null);
     for (const [i, column] of columns.entries()) {
       const separator = strings[start + i + 1]?.trim();
       const expected = i < columns.length - 1 ? '|' : '';
-      if (separator !== expected) {
-        throw new Error(`${name}: expected "${expected}" after a value in row ${rows.length + 1}, got "${separator}"`);
-      }
+      assert(
+        separator === expected,
+        `${name}: the values of a row must be separated by "|", with nothing after the last`,
+      );
       row[column] = values[start + i];
     }
     rows.push(row);
@@ -26,15 +24,9 @@ export function parseTable(name: string, strings: readonly string[], values: rea
 }
 
 function parseColumns(name: string, strings: readonly string[]): string[] {
-  const header = strings[0]?.trim() ?? '';
-  const columns = header.split('|').map((column) => column.trim());
-  if (!header || columns.some((column) => !column)) {
-    throw new Error(`${name}: the first line must name the columns, separated by "|", got "${header}"`);
-  }
-  const duplicate = columns.find((column, i) => columns.indexOf(column) !== i);
-  if (duplicate) {
-    throw new Error(`${name}: the column "${duplicate}" is named twice`);
-  }
+  const columns = (strings[0] ?? '').split('|').map((column) => column.trim());
+  assert(columns.every(Boolean), `${name}: the first line must name the columns, separated by "|"`);
+  assert(new Set(columns).size === columns.length, `${name}: each column name must appear once`);
   return columns;
 }
 

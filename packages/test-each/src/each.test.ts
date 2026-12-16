@@ -53,7 +53,7 @@ describe('testEach', () => {
   });
 
   test('throws when the table is tagged, before any test is registered', () => {
-    assert.throws(() => testEach`a | b\n${1}`, /^Error: testEach: 1 values don't fill rows/);
+    assert.throws(() => testEach`a | b\n${1}`, /testEach: each row must have one value per column/);
   });
 });
 
@@ -107,7 +107,7 @@ describe('describeEach', () => {
   });
 
   test('throws when the table is tagged', () => {
-    assert.throws(() => describeEach`a || b`, /^Error: describeEach: the first line must name the columns/);
+    assert.throws(() => describeEach`a || b`, /describeEach: the first line must name the columns/);
   });
 });
 
@@ -164,7 +164,7 @@ describe('testFor', () => {
   });
 
   test('throws when a malformed table is tagged', () => {
-    assert.throws(() => testFor`a | b\n${1}`, /^Error: testFor: 1 values don't fill rows/);
+    assert.throws(() => testFor`a | b\n${1}`, /testFor: each row must have one value per column/);
   });
 });
 
@@ -207,6 +207,6 @@ describe('describeFor', () => {
   });
 
   test('throws when a malformed table is tagged', () => {
-    assert.throws(() => describeFor`a || b`, /^Error: describeFor: the first line must name the columns/);
+    assert.throws(() => describeFor`a || b`, /describeFor: the first line must name the columns/);
   });
 });

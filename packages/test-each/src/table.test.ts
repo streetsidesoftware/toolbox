@@ -51,17 +51,17 @@ describe('parseTable header', () => {
       () => table`
       ${1}
     `,
-      /table: the first line must name the columns, separated by "\|", got ""/,
+      /table: the first line must name the columns, separated by "\|"/,
     );
   });
 
   test('rejects an empty column name', () => {
-    assert.throws(() => table`a || b\n${1} | ${2} | ${3}`, /the first line must name the columns.*got "a \|\| b"/);
+    assert.throws(() => table`a || b\n${1} | ${2} | ${3}`, /the first line must name the columns/);
     assert.throws(() => table`a | b |\n${1} | ${2}`, /the first line must name the columns/);
   });
 
   test('rejects a column named twice', () => {
-    assert.throws(() => table`a | a\n${1} | ${2}`, /table: the column "a" is named twice/);
+    assert.throws(() => table`a | a\n${1} | ${2}`, /table: each column name must appear once/);
   });
 });
 
@@ -76,19 +76,19 @@ describe('parseTable rows', () => {
   });
 
   test('rejects values that do not fill the last row', () => {
-    assert.throws(() => table`a | b\n${1} | ${2}\n${3}`, /table: 3 values don't fill rows of 2 columns \(a, b\)/);
+    assert.throws(() => table`a | b\n${1} | ${2}\n${3}`, /table: each row must have one value per column/);
   });
 
   test('rejects a missing separator between values', () => {
-    assert.throws(() => table`a | b\n${1} ${2}`, /table: expected "\|" after a value in row 1, got ""/);
+    assert.throws(() => table`a | b\n${1} ${2}`, /the values of a row must be separated by/);
   });
 
   test('rejects a separator after the last value of a row', () => {
-    assert.throws(() => table`a | b\n${1} | ${2} |\n${3} | ${4}`, /expected "" after a value in row 1, got "\|"/);
+    assert.throws(() => table`a | b\n${1} | ${2} |\n${3} | ${4}`, /the values of a row must be separated by/);
   });
 
   test('rejects text between values', () => {
-    assert.throws(() => table`a | b\n${1} | ${2}\n${3} x | ${4}`, /expected "\|" after a value in row 2, got "x \|"/);
+    assert.throws(() => table`a | b\n${1} | ${2}\n${3} x | ${4}`, /the values of a row must be separated by/);
   });
 });
 
