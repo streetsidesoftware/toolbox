@@ -185,15 +185,24 @@ branch.
 
 To copy from the latest release, use `copyLatestGitHubFiles`:
 
+<!--- @@inject: examples/copy-latest.ts --->
+
 ```ts
 import { copyLatestGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/cspell' };
-for await (const result of copyLatestGitHubFiles(source, ['cspell.schema.json'], '.')) {
-  if ('error' in result) console.error(`Failed to copy ${result.path}: ${result.error.message}`);
-  else console.log(`Copied ${result.file}`);
+const files = ['cspell.schema.json'];
+const results = copyLatestGitHubFiles(source, files, '.');
+for await (const result of results) {
+  if ('error' in result) {
+    console.error(`${result.path}: ${result.error.message}`);
+  } else {
+    console.log(`Copied ${result.file}`);
+  }
 }
 ```
+
+<!--- @@inject-end: examples/copy-latest.ts --->
 
 It takes the same options as `copyGitHubFiles`. When there is no latest release, the loop throws an error.
 
@@ -218,18 +227,32 @@ that matched no file. If a folder a pattern looks in can't be listed, it rejects
 To match patterns in the latest release, find its tag first with `fetchLatestGitHubReleaseTag`, and use it as the `ref`
 for both calls:
 
+<!--- @@inject: examples/copy-latest-matches.ts --->
+
 ```ts
-import { copyGitHubFiles, fetchLatestGitHubReleaseTag, findGitHubFiles } from '@streetsidesoftware/copy-github-files';
+import {
+  copyGitHubFiles,
+  fetchLatestGitHubReleaseTag,
+  findGitHubFiles,
+} from '@streetsidesoftware/copy-github-files';
 
 const repo = 'streetsidesoftware/cspell';
 const ref = await fetchLatestGitHubReleaseTag({ repo });
+console.log(`Copying from ${ref ?? 'the default branch'}`);
+
 const source = { repo, ref };
 const found = await findGitHubFiles(source, ['*.schema.json']);
-for await (const result of copyGitHubFiles(source, found.files, '.')) {
-  if ('error' in result) console.error(`Failed to copy ${result.path}: ${result.error.message}`);
-  else console.log(`Copied ${result.file} from ${ref ?? 'the default branch'}`);
+const results = copyGitHubFiles(source, found.files, '.');
+for await (const result of results) {
+  if ('error' in result) {
+    console.error(`${result.path}: ${result.error.message}`);
+  } else {
+    console.log(`Copied ${result.file}`);
+  }
 }
 ```
+
+<!--- @@inject-end: examples/copy-latest-matches.ts --->
 
 The tag is `undefined` when there is no latest release, and the files then come from the default branch.
 
