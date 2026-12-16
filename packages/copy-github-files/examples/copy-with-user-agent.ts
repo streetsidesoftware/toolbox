@@ -5,6 +5,6 @@ const source = {
   userAgent: 'my-tool',
 };
 const sourceFiles = ['static/sponsor.md', 'static/footer.md'];
-const targetFolder = '.';
-const results = copyGitHubFiles(source, sourceFiles, targetFolder);
+const target = '.';
+const results = copyGitHubFiles(source, sourceFiles, target);
 for await (const result of results) console.log(result);

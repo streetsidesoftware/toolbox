@@ -11,8 +11,8 @@ for (const pattern of found.unmatched) {
   console.error(`No file matches ${pattern}`);
 }
 
-const targetFolder = '.';
-const results = copyGitHubFiles(source, found.files, targetFolder);
+const target = '.';
+const results = copyGitHubFiles(source, found.files, target);
 for await (const result of results) {
   if ('error' in result) {
     console.error(

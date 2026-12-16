@@ -167,8 +167,8 @@ import { copyGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/.github' };
 const sourceFiles = ['static/sponsor.md', 'static/footer.md'];
-const targetFolder = '.';
-const results = copyGitHubFiles(source, sourceFiles, targetFolder);
+const target = '.';
+const results = copyGitHubFiles(source, sourceFiles, target);
 for await (const result of results) {
   if ('error' in result) {
     console.error(
@@ -196,14 +196,9 @@ import { copyGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/.github' };
 const sourceFiles = ['static/sponsor.md', 'static/footer.md'];
-const targetFolder = '.';
+const target = '.';
 const options = { signal: AbortSignal.timeout(30_000) };
-const results = copyGitHubFiles(
-  source,
-  sourceFiles,
-  targetFolder,
-  options,
-);
+const results = copyGitHubFiles(source, sourceFiles, target, options);
 for await (const result of results) console.log(result);
 ```
 
@@ -218,14 +213,9 @@ import { copyGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/.github' };
 const sourceFiles = ['static/sponsor.md', 'static/footer.md'];
-const targetFolder = '.';
+const target = '.';
 const options = { concurrency: 2 };
-const results = copyGitHubFiles(
-  source,
-  sourceFiles,
-  targetFolder,
-  options,
-);
+const results = copyGitHubFiles(source, sourceFiles, target, options);
 for await (const result of results) console.log(result);
 ```
 
@@ -247,12 +237,8 @@ import { copyLatestGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/cspell' };
 const sourceFiles = ['cspell.schema.json'];
-const targetFolder = '.';
-const results = copyLatestGitHubFiles(
-  source,
-  sourceFiles,
-  targetFolder,
-);
+const target = '.';
+const results = copyLatestGitHubFiles(source, sourceFiles, target);
 for await (const result of results) {
   if ('error' in result) {
     console.error(
@@ -287,8 +273,8 @@ for (const pattern of found.unmatched) {
   console.error(`No file matches ${pattern}`);
 }
 
-const targetFolder = '.';
-const results = copyGitHubFiles(source, found.files, targetFolder);
+const target = '.';
+const results = copyGitHubFiles(source, found.files, target);
 for await (const result of results) {
   if ('error' in result) {
     console.error(
@@ -323,8 +309,8 @@ console.log(`Copying from ${ref ?? 'the default branch'}`);
 
 const source = { repo, ref };
 const found = await findGitHubFiles(source, ['*.schema.json']);
-const targetFolder = '.';
-const results = copyGitHubFiles(source, found.files, targetFolder);
+const target = '.';
+const results = copyGitHubFiles(source, found.files, target);
 for await (const result of results) {
   if ('error' in result) {
     console.error(
@@ -390,8 +376,8 @@ import {
 
 const source = { repo: 'streetsidesoftware/.github' };
 const sourceFiles = ['static/sponsor.md', 'static/missing.md'];
-const targetFolder = '.';
-const results = copyGitHubFiles(source, sourceFiles, targetFolder);
+const target = '.';
+const results = copyGitHubFiles(source, sourceFiles, target);
 for await (const result of results) {
   if ('error' in result) {
     const { path, error } = result;

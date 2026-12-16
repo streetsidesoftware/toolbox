@@ -10,8 +10,8 @@ console.log(`Copying from ${ref ?? 'the default branch'}`);
 
 const source = { repo, ref };
 const found = await findGitHubFiles(source, ['*.schema.json']);
-const targetFolder = '.';
-const results = copyGitHubFiles(source, found.files, targetFolder);
+const target = '.';
+const results = copyGitHubFiles(source, found.files, target);
 for await (const result of results) {
   if ('error' in result) {
     console.error(
