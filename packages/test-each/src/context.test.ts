@@ -144,7 +144,12 @@ describe('a running test', () => {
     assert.equal(count, 2);
   });
 
-  test('fails when a row fails, or when `done` gets an error', () => {
+  test('throws at the call when a row cannot be registered', (t) => {
+    const options = { timeout: 'not a number' as never };
+    assert.throws(() => t.for([1])('row $0', options, () => {}), { code: 'ERR_INVALID_ARG_TYPE' });
+  });
+
+  test('fails when a row fails, or when `done` gets an error or is called twice', () => {
     const fixture = fileURLToPath(new URL('fixtures/failing.ts', import.meta.url));
     const { NODE_TEST_CONTEXT: _, ...env } = process.env;
     const { stdout } = spawnSync(process.execPath, ['--test', '--test-reporter=tap', fixture], {
@@ -157,6 +162,7 @@ describe('a running test', () => {
       '    not ok 2 - row 2',
       'not ok 1 - parent of a failing row',
       'not ok 2 - failing callback test',
+      'not ok 3 - calls done twice',
     ]);
     assert.match(stdout, /given to done/);
   });

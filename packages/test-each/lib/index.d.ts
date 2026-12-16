@@ -17,7 +17,11 @@ interface EachSuite<R = Row> {
 }
 type EachTestFn<R, P = MaybePromise> = (row: R, t: TestContext) => P;
 type EachSuiteFn<R> = (row: R, s: SuiteContext) => MaybePromise;
-/** The context of a running test: the one from `node:test`, with `each` and `for` added. */
+/**
+ * The context of a running test.
+ *
+ * Use it to annotate the `t` of a test function.
+ */
 interface TestContext extends TestContext$1, EachMethods {
   /**
    * Register a subtest of this test.

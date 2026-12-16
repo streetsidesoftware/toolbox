@@ -13,3 +13,8 @@ test('parent of a failing row', (t) => {
 test('failing callback test', (_t, done) => {
   done(new Error('given to done'));
 });
+
+test('calls done twice', (_t, done) => {
+  done();
+  done();
+});

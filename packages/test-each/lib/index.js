@@ -42,10 +42,11 @@ function followPath(value, path) {
 function createFor(name, register) {
 	return (source, ...values) => {
 		const items = isTemplate(source) ? parseTable(name, source, values) : source;
-		return async (title, ...args) => {
+		return (title, ...args) => {
 			const fn = args.at(-1);
 			const options = args.length > 1 ? args[0] : void 0;
-			await Promise.all(items.map((item) => register(formatTitle(title, item), options, (c) => fn(item, c))));
+			const registered = items.map((item) => register(formatTitle(title, item), options, (c) => fn(item, c)));
+			return Promise.all(registered).then(() => {});
 		};
 	};
 }
@@ -76,7 +77,7 @@ function wrapTestFn(fn) {
 	if (fn.length === 2) return (real, done) => {
 		const running = startTest(real);
 		return callTestFn(running, fn, (error) => {
-			if (error) return done(error);
+			if (error || !running.subtests.length) return done(error);
 			waitForSubtests(running).then(() => done());
 		});
 	};
@@ -93,7 +94,7 @@ function startTest(real) {
 		register,
 		subtests
 	};
-	function register(...[name, options, fn]) {
+	function register(name, options, fn) {
 		const subtest = real.test(name, options, wrapTestFn(fn));
 		subtests.push(subtest);
 		return subtest;

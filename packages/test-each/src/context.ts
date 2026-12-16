@@ -33,7 +33,8 @@ export function wrapTestFn(
     return (real, done) => {
       const running = startTest(real);
       return callTestFn(running, fn, (error) => {
-        if (error) return done(error);
+        // Without subtests there is nothing to wait for, and `node:test` can report a second call to `done`.
+        if (error || !running.subtests.length) return done(error);
         void waitForSubtests(running).then(() => done());
       });
     };
@@ -49,7 +50,7 @@ function startTest(real: NodeTestContext): RunningTest {
   const subtests: Promise<void>[] = [];
   return { context: createContext(real, register), register, subtests };
 
-  function register(...[name, options, fn]: Parameters<RunningTest['register']>): Promise<void> {
+  function register(name: string | undefined, options: TestOptions | undefined, fn: TestFn | undefined): Promise<void> {
     const subtest = real.test(name, options, wrapTestFn(fn));
     subtests.push(subtest);
     return subtest;

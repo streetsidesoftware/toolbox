@@ -46,7 +46,8 @@ check them, pass the row's type, as in `testEach<{ a: number; b: number; sum: nu
 ### Test context
 
 The test function also gets the `node:test` `TestContext` as its second argument, with [`t.each` and
-`t.for`](#test-and-describe) added. Each row has its own test, so it also has its own context. What you do through the context applies only to that row:
+`t.for`](#test-and-describe) added. Each row has its own test, so it also has its own context. What you do through the
+context applies only to that row:
 
 - `t.todo()` and `t.skip()` mark the row.
 - `t.diagnostic()` adds a message to the row's result.
