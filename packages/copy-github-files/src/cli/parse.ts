@@ -7,14 +7,19 @@ Copy files from a GitHub repository. Each file keeps its path from the root of t
 
 A path can be a simple glob pattern, such as 'static/*.md'.
 
+The files come from the latest release, or from the default branch when there is no release. To choose, use one of
+--latest, --default-branch and --ref.
+
 Options:
   --output <dir>     The folder to write the files below. Default: the current folder.
-  --ref <ref>        The branch, tag or commit to copy from. Default: the repository's default branch.
+  --latest           Copy from the latest release, and fail when there is none.
+  --default-branch   Copy from the default branch.
+  --ref <ref>        Copy from a branch, tag or commit.
   --exclude <glob>   Skip matching files, such as footer.md or '*.svg'. Can be repeated.
                      Start the glob with ! to keep matching files instead.
   --concurrency <n>  How many files to download at once. Default: 8.
   --fail-fast        Stop at the first file that fails. Without it, the other files are still copied.
-  --silent           Don't list the copied files. Failures are still shown.
+  --silent           Show only failures.
   --help             Show this help.
 
 When GITHUB_TOKEN is set, it authenticates the requests. A private repository needs it.
@@ -34,6 +39,8 @@ export interface CommandLine {
   repo: string;
   paths: string[];
   output: string;
+  latest: boolean;
+  defaultBranch: boolean;
   ref: string | undefined;
   exclude: string[];
   concurrency: number | undefined;
@@ -44,6 +51,8 @@ export interface CommandLine {
 
 const options = {
   output: { type: 'string', default: '.' },
+  latest: { type: 'boolean', default: false },
+  'default-branch': { type: 'boolean', default: false },
   ref: { type: 'string' },
   exclude: { type: 'string', multiple: true },
   concurrency: { type: 'string' },
@@ -77,12 +86,17 @@ export function parseCommandLine(args: string[]): CommandLine | string {
     const optionError = checkOption(token);
     if (optionError) return optionError;
   }
+  if ([values.latest, values['default-branch'], values.ref !== undefined].filter(Boolean).length > 1) {
+    return 'Only one of --latest, --default-branch and --ref can be given.';
+  }
   const [repo = '', ...paths] = positionals;
   // The checks above leave each value with its option's type.
   return {
     repo,
     paths,
     output: values.output as string,
+    latest: values.latest as boolean,
+    defaultBranch: values['default-branch'] as boolean,
     ref: values.ref as string | undefined,
     exclude: (values.exclude as string[] | undefined) ?? [],
     concurrency: values.concurrency === undefined ? undefined : Number(values.concurrency),
@@ -101,7 +115,7 @@ function checkOption(token: {
 }): string | undefined {
   const { name, rawName, value, inlineValue } = token;
   if (!Object.hasOwn(options, name)) {
-    return `Unknown option ${rawName}. The options are --output, --ref, --exclude, --concurrency, --fail-fast, --silent and --help.`;
+    return `Unknown option ${rawName}. The options are --output, --latest, --default-branch, --ref, --exclude, --concurrency, --fail-fast, --silent and --help.`;
   }
   if (options[name as keyof typeof options].type === 'boolean') {
     return value === undefined ? undefined : `The ${rawName} option takes no value.`;

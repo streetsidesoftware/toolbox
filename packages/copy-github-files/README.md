@@ -17,15 +17,16 @@ copy-github-files streetsidesoftware/.github static/sponsor.md static/footer.md
 ```
 
 Each file keeps its path from the root of the repository, so `static/sponsor.md` is written to `static/sponsor.md` in
-the current folder. The command lists each file it copied:
+the current folder. The command says where it copies from, then lists each file it copied:
 
 ```text
+Copying from the default branch
 Copied static/sponsor.md
 Copied static/footer.md
 ```
 
 Run it again to bring the copies up to date. Every file is written each time, and git shows which ones changed. With
-`--silent`, the command lists no copied files, and shows only failures.
+`--silent`, the command shows only failures.
 
 To run it from a script in `package.json`:
 
@@ -36,6 +37,25 @@ To run it from a script in `package.json`:
   }
 }
 ```
+
+### Latest release
+
+The files come from the repository's latest release. If it has none, they come from its default branch, such as `main`.
+The command's first line says which one it was:
+
+```text
+Copying from v1.0.0, the latest release
+```
+
+The latest release is the one GitHub marks as "Latest". A draft or a prerelease never is.
+
+To choose where the files come from, use one of these options:
+
+| To copy from                                            | Use                |
+| ------------------------------------------------------- | ------------------ |
+| The latest release, and fail when there is none         | `--latest`         |
+| The default branch, even when there is a latest release | `--default-branch` |
+| A branch, tag or commit                                 | `--ref v1.0.0`     |
 
 ### Patterns
 
@@ -86,15 +106,17 @@ A path given in full is always copied, even when an exclude matches it.
 
 ### Options
 
-| Option              | What it does                                                                            |
-| ------------------- | --------------------------------------------------------------------------------------- |
-| `--output <dir>`    | Write the files below `<dir>` instead of the current folder, keeping their paths.       |
-| `--ref <ref>`       | Copy from a branch, tag or commit. Without it, the repository's default branch is used. |
-| `--exclude <glob>`  | Skip the files a pattern matches that `<glob>` matches. Repeat it for more globs.       |
-| `--concurrency <n>` | Download up to `<n>` files at once. Default: 8.                                         |
-| `--fail-fast`       | Stop at the first file that fails.                                                      |
-| `--silent`          | List no copied files. Failures are still shown.                                         |
-| `--help`            | Show the usage.                                                                         |
+| Option              | What it does                                                                      |
+| ------------------- | --------------------------------------------------------------------------------- |
+| `--output <dir>`    | Write the files below `<dir>` instead of the current folder, keeping their paths. |
+| `--latest`          | Copy from the latest release, and fail when there is none.                        |
+| `--default-branch`  | Copy from the default branch, even when there is a latest release.                |
+| `--ref <ref>`       | Copy from a branch, tag or commit.                                                |
+| `--exclude <glob>`  | Skip the files a pattern matches that `<glob>` matches. Repeat it for more globs. |
+| `--concurrency <n>` | Download up to `<n>` files at once. Default: 8.                                   |
+| `--fail-fast`       | Stop at the first file that fails.                                                |
+| `--silent`          | Show only failures.                                                               |
+| `--help`            | Show the usage.                                                                   |
 
 With `--output docs`, `static/sponsor.md` is written to `docs/static/sponsor.md`.
 
@@ -102,7 +124,7 @@ With `--output docs`, `static/sponsor.md` is written to `docs/static/sponsor.md`
 
 A public repository needs no token. When `GITHUB_TOKEN` is set, it authenticates the requests:
 
-- It raises GitHub's limit of 60 unauthenticated requests an hour. Each file is one request, and so is each folder the patterns look in.
+- It raises GitHub's limit of 60 unauthenticated requests an hour. Each file is one request, and so are each folder the patterns look in and the search for the latest release.
 - It gives access to a private repository, when the token can read that repository.
 
 In a GitHub workflow, pass the workflow's token to copy from a public repository:
@@ -118,8 +140,8 @@ a token with read access to it, such as a fine-grained personal access token or 
 
 ### When a file can't be copied
 
-Each file is copied on its own. If one fails, such as a path that doesn't exist on that branch, the others are still
-copied. The command says which file failed and why, and exits with code 1. With `--fail-fast`, it stops at the first
+Each file is copied on its own. If one fails, such as a path that doesn't exist in that release or on that branch, the
+others are still copied. The command says which file failed and why, and exits with code 1. With `--fail-fast`, it stops at the first
 file that fails.
 
 A pattern is different: if a folder it looks in can't be listed, such as one that doesn't exist, the command shows
@@ -158,7 +180,24 @@ To change how many files download at once, pass `concurrency`:
 const results = copyGitHubFiles(source, paths, '.', { concurrency: 2 });
 ```
 
-The source also takes a `ref`, and a `token` for a private repository.
+The source also takes a `ref`, and a `token` for a private repository. Without a `ref`, the files come from the default
+branch.
+
+To copy from the latest release, as the command does, find its tag with `fetchLatestGitHubRelease`, and use it as the
+`ref`:
+
+```ts
+import { copyGitHubFiles, fetchLatestGitHubRelease } from '@streetsidesoftware/copy-github-files';
+
+const repo = 'Jason3S/hunspell.tmLanguage';
+const ref = await fetchLatestGitHubRelease({ repo });
+for await (const result of copyGitHubFiles({ repo, ref }, ['aff.tmLanguage.json'], '.')) {
+  if ('error' in result) console.error(`Failed to copy ${result.path}: ${result.error.message}`);
+  else console.log(`Copied ${result.file} from ${ref ?? 'the default branch'}`);
+}
+```
+
+It gives `undefined` when there is no latest release, and the files then come from the default branch.
 
 To copy the files that patterns match, find them with `findGitHubFiles` first, and pass the files it finds to
 `copyGitHubFiles`:

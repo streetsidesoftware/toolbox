@@ -3,4 +3,4 @@ export { copyGitHubFiles } from './copy/index.ts';
 export type { FindOptions, FindResult } from './find/index.ts';
 export { findGitHubFiles } from './find/index.ts';
 export type { FetchOptions, GitHubPath, GitHubSource } from './github/index.ts';
-export { fetchGitHubFile, fetchGitHubPath, GitHubError } from './github/index.ts';
+export { fetchGitHubFile, fetchGitHubPath, fetchLatestGitHubRelease, GitHubError } from './github/index.ts';

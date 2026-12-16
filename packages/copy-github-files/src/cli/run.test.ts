@@ -41,7 +41,7 @@ describe('run', () => {
     assert.equal(code, 0);
     assert.equal(await readFile(path.join(cwd, 'static/sponsor.md'), 'utf8'), 'Sponsor us.\n');
     assert.equal(await readFile(path.join(cwd, 'static/footer.md'), 'utf8'), 'Footer.\n');
-    assert.deepEqual(context.logged.toSorted(), [
+    assert.deepEqual(context.copied.toSorted(), [
       `Copied ${localPath('static/footer.md')}`,
       `Copied ${localPath('static/sponsor.md')}`,
     ]);
@@ -53,15 +53,74 @@ describe('run', () => {
 
     assert.equal(code, 0);
     assert.equal(await readFile(path.join(cwd, 'docs/static/sponsor.md'), 'utf8'), 'Sponsor us.\n');
-    assert.deepEqual(context.logged, [`Copied ${localPath('docs/static/sponsor.md')}`]);
+    assert.deepEqual(context.copied, [`Copied ${localPath('docs/static/sponsor.md')}`]);
   });
 
-  test('reads from the --ref', async (t) => {
-    const context = createContext(t);
-    const code = await run(['owner/repo', 'static/sponsor.md', '--ref', 'v2'], context);
+  testEach`
+    options                 | latestTag    | query          | description
+    ${[]}                   | ${'v1.0.0'}  | ${'?ref=v1.0.0'} | ${'v1.0.0, the latest release'}
+    ${[]}                   | ${undefined} | ${''}          | ${'the default branch'}
+    ${['--latest']}         | ${'v1.0.0'}  | ${'?ref=v1.0.0'} | ${'v1.0.0, the latest release'}
+    ${['--default-branch']} | ${'v1.0.0'}  | ${''}          | ${'the default branch'}
+    ${['--ref', 'v2']}      | ${'v1.0.0'}  | ${'?ref=v2'}     | ${'v2'}
+    ${['--ref', 'latest']}  | ${'v1.0.0'}  | ${'?ref=latest'} | ${'latest'}
+  `(
+    'copies from $description, with the options $options and the latest release $latestTag',
+    async ({ options, latestTag, query, description }, t) => {
+      const context = createContext(t, { latestTag });
+      const code = await run(['owner/repo', 'static/sponsor.md', ...options], context);
+
+      assert.equal(code, 0);
+      assert.equal(context.urls.at(-1), `https://api.github.com/repos/owner/repo/contents/static/sponsor.md${query}`);
+      assert.deepEqual(context.logged, [`Copying from ${description}`, `Copied ${localPath('static/sponsor.md')}`]);
+    },
+  );
+
+  test('looks up the latest release once, and reads every file and folder from it', async (t) => {
+    const context = createContext(t, { latestTag: 'v1.0.0' });
+    const code = await run(['owner/repo', 'static/*.md', 'static/img/logo.png'], context);
 
     assert.equal(code, 0);
-    assert.deepEqual(context.urls, ['https://api.github.com/repos/owner/repo/contents/static/sponsor.md?ref=v2']);
+    assert.deepEqual(context.urls.toSorted(), [
+      'https://api.github.com/repos/owner/repo/contents/static/footer.md?ref=v1.0.0',
+      'https://api.github.com/repos/owner/repo/contents/static/img/logo.png?ref=v1.0.0',
+      'https://api.github.com/repos/owner/repo/contents/static/sponsor.md?ref=v1.0.0',
+      'https://api.github.com/repos/owner/repo/contents/static?ref=v1.0.0',
+      'https://api.github.com/repos/owner/repo/releases/latest',
+    ]);
+  });
+
+  testEach`
+    option
+    ${'--default-branch'}
+    ${'--ref=v2'}
+  `('does not look up the latest release with $option', async ({ option }, t) => {
+    const context = createContext(t, { latestTag: 'v1.0.0' });
+    await run(['owner/repo', 'static/sponsor.md', option], context);
+
+    assert.equal(context.urls.length, 1);
+  });
+
+  test('copies nothing with --latest when there is no release', async (t) => {
+    const context = createContext(t);
+    const code = await run(['owner/repo', 'static/sponsor.md', '--latest'], context);
+
+    assert.equal(code, 1);
+    assert.deepEqual(context.errors, ['No latest release was found in owner/repo.']);
+    assert.deepEqual(context.logged, []);
+    assert.deepEqual(await readdir(cwd), []);
+  });
+
+  test('copies nothing, not the default branch, when the latest release cannot be looked up', async (t) => {
+    const fetched = t.mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 500 }));
+    const errors: string[] = [];
+    const print = (line: string) => errors.push(line);
+    const code = await run(['owner/repo', 'static/sponsor.md'], { log: print, error: print });
+
+    assert.equal(code, 1);
+    assert.deepEqual(errors, ['GitHub responded with status 500 for the latest release of owner/repo']);
+    assert.equal(fetched.mock.callCount(), 1);
+    assert.deepEqual(await readdir(cwd), []);
   });
 
   test('passes the token on', async (t) => {
@@ -69,7 +128,7 @@ describe('run', () => {
     const code = await run(['owner/repo', 'static/sponsor.md'], context);
 
     assert.equal(code, 0);
-    assert.deepEqual(context.authorizations, ['Bearer secret']);
+    assert.deepEqual(context.authorizations, ['Bearer secret', 'Bearer secret']);
   });
 
   test('replaces an existing local copy', async (t) => {
@@ -78,7 +137,7 @@ describe('run', () => {
     await run(['owner/repo', 'static/sponsor.md', 'static/footer.md'], context);
 
     assert.equal(await readFile(path.join(cwd, 'static/sponsor.md'), 'utf8'), 'Sponsor us.\n');
-    assert.deepEqual(context.logged.toSorted(), [
+    assert.deepEqual(context.copied.toSorted(), [
       `Copied ${localPath('static/footer.md')}`,
       `Copied ${localPath('static/sponsor.md')}`,
     ]);
@@ -86,7 +145,7 @@ describe('run', () => {
 
   test('reads a path named twice once', async (t) => {
     const context = createContext(t);
-    await run(['owner/repo', 'static/sponsor.md', 'static/sponsor.md'], context);
+    await run(['owner/repo', 'static/sponsor.md', 'static/sponsor.md', '--default-branch'], context);
 
     assert.equal(context.urls.length, 1);
   });
@@ -100,7 +159,7 @@ describe('run', () => {
     assert.deepEqual(context.errors, [
       'Failed to copy static/missing.md: GitHub responded with status 404 for static/missing.md in owner/repo',
     ]);
-    assert.deepEqual(context.logged.toSorted(), [
+    assert.deepEqual(context.copied.toSorted(), [
       `Copied ${localPath('static/footer.md')}`,
       `Copied ${localPath('static/sponsor.md')}`,
     ]);
@@ -117,7 +176,7 @@ describe('run', () => {
     assert.equal(code, 0);
     assert.deepEqual(
       log.mock.calls.map((call) => call.arguments),
-      [[`Copied ${localPath('static/sponsor.md')}`]],
+      [['Copying from the default branch'], [`Copied ${localPath('static/sponsor.md')}`]],
     );
     assert.equal(requests[0]?.headers['Authorization'], 'Bearer from-env');
   });
@@ -137,7 +196,7 @@ describe('run', () => {
     setToken(t, 'from-env');
     await run(['owner/repo', 'static/sponsor.md'], context);
 
-    assert.deepEqual(context.authorizations, ['Bearer given']);
+    assert.deepEqual(context.authorizations, ['Bearer given', 'Bearer given']);
   });
 
   test('shows the usage for --help', async (t) => {
@@ -179,12 +238,12 @@ describe('run', () => {
 
   test('accepts a repository name with dots', async (t) => {
     const context = createContext(t);
-    await run(['owner/.github', 'a.md'], context);
+    await run(['owner/.github', 'a.md', '--default-branch'], context);
 
     assert.deepEqual(context.urls, ['https://api.github.com/repos/owner/.github/contents/a.md']);
   });
 
-  test('lists no copied file with --silent, but still shows failures', async (t) => {
+  test('lists nothing with --silent, but still shows failures', async (t) => {
     const context = createContext(t);
     const code = await run(['owner/repo', 'static/sponsor.md', 'static/missing.md', '--silent'], context);
 
@@ -201,7 +260,7 @@ describe('run', () => {
     const code = await run(['owner/repo', 'static/sponsor.md', 'static/footer.md', '--concurrency', '1'], context);
 
     assert.equal(code, 0);
-    assert.deepEqual(context.logged, [
+    assert.deepEqual(context.copied, [
       `Copied ${localPath('static/sponsor.md')}`,
       `Copied ${localPath('static/footer.md')}`,
     ]);
@@ -215,7 +274,7 @@ describe('run', () => {
     assert.equal(code, 1);
     assert.equal(context.errors.length, 1);
     assert.ok(context.errors[0]?.startsWith('Failed to copy static/sponsor.md: EISDIR'));
-    assert.deepEqual(context.logged, [`Copied ${localPath('static/footer.md')}`]);
+    assert.deepEqual(context.copied, [`Copied ${localPath('static/footer.md')}`]);
     assert.equal(await readFile(path.join(cwd, 'static/footer.md'), 'utf8'), 'Footer.\n');
   });
 
@@ -241,7 +300,7 @@ describe('run', () => {
     assert.deepEqual(context.errors, [
       'Failed to copy ../a.md: A path must be written from the root of the repository, such as static/sponsor.md, without . or .. segments.',
     ]);
-    assert.deepEqual(context.logged, [`Copied ${localPath('static/sponsor.md')}`]);
+    assert.deepEqual(context.copied, [`Copied ${localPath('static/sponsor.md')}`]);
   });
 
   test('copies the files a pattern matches', async (t) => {
@@ -250,7 +309,7 @@ describe('run', () => {
 
     assert.equal(code, 0);
     assert.equal(await readFile(path.join(cwd, 'static/sponsor.md'), 'utf8'), 'Sponsor us.\n');
-    assert.deepEqual(context.logged.toSorted(), [
+    assert.deepEqual(context.copied.toSorted(), [
       `Copied ${localPath('static/footer.md')}`,
       `Copied ${localPath('static/sponsor.md')}`,
     ]);
@@ -264,7 +323,7 @@ describe('run', () => {
     );
 
     assert.equal(code, 0);
-    assert.deepEqual(context.logged.toSorted(), [
+    assert.deepEqual(context.copied.toSorted(), [
       `Copied ${localPath('static/img/banner.png')}`,
       `Copied ${localPath('static/img/logo.png')}`,
     ]);
@@ -275,7 +334,7 @@ describe('run', () => {
     const code = await run(['owner/repo', 'static/img/banner.png', '--exclude', 'banner.png'], context);
 
     assert.equal(code, 0);
-    assert.deepEqual(context.logged, [`Copied ${localPath('static/img/banner.png')}`]);
+    assert.deepEqual(context.copied, [`Copied ${localPath('static/img/banner.png')}`]);
   });
 
   testEach`
@@ -291,7 +350,11 @@ describe('run', () => {
       const code = await run(['owner/repo', pattern, 'static/sponsor.md', ...exclude], { log: print, error: print });
 
       assert.equal(code, 1);
-      assert.deepEqual(lines, [`Copied ${localPath('static/sponsor.md')}`, `No file matches ${pattern}`]);
+      assert.deepEqual(lines, [
+        'Copying from the default branch',
+        `Copied ${localPath('static/sponsor.md')}`,
+        `No file matches ${pattern}`,
+      ]);
     },
   );
 
@@ -301,14 +364,14 @@ describe('run', () => {
 
     assert.equal(code, 1);
     assert.deepEqual(context.errors, ['GitHub responded with status 404 for missing in owner/repo']);
-    assert.deepEqual(context.logged, []);
+    assert.deepEqual(context.copied, []);
     assert.deepEqual(await readdir(cwd), []);
   });
 
   test('stops at the first failure with --fail-fast', async (t) => {
     const context = createContext(t);
     const code = await run(
-      ['owner/repo', 'static/missing.md', 'static/sponsor.md', '--fail-fast', '--concurrency', '1'],
+      ['owner/repo', 'static/missing.md', 'static/sponsor.md', '--default-branch', '--fail-fast', '--concurrency', '1'],
       context,
     );
 
@@ -316,7 +379,7 @@ describe('run', () => {
     assert.deepEqual(context.errors, [
       'Failed to copy static/missing.md: GitHub responded with status 404 for static/missing.md in owner/repo',
     ]);
-    assert.deepEqual(context.logged, []);
+    assert.deepEqual(context.copied, []);
     assert.equal(context.urls.length, 1);
   });
 });
@@ -341,15 +404,19 @@ async function writeLocal(filePath: string, content: string): Promise<void> {
   await writeFile(path.join(cwd, filePath), content);
 }
 
-function createContext(t: TestContext, { token }: { token?: string } = {}) {
+function createContext(t: TestContext, { token, latestTag }: { token?: string; latestTag?: string } = {}) {
   const logged: string[] = [];
   const errors: string[] = [];
-  const requests = fakeGitHub(t, upstream);
+  const requests = fakeGitHub(t, upstream, latestTag);
   return {
     token,
     log: (line: string) => logged.push(line),
     error: (line: string) => errors.push(line),
     logged,
+    /** The lines that list a copied file. */
+    get copied() {
+      return logged.filter((line) => line.startsWith('Copied '));
+    },
     errors,
     get urls() {
       return requests.map((request) => request.url);
