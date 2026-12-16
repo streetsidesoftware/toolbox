@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -51,14 +52,10 @@ export async function* copyGitHubFiles(
 ): AsyncIterable<CopyResult> {
   checkSource(source);
   // A string is an iterable of its characters, so a lone path would be read one character at a time.
-  if (typeof sourceFilePaths === 'string') {
-    throw new Error("The source file paths must be a list, such as ['static/sponsor.md'].");
-  }
+  assert(typeof sourceFilePaths !== 'string', "The source file paths must be a list, such as ['static/sponsor.md'].");
   const concurrency = options?.concurrency ?? defaultConcurrency;
   const callerSignal = options?.signal;
-  if (!Number.isInteger(concurrency) || concurrency < 1) {
-    throw new Error('The concurrency must be a whole number of at least 1.');
-  }
+  assert(Number.isInteger(concurrency) && concurrency >= 1, 'The concurrency must be a whole number of at least 1.');
   callerSignal?.throwIfAborted();
 
   // Stops every download still running when the loop ends early, through a break, a return or a throw.
@@ -153,15 +150,12 @@ async function download(source: GitHubSource, filePath: string, signal: AbortSig
  */
 async function write(downloaded: Download, targetFolder: string): Promise<CopyResult> {
   if ('error' in downloaded) return downloaded;
-  const file = path.join(targetFolder, ...downloaded.path.split('/'));
-  // A file name in a repository may hold a backslash, which Windows reads as a separator, so `..` can climb out.
-  const relative = path.relative(targetFolder, file);
-  // Only Windows gets into this block, and coverage is measured on Linux.
-  /* node:coverage ignore next 3 */
-  if (!relative || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
-    return { path: downloaded.path, error: new Error('A path must name a file inside the target folder.') };
-  }
   try {
+    const file = path.join(targetFolder, ...downloaded.path.split('/'));
+    // A file name in a repository may hold a backslash, which Windows reads as a separator, so `..` can climb out.
+    const relative = path.relative(targetFolder, file);
+    const isOutside = relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative);
+    assert(relative && !isOutside, 'A path must name a file inside the target folder.');
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, downloaded.content);
     return { path: downloaded.path, file };
