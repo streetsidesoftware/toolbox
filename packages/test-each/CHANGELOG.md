@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/streetsidesoftware/toolbox/compare/@streetsidesoftware/test-each@1.1.0...@streetsidesoftware/test-each@1.2.0) (2026-12-16)
+
+
+### Features
+
+* **test-each:** add test with subtests from a list or table ([#327](https://github.com/streetsidesoftware/toolbox/issues/327)) ([96b78e2](https://github.com/streetsidesoftware/toolbox/commit/96b78e24dd2da7b6f399d30d5934d97cef09ea2c))
+* **test-each:** add testFor and describeFor for lists ([#318](https://github.com/streetsidesoftware/toolbox/issues/318)) ([3fae22e](https://github.com/streetsidesoftware/toolbox/commit/3fae22e95c49944f1752fc73659ef9d8d0360623))
+
 ## [1.1.0](https://github.com/streetsidesoftware/toolbox/compare/@streetsidesoftware/test-each@1.0.0...@streetsidesoftware/test-each@1.1.0) (2026-12-11)
 
 

@@ -1,5 +1,25 @@
 # Changelog
 
+## [3.0.0](https://github.com/streetsidesoftware/toolbox/compare/toolbox@2.7.0...toolbox@3.0.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* **copy-github-files:** copy from the latest release by default ([#319](https://github.com/streetsidesoftware/toolbox/issues/319))
+
+### Features
+
+* **copy-github-files:** choose the user agent ([#321](https://github.com/streetsidesoftware/toolbox/issues/321)) ([51d632c](https://github.com/streetsidesoftware/toolbox/commit/51d632c9dec08729c950cb06c4ec51e3adf95baf))
+* **copy-github-files:** copy from the latest release by default ([#319](https://github.com/streetsidesoftware/toolbox/issues/319)) ([1184dfa](https://github.com/streetsidesoftware/toolbox/commit/1184dfa53da858f564597cd5b8047893065697ae))
+* **test-each:** add test with subtests from a list or table ([#327](https://github.com/streetsidesoftware/toolbox/issues/327)) ([96b78e2](https://github.com/streetsidesoftware/toolbox/commit/96b78e24dd2da7b6f399d30d5934d97cef09ea2c))
+* **test-each:** add testFor and describeFor for lists ([#318](https://github.com/streetsidesoftware/toolbox/issues/318)) ([3fae22e](https://github.com/streetsidesoftware/toolbox/commit/3fae22e95c49944f1752fc73659ef9d8d0360623))
+
+
+### Updates and Bug Fixes
+
+* **copy-github-files:** name the source file paths and target folder clearly ([#323](https://github.com/streetsidesoftware/toolbox/issues/323)) ([f2df9e0](https://github.com/streetsidesoftware/toolbox/commit/f2df9e041ce3bf6e6cd31fa5af6cc5752794fcbb))
+* **copy-github-files:** use AssertionError for wrong input ([#326](https://github.com/streetsidesoftware/toolbox/issues/326)) ([dc90a42](https://github.com/streetsidesoftware/toolbox/commit/dc90a42668e42339df011a4aca1a393613522bad))
+
 ## [2.7.0](https://github.com/streetsidesoftware/toolbox/compare/toolbox@2.6.0...toolbox@2.7.0) (2026-12-11)
 
 
