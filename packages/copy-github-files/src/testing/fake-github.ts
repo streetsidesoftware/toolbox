@@ -8,15 +8,19 @@ export interface FakeRequest {
 }
 
 /**
- * Replace the global `fetch` for one test with a fake of GitHub's contents API for `owner/repo`.
+ * Replace the global `fetch` for one test with a fake of GitHub's contents and releases API for `owner/repo`.
  * A path in `files` gives its content, a folder of those paths gives its listing, and any other path gives a 404.
+ * The latest release has the tag `latestTag`. Without one, asking for it gives a 404.
  */
-export function fakeGitHub(t: TestContext, files: Record<string, string>): FakeRequest[] {
+export function fakeGitHub(t: TestContext, files: Record<string, string>, latestTag?: string): FakeRequest[] {
   const requests: FakeRequest[] = [];
   t.mock.method(globalThis, 'fetch', async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(input));
     requests.push({ url: url.href, headers: (init?.headers ?? {}) as Record<string, string>, signal: init?.signal });
     init?.signal?.throwIfAborted();
+    if (latestTag && url.pathname.endsWith('/releases/latest')) {
+      return new Response(JSON.stringify({ tag_name: latestTag }), { headers: { 'content-type': 'application/json' } });
+    }
     const filePath = decodeURIComponent(url.pathname.replace(/^\/repos\/[^/]+\/[^/]+\/contents\//, ''));
     const content = files[filePath];
     if (content !== undefined) {

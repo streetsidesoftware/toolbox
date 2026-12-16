@@ -11,7 +11,7 @@ import { testEach } from '@streetsidesoftware/test-each';
 import { GitHubError } from '../github/index.ts';
 import { fakeGitHub } from '../testing/fake-github.ts';
 import type { CopyResult } from './copy.ts';
-import { copyGitHubFiles } from './copy.ts';
+import { copyGitHubFiles, copyLatestGitHubFiles } from './copy.ts';
 
 const upstream: Record<string, string> = {
   'static/sponsor.md': 'Sponsor us.\n',
@@ -261,6 +261,56 @@ describe('copyGitHubFiles', () => {
     controller.abort();
 
     assert.equal(requests[0]?.signal?.aborted, true);
+  });
+});
+
+describe('copyLatestGitHubFiles', () => {
+  test('copies every file from the latest release, looked up once', async (t) => {
+    const requests = fakeGitHub(t, upstream, 'v1.0.0');
+    const paths = ['static/sponsor.md', 'static/footer.md'];
+    const results = await collect(copyLatestGitHubFiles({ ...source, token: 'secret' }, paths, folder));
+
+    assert.deepEqual(byPath(results), [
+      { path: 'static/footer.md', file: path.join(folder, 'static', 'footer.md') },
+      { path: 'static/sponsor.md', file: path.join(folder, 'static', 'sponsor.md') },
+    ]);
+    assert.deepEqual(
+      requests.map((request) => request.url),
+      [
+        'https://api.github.com/repos/owner/repo/releases/latest',
+        'https://api.github.com/repos/owner/repo/contents/static/sponsor.md?ref=v1.0.0',
+        'https://api.github.com/repos/owner/repo/contents/static/footer.md?ref=v1.0.0',
+      ],
+    );
+    assert.ok(requests.every((request) => request.headers['Authorization'] === 'Bearer secret'));
+  });
+
+  test('throws and copies nothing when there is no latest release', async (t) => {
+    const requests = fakeGitHub(t, upstream);
+
+    await assert.rejects(collect(copyLatestGitHubFiles(source, ['static/sponsor.md'], folder)), (error) => {
+      assert.ok(error instanceof GitHubError);
+      assert.equal(error.status, 404);
+      assert.equal(error.message, 'No latest release was found in owner/repo.');
+      return true;
+    });
+    assert.equal(requests.length, 1);
+    assert.deepEqual(await readdir(folder), []);
+  });
+
+  test('passes the options on to the copy', async (t) => {
+    fakeGitHub(t, upstream, 'v1.0.0');
+    const results = copyLatestGitHubFiles(source, ['static/sponsor.md'], folder, { concurrency: 0 });
+
+    await assert.rejects(collect(results), { message: 'The concurrency must be a whole number of at least 1.' });
+  });
+
+  test('stops with the abort reason when the signal is already aborted', async (t) => {
+    fakeGitHub(t, upstream, 'v1.0.0');
+    const reason = new Error('stop');
+    const signal = AbortSignal.abort(reason);
+
+    await assert.rejects(collect(copyLatestGitHubFiles(source, ['static/sponsor.md'], folder, { signal })), reason);
   });
 });
 

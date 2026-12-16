@@ -17,6 +17,8 @@ describe('parseCommandLine', () => {
       repo: 'owner/repo',
       paths: ['a.md', 'b.md'],
       output: 'docs',
+      latest: false,
+      defaultBranch: false,
       ref: 'v2',
       exclude: ['banner.png', '!logo.png'],
       concurrency: 2,
@@ -31,6 +33,8 @@ describe('parseCommandLine', () => {
       repo: 'owner/repo',
       paths: ['a.md'],
       output: '.',
+      latest: false,
+      defaultBranch: false,
       ref: undefined,
       exclude: [],
       concurrency: undefined,
@@ -48,7 +52,7 @@ describe('parseCommandLine', () => {
   `('names the unknown option in $option', ({ option, rawName }) => {
     assert.equal(
       parseCommandLine(['owner/repo', 'a.md', option]),
-      `Unknown option ${rawName}. The options are --output, --ref, --exclude, --concurrency, --fail-fast, --silent and --help.`,
+      `Unknown option ${rawName}. The options are --output, --latest, --default-branch, --ref, --exclude, --concurrency, --fail-fast, --silent and --help.`,
     );
   });
 
@@ -72,12 +76,35 @@ describe('parseCommandLine', () => {
   testEach`
     option
     ${'--help=yes'}
+    ${'--latest=yes'}
+    ${'--default-branch=yes'}
     ${'--silent=yes'}
     ${'--fail-fast=yes'}
   `('refuses a value for $option', ({ option }) => {
     const rawName = option.slice(0, option.indexOf('='));
 
     assert.equal(parseCommandLine(['owner/repo', 'a.md', option]), `The ${rawName} option takes no value.`);
+  });
+
+  test('reads --latest and --default-branch', () => {
+    const latest = parseCommandLine(['owner/repo', 'a.md', '--latest']) as CommandLine;
+    const defaultBranch = parseCommandLine(['owner/repo', 'a.md', '--default-branch']) as CommandLine;
+
+    assert.deepEqual([latest.latest, latest.defaultBranch], [true, false]);
+    assert.deepEqual([defaultBranch.latest, defaultBranch.defaultBranch], [false, true]);
+  });
+
+  testEach`
+    args
+    ${['--latest', '--default-branch']}
+    ${['--latest', '--ref', 'main']}
+    ${['--default-branch', '--ref', 'main']}
+    ${['--latest', '--default-branch', '--ref', 'main']}
+  `('refuses $args together', ({ args }) => {
+    assert.equal(
+      parseCommandLine(['owner/repo', 'a.md', ...args]),
+      'Only one of --latest, --default-branch and --ref can be given.',
+    );
   });
 
   testEach`
