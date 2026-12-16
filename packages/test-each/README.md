@@ -234,8 +234,9 @@ test('has the files', (t) => {
 - The test waits for its subtests, so they don't need an `await`.
 - To run code after the subtests, pass an `async` function and await the call, as in
   `await t.for(files)('$0', async (file) => { ... })`.
-- The functions above, such as `testFor`, register subtests too when they're called inside this `test`. Inside a
-  `test` from `node:test`, they can't tell which test is running.
+- The functions above, such as `testFor`, register subtests too when they're called inside this `test`.
+- Inside a `test` from `node:test`, await them too. On Node.js 22, that test doesn't wait for its subtests. On Deno, they
+  can't register subtests there.
 - Node.js names a line in this package as the location of a test. The stack trace of a failure still shows your file.
 
 Everything else, such as hooks and mocks, still comes from `node:test`. Hooks get its context, without `t.each` and
