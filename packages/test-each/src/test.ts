@@ -20,8 +20,6 @@ export interface Test extends RegisterTest {
   readonly only: RegisterTest;
 }
 
-const isDeno = 'Deno' in globalThis;
-
 const eachTest = createFor('testEach', register);
 const forTest = createFor('testFor', register);
 
@@ -152,13 +150,8 @@ function createTest(fixed?: TestOptions): RegisterTest {
   };
 }
 
-/** Register a test under the running one, or at the top level when none is running. */
+/** Register a test under the running one, or with `node:test` when none is running. */
 function register(name: string | undefined, options: TestOptions | undefined, fn: TestFn | undefined): Promise<void> {
   const running = getRunningTest();
-  // Deno's `test` can't register a subtest, so there it goes through the context.
-  if (running && isDeno) return running.register(name, options, fn);
-  // Node's `test` finds the running test itself, including one from `node:test` that we don't know of.
-  const registered = nodeTest(name, options, wrapTestFn(fn));
-  running?.subtests.push(registered);
-  return registered;
+  return running ? running.register(name, options, fn) : nodeTest(name, options, wrapTestFn(fn));
 }

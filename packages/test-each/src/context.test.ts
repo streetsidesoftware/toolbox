@@ -135,19 +135,35 @@ describe('a running test', () => {
     ]);
   });
 
-  test('registers under a test or suite from `node:test` that runs inside it', { timeout: 5000 }, async () => {
+  nodeDescribe('after it awaits a promise created outside it', () => {
+    const shared = Promise.resolve();
+    const options = { timeout: 5000 };
     const names: string[] = [];
-    await nodeTest('inner', async () => {
-      await testFor([1])('row $0', async (_, t) => {
-        await setTimeout(5);
-        names.push(t.fullName);
+    const addName = async (t: TestContext) => {
+      await setTimeout(5);
+      names.push(t.fullName.split(' > ').slice(2).join(' > '));
+    };
+
+    test('rows', options, async () => {
+      await shared;
+      testFor([1])('row $0', (_, t) => addName(t));
+    });
+
+    test('awaited rows', options, async () => {
+      await shared;
+      await testFor([1])('row $0', (_, t) => addName(t));
+    });
+
+    test('a suite', options, async () => {
+      await shared;
+      describeFor([1])('suite $0', () => {
+        testFor([1])('row $0', (_, t) => addName(t));
       });
     });
-    await nodeDescribe('suite', () => {
-      testFor([1])('row $0', (_, t) => void names.push(t.fullName));
+
+    test('registered each one under itself', () => {
+      assert.deepEqual(names, ['rows > row 1', 'awaited rows > row 1', 'a suite > suite 1 > row 1']);
     });
-    const parent = 'a running test > registers under a test or suite from `node:test` that runs inside it';
-    assert.deepEqual(names, [`${parent} > inner > row 1`, `${parent} > suite > row 1`]);
   });
 
   test('runs code after the rows when the call is awaited', async (t) => {

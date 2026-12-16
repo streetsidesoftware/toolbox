@@ -1,5 +1,5 @@
 import { describe as describe$1, test as test$1 } from "node:test";
-import { AsyncLocalStorage } from "node:async_hooks";
+import { AsyncLocalStorage, AsyncResource } from "node:async_hooks";
 import assert from "node:assert/strict";
 import { inspect } from "node:util";
 // src/table.ts
@@ -91,7 +91,8 @@ function startTest(real) {
 	return {
 		context: createContext(real, register),
 		register,
-		subtests
+		subtests,
+		scope: new AsyncResource("RunningTest")
 	};
 	function register(name, options, fn) {
 		const subtest = real.test(name, options, wrapTestFn(fn));
@@ -153,12 +154,14 @@ function createDescribe(fixed) {
 	};
 }
 function register$1(name, options, fn) {
-	const suite = describe$1(name, options, fn && ((s) => withoutRunningTest(() => Reflect.apply(fn, s, [s]))));
-	getRunningTest()?.subtests.push(suite);
+	const suiteFn = fn && ((s) => withoutRunningTest(() => Reflect.apply(fn, s, [s])));
+	const running = getRunningTest();
+	if (!running) return describe$1(name, options, suiteFn);
+	const suite = running.scope.runInAsyncScope(() => describe$1(name, options, suiteFn));
+	running.subtests.push(suite);
 	return suite;
 }
 // src/test.ts
-const isDeno = "Deno" in globalThis;
 const eachTest = createFor("testEach", register);
 const forTest = createFor("testFor", register);
 function testEach(strings, ...values) {
@@ -185,10 +188,7 @@ function createTest(fixed) {
 }
 function register(name, options, fn) {
 	const running = getRunningTest();
-	if (running && isDeno) return running.register(name, options, fn);
-	const registered = test$1(name, options, wrapTestFn(fn));
-	running?.subtests.push(registered);
-	return registered;
+	return running ? running.register(name, options, fn) : test$1(name, options, wrapTestFn(fn));
 }
 export { describe, describeEach, describeFor, test, testEach, testFor };
 

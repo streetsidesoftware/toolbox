@@ -1,4 +1,4 @@
-import { AsyncLocalStorage } from 'node:async_hooks';
+import { AsyncLocalStorage, AsyncResource } from 'node:async_hooks';
 import type { TestContext as NodeTestContext, TestOptions } from 'node:test';
 
 import { createFor } from './each.ts';
@@ -10,6 +10,12 @@ export interface RunningTest {
   context: TestContext;
   register: (name: string | undefined, options: TestOptions | undefined, fn: TestFn | undefined) => Promise<void>;
   subtests: Promise<void>[];
+  /**
+   * Runs a function where `node:test` can tell that this test is running.
+   *
+   * Node.js loses track of the running test once it awaits a promise that was created outside the test.
+   */
+  scope: AsyncResource;
 }
 
 const storage = new AsyncLocalStorage<RunningTest | undefined>();
@@ -48,7 +54,7 @@ export function wrapTestFn(
 
 function startTest(real: NodeTestContext): RunningTest {
   const subtests: Promise<void>[] = [];
-  return { context: createContext(real, register), register, subtests };
+  return { context: createContext(real, register), register, subtests, scope: new AsyncResource('RunningTest') };
 
   function register(name: string | undefined, options: TestOptions | undefined, fn: TestFn | undefined): Promise<void> {
     const subtest = real.test(name, options, wrapTestFn(fn));

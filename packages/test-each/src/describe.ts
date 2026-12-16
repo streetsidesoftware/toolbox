@@ -1,5 +1,5 @@
 import { describe as nodeDescribe } from 'node:test';
-import type { TestOptions } from 'node:test';
+import type { SuiteContext, TestOptions } from 'node:test';
 
 import { getRunningTest, withoutRunningTest } from './context.ts';
 import { createFor } from './each.ts';
@@ -153,7 +153,10 @@ function createDescribe(fixed?: TestOptions): RegisterSuite {
 }
 
 function register(name: string | undefined, options: TestOptions | undefined, fn: SuiteFn | undefined): Promise<void> {
-  const suite = nodeDescribe(name, options, fn && ((s) => withoutRunningTest(() => Reflect.apply(fn, s, [s]))));
-  getRunningTest()?.subtests.push(suite);
+  const suiteFn = fn && ((s: SuiteContext) => withoutRunningTest(() => Reflect.apply(fn, s, [s])));
+  const running = getRunningTest();
+  if (!running) return nodeDescribe(name, options, suiteFn);
+  const suite = running.scope.runInAsyncScope(() => nodeDescribe(name, options, suiteFn));
+  running.subtests.push(suite);
   return suite;
 }
