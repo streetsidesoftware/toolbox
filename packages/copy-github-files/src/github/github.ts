@@ -67,9 +67,9 @@ export class GitHubError extends Error {
 /**
  * Read one file from a GitHub repository.
  *
- * A folder at the path counts as no file there. To read a folder's entries, use {@link fetchGitHubPath}.
+ * The path starts from the root of the repository, such as `static/sponsor.md`. A folder there counts as no file. To
+ * read a folder's entries, use {@link fetchGitHubPath}.
  *
- * @param filePath - from the root of the repository, such as `static/sponsor.md`.
  * @example
  * const content = await fetchGitHubFile({ repo: 'streetsidesoftware/.github' }, 'static/sponsor.md');
  * console.log(new TextDecoder().decode(content));
@@ -93,9 +93,10 @@ export async function fetchGitHubFile(
 /**
  * Read a path from a GitHub repository: a file's content, or a folder's entries.
  *
+ * The path starts from the root of the repository, such as `static/sponsor.md` or `static`. An empty path is the root.
+ *
  * To read a path that must be a file, use {@link fetchGitHubFile}.
  *
- * @param repoPath - from the root of the repository, such as `static/sponsor.md` or `static`. Empty for the root.
  * @example
  * const found = await fetchGitHubPath({ repo: 'streetsidesoftware/.github' }, 'static');
  * if (found.type === 'dir') console.log(found.entries.map((entry) => entry.path));
@@ -207,8 +208,7 @@ export function checkRepoPath(repoPath: string): void {
  * Return the message for a refused request: the rate limit when it ran out, or else the status code, since HTTP/2
  * responses carry no status text.
  * The request that uses up the limit is still answered with its own status, so only a 403 or 429 means the limit.
- *
- * @param asked - what was asked for, to follow "for" in the message.
+ * In the message, `asked` follows "for", so it's worded as what was asked for, such as `the latest release of <repo>`.
  */
 function refusal(response: Response, source: GitHubSource, asked: string): string {
   const limitStatus = response.status === 403 || response.status === 429;
