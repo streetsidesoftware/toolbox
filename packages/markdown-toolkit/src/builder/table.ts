@@ -8,7 +8,8 @@ import type { ColumnAlign, InlineContent, MDTable, TableOptions } from '../types
  *
  * A cell holds text, links, formatting or code, but not lists or paragraphs. For those, use {@link htmlTable}.
  *
- * @param options - `align` sets each column's alignment: `'left'`, `'center'` or `'right'`.
+ * The `align` option sets each column's alignment: `'left'`, `'center'` or `'right'`.
+ *
  * @example
  * md.table(['Language', 'Code'], [['Dutch', 'nl'], ['French', 'fr']]);
  * // | Language | Code |

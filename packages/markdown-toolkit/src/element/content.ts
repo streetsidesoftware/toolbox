@@ -8,7 +8,7 @@ type BlockLike = BlockContent | MDListItem | readonly (BlockContent | MDListItem
 
 /**
  * Return the nodes for inline content.
- * @param where - what the content is for, such as `heading content`, for error messages.
+ * In error messages, `where` names the content, such as `heading content`.
  */
 export function inlineNodes(content: InlineContent, where: string): PhrasingContent[] {
   if (typeof content === 'string') return textNodesWithBreaks(content);
@@ -21,7 +21,7 @@ export function inlineNodes(content: InlineContent, where: string): PhrasingCont
 
 /**
  * Return the nodes for block content. A list item stays on its own, for {@link inLists} to put in a list.
- * @param where - what the content is for, for error messages.
+ * In error messages, `where` names the content, such as `block content`.
  */
 export function blockNodes(content: BlockLike, where: string): RootContent[] {
   if (isArray(content)) return content.flatMap((c) => blockNodes(c, where));
@@ -76,7 +76,7 @@ export function mapParagraphsAndBlocks<T>(
 /**
  * Return the blocks for mixed content: the inline pieces between blocks form a paragraph, blocks follow, and list
  * items form a list.
- * @param where - what the content is for, for error messages.
+ * In error messages, `where` names the content, such as `block content`.
  */
 export function groupedNodes(content: AnyContent | readonly AnyContent[], where: string): MdastBlockContent[] {
   const nodes = mapParagraphsAndBlocks(
@@ -94,7 +94,8 @@ export function groupedNodes(content: AnyContent | readonly AnyContent[], where:
  * - Text loses the spaces and tabs at the start and end of an argument, and next to a block within one. So
  *   an argument of only spaces and tabs is empty, and formatting such as `strong(' a ')` isn't written with escapes.
  * - An empty argument ends the paragraph, so the arguments around it are two paragraphs.
- * @param where - what the content is for, for error messages.
+ *
+ * In error messages, `where` names the content, such as `details content`.
  */
 export function argumentNodes(args: readonly AnyContent[], where: string): MdastBlockContent[] {
   const nodes: RootContent[] = [];

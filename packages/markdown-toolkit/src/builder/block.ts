@@ -22,7 +22,8 @@ import type {
 /**
  * Create a heading.
  *
- * @param depth - 1 for the page title, 2 for its sections, and so on down to 6.
+ * The depth is 1 for the page title, 2 for its sections, and so on down to 6.
+ *
  * @example
  * md.heading(2, 'Install');
  * // ## Install

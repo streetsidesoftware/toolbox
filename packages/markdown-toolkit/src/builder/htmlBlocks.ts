@@ -90,7 +90,8 @@ export const definitionList: typeof dl = dl;
  *
  * With an empty header, the table has no header row.
  *
- * @param options - `align` sets each column's alignment: `'left'`, `'center'` or `'right'`.
+ * The `align` option sets each column's alignment: `'left'`, `'center'` or `'right'`.
+ *
  * @example
  * md.htmlTable(['Language', 'Dialects'], [['Dutch', md.list(['Flemish', 'Limburgish'])]]);
  * // The page shows a table with a bulleted list in the Dialects cell.
