@@ -24,7 +24,8 @@ const flagSubdivisions = new Set(['gbeng', 'gbsct', 'gbwls']);
  * - The flag of England, Scotland or Wales: 🏴, then the subdivision's code in tag letters, then the cancel tag. No
  *   other subdivision has a flag emoji, so the page shows a plain black flag for it, and its tags spell text.
  *
- * @param skip - spans already found hidden, sorted and not overlapping. A run inside one isn't reported.
+ * A run inside one of the `skip` spans isn't reported. They're the spans already found hidden, sorted and not
+ * overlapping.
  */
 export function findInvisibleCharacters(markdown: string, skip: Span[]): Span[] {
   const spans: Span[] = [];
@@ -70,6 +71,7 @@ export function findInvisibleCharacters(markdown: string, skip: Span[]): Span[] 
  *
  * A named reference never hides anything: the only ones with a variation selector put it after a visible math symbol.
  *
+ * @param markdown - the source, which the offsets in `skip` and `html` point into.
  * @param skip - spans where a reference is no reference or is already found hidden, such as code, sorted and not
  *   overlapping.
  * @param html - the spans of raw HTML, sorted and not overlapping.
