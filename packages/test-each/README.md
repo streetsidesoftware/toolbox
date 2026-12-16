@@ -333,6 +333,9 @@ Requires Node.js >=22.18.0. ESM only.
 
 <!--- @@inject-end: ../../static/requirements.md#values-file=:package.json --->
 
+For rare problems, see the
+[known limitations](https://github.com/streetsidesoftware/toolbox/blob/main/packages/test-each/docs/known-limitations.md).
+
 ## License
 
 MIT
