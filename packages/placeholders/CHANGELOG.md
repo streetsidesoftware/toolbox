@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.3](https://github.com/streetsidesoftware/toolbox/compare/@streetsidesoftware/placeholders@1.1.2...@streetsidesoftware/placeholders@1.1.3) (2026-12-16)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @streetsidesoftware/test-each bumped to 1.2.0
+
 ## [1.1.2](https://github.com/streetsidesoftware/toolbox/compare/@streetsidesoftware/placeholders@1.1.1...@streetsidesoftware/placeholders@1.1.2) (2026-12-11)
 
 
