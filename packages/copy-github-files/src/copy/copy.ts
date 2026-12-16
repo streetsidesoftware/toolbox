@@ -33,7 +33,7 @@ const defaultConcurrency = 8;
  *
  * To copy from the latest release, use {@link copyLatestGitHubFiles}.
  *
- * @param folder - the local folder to write the files below, such as `.` for the current folder.
+ * @param folder - the local folder to copy into, such as `.` for the current folder.
  * @param paths - from the root of the repository, such as `static/sponsor.md`.
  * @example
  * const source = { repo: 'streetsidesoftware/.github' };
@@ -96,7 +96,7 @@ export async function* copyGitHubFiles(
  *
  * The results, and the ways to stop early, are those of {@link copyGitHubFiles}.
  *
- * @param folder - the local folder to write the files below, such as `.` for the current folder.
+ * @param folder - the local folder to copy into, such as `.` for the current folder.
  * @param paths - from the root of the repository, such as `static/sponsor.md`.
  * @example
  * const source = { repo: 'streetsidesoftware/cspell' };
