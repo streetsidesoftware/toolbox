@@ -28,7 +28,11 @@ export class GitHubError extends Error {
   readonly status: number;
   /** The repository that was asked for, as `owner/repo`. */
   readonly repo: string;
-  /** The branch, tag or commit that was asked for, or undefined for the repository's default branch. */
+  /**
+   * The branch, tag or commit that was asked for.
+   *
+   * It is undefined for the repository's default branch, and when the latest release was asked for.
+   */
   readonly ref: string | undefined;
   /**
    * The path that was asked for, such as `static/sponsor.md`.

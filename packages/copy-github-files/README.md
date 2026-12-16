@@ -248,7 +248,7 @@ went wrong, such as 404 when the repository, ref or path wasn't found. Asked for
 import { GitHubError } from '@streetsidesoftware/copy-github-files';
 
 if ('error' in result && result.error instanceof GitHubError && result.error.status === 404) {
-  console.warn(`No file at ${result.path} on that branch.`);
+  console.warn(`No file at ${result.path}.`);
 }
 ```
 
