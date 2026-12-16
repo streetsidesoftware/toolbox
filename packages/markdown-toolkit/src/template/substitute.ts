@@ -22,7 +22,7 @@ import type { TemplateReplacements, TemplateResolver } from './replacements.ts';
  * Replace the `{​@ name @​}` placeholders in an existing element, such as a parsed file, or in plain text.
  *
  * When the first argument is a string, its Markdown and HTML show as text, not as formatting, and each newline is a
- * line break. For a string that's already Markdown, use {@link template}.
+ * line break.
  *
  * - A string shows as text, not as formatting, with each newline as a line break.
  * - A placeholder within a sentence takes text, links, formatting or code.

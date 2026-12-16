@@ -6,7 +6,7 @@ import type { ColumnAlign, InlineContent, MDTable, TableOptions } from '../types
 /**
  * Create a table with a header row, then one row per entry.
  *
- * A cell holds text, links, formatting or code, but not lists or paragraphs. For those, use {@link htmlTable}.
+ * A cell holds text, links, formatting or code.
  *
  * The `align` option sets each column's alignment: `'left'`, `'center'` or `'right'`.
  *

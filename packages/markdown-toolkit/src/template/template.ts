@@ -69,7 +69,7 @@ export function blockTemplate(markdown: string, replacements: TemplateReplacemen
 /**
  * Create a line of Markdown from a template by replacing its `{​@ name @​}` placeholders.
  *
- * Use the result in a heading, a table cell, a link or a sentence.
+ * The result can go in a heading, a table cell, a link or a sentence.
  *
  * - A string or number shows as text, not as formatting, with each newline as a line break.
  * - A replacement can be text, a link, formatting or code.
