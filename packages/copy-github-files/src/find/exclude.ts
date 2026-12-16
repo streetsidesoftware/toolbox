@@ -45,6 +45,6 @@ function parseGlob(glob: string): ExcludeGlob {
   const folderOnly = glob.endsWith('/');
   const trimmed = folderOnly ? glob.slice(0, -1) : glob;
   const name = trimmed.replace(/^\//, '');
-  if (!name) throw new Error('A glob to exclude must name a file or folder, such as footer.md.');
+  assert(name, 'A glob to exclude must name a file or folder, such as footer.md.');
   return { glob: name, nameOnly: !trimmed.includes('/'), folderOnly };
 }
