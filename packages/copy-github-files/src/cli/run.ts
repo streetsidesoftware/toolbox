@@ -64,7 +64,7 @@ export async function run(args: string[], context?: Partial<RunContext>): Promis
     if (!silent) log(`Copying from ${description}`);
     const source = { repo, ref, token };
     const found = await findGitHubFiles(source, paths, { exclude });
-    for await (const result of copyGitHubFiles(source, found.files, output, { concurrency })) {
+    for await (const result of copyGitHubFiles(source, output, found.files, { concurrency })) {
       if ('error' in result) {
         error(`Failed to copy ${result.path}: ${result.error.message}`);
         failed = true;

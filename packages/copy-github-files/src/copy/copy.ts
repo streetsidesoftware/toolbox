@@ -33,18 +33,20 @@ const defaultConcurrency = 8;
  *
  * To copy from the latest release, use {@link copyLatestGitHubFiles}.
  *
+ * @param folder - the local folder to write the files below, such as `.` for the current folder.
  * @param paths - from the root of the repository, such as `static/sponsor.md`.
  * @example
  * const source = { repo: 'streetsidesoftware/.github' };
- * for await (const result of copyGitHubFiles(source, ['static/sponsor.md'], '.')) {
+ * const folder = '.';
+ * for await (const result of copyGitHubFiles(source, folder, ['static/sponsor.md'])) {
  *   console.log('error' in result ? `Failed to copy ${result.path}` : `Copied ${result.file}`);
  * }
  * // Copied static/sponsor.md
  */
 export async function* copyGitHubFiles(
   source: GitHubSource,
-  paths: Iterable<string>,
   folder: string,
+  paths: Iterable<string>,
   options?: CopyOptions,
 ): AsyncIterable<CopyResult> {
   checkSource(source);
@@ -94,23 +96,25 @@ export async function* copyGitHubFiles(
  *
  * The results, and the ways to stop early, are those of {@link copyGitHubFiles}.
  *
+ * @param folder - the local folder to write the files below, such as `.` for the current folder.
  * @param paths - from the root of the repository, such as `static/sponsor.md`.
  * @example
  * const source = { repo: 'streetsidesoftware/cspell' };
- * for await (const result of copyLatestGitHubFiles(source, ['cspell.schema.json'], '.')) {
+ * const folder = '.';
+ * for await (const result of copyLatestGitHubFiles(source, folder, ['cspell.schema.json'])) {
  *   console.log('error' in result ? `Failed to copy ${result.path}` : `Copied ${result.file}`);
  * }
  * // Copied cspell.schema.json
  */
 export async function* copyLatestGitHubFiles(
   source: Omit<GitHubSource, 'ref'>,
-  paths: Iterable<string>,
   folder: string,
+  paths: Iterable<string>,
   options?: CopyOptions,
 ): AsyncIterable<CopyResult> {
   const ref = await fetchLatestGitHubReleaseTag(source, options);
   if (ref === undefined) throw new GitHubError(`No latest release was found in ${source.repo}.`, 404, source, '');
-  yield* copyGitHubFiles({ ...source, ref }, paths, folder, options);
+  yield* copyGitHubFiles({ ...source, ref }, folder, paths, options);
 }
 
 type Download = { path: string; content: Uint8Array } | { path: string; error: Error };
