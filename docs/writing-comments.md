@@ -18,6 +18,9 @@ at a time.
 
 ## Voice
 
+The voice is how a comment's summary starts. The details after it are plain statements, such as "A newline in it starts
+a new line."
+
 | Comment on                                                             | Voice                                       | Example                                           |
 | ---------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------- |
 | A function or method                                                   | Imperative                                  | "Create bold text."                               |
@@ -36,6 +39,8 @@ In the last row, use whichever best describes the intent. A noun phrase suits mo
 - When you rewrite a comment, start from the code. The old comment may be wrong.
 - Write short sentences, one idea each, as many as the comment needs. Don't squeeze several facts into one long line.
   There's no one-line limit.
+- A comment covers its own subject. How a function gets to a type belongs in the function's comment, not the type's.
+- A type's comment says what the type is for, not what it holds. Its members already show that, and they change.
 - Don't open with a verb that adds nothing. "Holds the URL." says no more than "The URL.", and "Describes a link." no
   more than "A link."
 - Use a list when a comment covers several cases.
@@ -44,8 +49,8 @@ In the last row, use whichever best describes the intent. A noun phrase suits mo
   too. A boolean that only turns one effect on or off gets a sentence that says what `true` does.
 - Don't restate what a well-named identifier already says.
 - Leave out alternatives you rejected.
-- Say what to give. The code may accept more, such as `null` where the comment says `undefined`. Don't loosen the
-  comment to match.
+- Say what the caller should pass. The code may accept more, such as `null` where the comment says `undefined`. Don't
+  loosen the comment to match.
 - A function's doc comment says what the function does, then what it needs. Give a `@param` for every parameter or for
   none. A list of only some looks like a mistake.
   - When no parameter needs explaining, leave the list out. Lines that only repeat the names are bookkeeping.
@@ -69,8 +74,9 @@ This doc leaves them out, since they can't be seen.
 A doc comment is the `/** … */` comment on a function, class, type, property or variable. These rules cover all of
 them, internal and exported.
 
-- The summary is the first line: one sentence on a line of its own, followed by a blank line. When there's nothing to
-  add, the summary is the whole comment.
+- The summary is the first line: one sentence on a line of its own, followed by a blank line. Where [Voice](#voice)
+  allows a noun phrase, it can be that instead of a sentence. When there's nothing to add, the summary is the whole
+  comment.
 - Rules, exceptions and edge cases go in the details, after the summary.
 - One topic per paragraph or list. Every sentence in a paragraph is about that paragraph's subject.
 - Markdown joins consecutive lines into one paragraph. Separate ideas need a blank line between them, or a list.
@@ -110,7 +116,7 @@ When a function changes:
 
 Examples:
 
-The contract, including the `undefined` case a caller must handle:
+The contract in one sentence, including what an `undefined` result means:
 
 ```ts
 /** Read the frontmatter at the very start of a whole file, or return `undefined` if it has none. */
