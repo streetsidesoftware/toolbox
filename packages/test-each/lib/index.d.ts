@@ -83,7 +83,20 @@ export declare function testEach<R = Row>(strings: TemplateStringsArray, ...valu
  * //   ✔ round-trips
  */
 export declare function describeEach<R = Row>(strings: TemplateStringsArray, ...values: unknown[]): EachSuite<R>;
-/** The same as {@link testEach}. */
+/**
+ * The same as {@link testEach}.
+ *
+ * @example
+ * testFor`
+ *     file             | exists
+ *     ${'README.md'}   | ${true}
+ *     ${'missing.txt'} | ${false}
+ * `('$file exists: $exists', ({ file, exists }) => {
+ *     assert.equal(existsSync(file), exists);
+ * });
+ * // ✔ 'README.md' exists: true
+ * // ✔ 'missing.txt' exists: false
+ */
 export declare function testFor<R = Row>(strings: TemplateStringsArray, ...values: unknown[]): EachTest<R>;
 /**
  * Register one `test` per item of a list, like vitest's `test.for`.
@@ -119,7 +132,24 @@ export declare function testFor<R = Row>(strings: TemplateStringsArray, ...value
  * // ✔ 2 + 3
  */
 export declare function testFor<T>(items: readonly T[]): EachTest<T>;
-/** The same as {@link describeEach}. */
+/**
+ * The same as {@link describeEach}.
+ *
+ * @example
+ * describeFor`
+ *     name       | input
+ *     ${'empty'} | ${''}
+ *     ${'word'}  | ${'hello'}
+ * `('$name', ({ input }) => {
+ *     test('round-trips', () => {
+ *         assert.equal(JSON.parse(JSON.stringify(input)), input);
+ *     });
+ * });
+ * // ▶ 'empty'
+ * //   ✔ round-trips
+ * // ▶ 'word'
+ * //   ✔ round-trips
+ */
 export declare function describeFor<R = Row>(strings: TemplateStringsArray, ...values: unknown[]): EachSuite<R>;
 /**
  * Register one `describe` suite per item of a list, like vitest's `describe.for`.

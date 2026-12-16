@@ -175,7 +175,28 @@ Use `describeFor` to register one `describe` suite per item instead.
   `testFor<{ name: string; file: string }>`.
 - An empty list registers nothing.
 
-Both also take a table, which works as it does in `testEach` and `describeEach`.
+Both also take a table, which works as it does in `testEach` and `describeEach`:
+
+<!--- @@inject: examples/test-for-table.test.ts --->
+
+```ts
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+
+import { testFor } from '@streetsidesoftware/test-each';
+
+testFor`
+  file             | exists
+  ${'README.md'}   | ${true}
+  ${'missing.txt'} | ${false}
+`('$file exists: $exists', ({ file, exists }) => {
+  assert.equal(existsSync(file), exists);
+});
+// ✔ 'README.md' exists: true
+// ✔ 'missing.txt' exists: false
+```
+
+<!--- @@inject-end: examples/test-for-table.test.ts --->
 
 ### Titles
 

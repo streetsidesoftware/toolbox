@@ -97,7 +97,20 @@ export function describeEach<R = Row>(strings: TemplateStringsArray, ...values: 
   return describeFor<R>(parseTable('describeEach', strings, values));
 }
 
-/** The same as {@link testEach}. */
+/**
+ * The same as {@link testEach}.
+ *
+ * @example
+ * testFor`
+ *     file             | exists
+ *     ${'README.md'}   | ${true}
+ *     ${'missing.txt'} | ${false}
+ * `('$file exists: $exists', ({ file, exists }) => {
+ *     assert.equal(existsSync(file), exists);
+ * });
+ * // ✔ 'README.md' exists: true
+ * // ✔ 'missing.txt' exists: false
+ */
 export function testFor<R = Row>(strings: TemplateStringsArray, ...values: unknown[]): EachTest<R>;
 /**
  * Register one `test` per item of a list, like vitest's `test.for`.
@@ -143,7 +156,24 @@ export function testFor<T>(source: TemplateStringsArray | readonly T[], ...value
   };
 }
 
-/** The same as {@link describeEach}. */
+/**
+ * The same as {@link describeEach}.
+ *
+ * @example
+ * describeFor`
+ *     name       | input
+ *     ${'empty'} | ${''}
+ *     ${'word'}  | ${'hello'}
+ * `('$name', ({ input }) => {
+ *     test('round-trips', () => {
+ *         assert.equal(JSON.parse(JSON.stringify(input)), input);
+ *     });
+ * });
+ * // ▶ 'empty'
+ * //   ✔ round-trips
+ * // ▶ 'word'
+ * //   ✔ round-trips
+ */
 export function describeFor<R = Row>(strings: TemplateStringsArray, ...values: unknown[]): EachSuite<R>;
 /**
  * Register one `describe` suite per item of a list, like vitest's `describe.for`.
