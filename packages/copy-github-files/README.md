@@ -183,21 +183,19 @@ const results = copyGitHubFiles(source, paths, '.', { concurrency: 2 });
 The source also takes a `ref`, and a `token` for a private repository. Without a `ref`, the files come from the default
 branch.
 
-To copy from the latest release, as the command does, find its tag with `fetchLatestGitHubReleaseTag`, and use it as the
-`ref`:
+To copy from the latest release, use `copyLatestGitHubFiles`:
 
 ```ts
-import { copyGitHubFiles, fetchLatestGitHubReleaseTag } from '@streetsidesoftware/copy-github-files';
+import { copyLatestGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
-const repo = 'Jason3S/hunspell.tmLanguage';
-const ref = await fetchLatestGitHubReleaseTag({ repo });
-for await (const result of copyGitHubFiles({ repo, ref }, ['aff.tmLanguage.json'], '.')) {
+const source = { repo: 'Jason3S/hunspell.tmLanguage' };
+for await (const result of copyLatestGitHubFiles(source, ['aff.tmLanguage.json'], '.')) {
   if ('error' in result) console.error(`Failed to copy ${result.path}: ${result.error.message}`);
-  else console.log(`Copied ${result.file} from ${ref ?? 'the default branch'}`);
+  else console.log(`Copied ${result.file}`);
 }
 ```
 
-It gives `undefined` when there is no latest release, and the files then come from the default branch.
+It takes the same options as `copyGitHubFiles`. When there is no latest release, the loop throws an error.
 
 To copy the files that patterns match, find them with `findGitHubFiles` first, and pass the files it finds to
 `copyGitHubFiles`:
@@ -216,6 +214,24 @@ for await (const result of copyGitHubFiles(source, found.files, '.')) {
 
 It keeps each path given in full as it is. It lists a file found twice once, and gives in `unmatched` each pattern
 that matched no file. If a folder a pattern looks in can't be listed, it rejects with that folder's error.
+
+To match patterns in the latest release, find its tag first with `fetchLatestGitHubReleaseTag`, and use it as the `ref`
+for both calls:
+
+```ts
+import { copyGitHubFiles, fetchLatestGitHubReleaseTag, findGitHubFiles } from '@streetsidesoftware/copy-github-files';
+
+const repo = 'Jason3S/hunspell.tmLanguage';
+const ref = await fetchLatestGitHubReleaseTag({ repo });
+const source = { repo, ref };
+const found = await findGitHubFiles(source, ['*.tmLanguage.json']);
+for await (const result of copyGitHubFiles(source, found.files, '.')) {
+  if ('error' in result) console.error(`Failed to copy ${result.path}: ${result.error.message}`);
+  else console.log(`Copied ${result.file} from ${ref ?? 'the default branch'}`);
+}
+```
+
+The tag is `undefined` when there is no latest release, and the files then come from the default branch.
 
 To read one file without writing it, use `fetchGitHubFile`:
 
@@ -241,8 +257,8 @@ if (found.type === 'dir') {
 To list the root of the repository, pass an empty path.
 
 An error from GitHub is a `GitHubError`. Its `repo`, `ref` and `path` are what was asked for, and its `status` says what
-went wrong, such as 404 when the repository, ref or path wasn't found. Asked for a file, `fetchGitHubFile` also gives
-404 for a folder, since no file is there. A failed result from `copyGitHubFiles` carries the same error:
+went wrong, such as 404 when the repository, release, ref or path wasn't found. Asked for a file, `fetchGitHubFile` also
+gives 404 for a folder, since no file is there. A failed result from `copyGitHubFiles` carries the same error:
 
 ```ts
 import { GitHubError } from '@streetsidesoftware/copy-github-files';

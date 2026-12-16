@@ -24,7 +24,7 @@ export type GitHubPath =
 
 /** An error from GitHub, with what was asked for and the HTTP status that says what went wrong. */
 export class GitHubError extends Error {
-  /** An HTTP status code that says what went wrong, such as 404 when the repository, ref or path wasn't found. */
+  /** An HTTP status code that says what went wrong, such as 404 when the repository, release, ref or path wasn't found. */
   readonly status: number;
   /** The repository that was asked for, as `owner/repo`. */
   readonly repo: string;
