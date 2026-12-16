@@ -150,6 +150,10 @@ vite.config.ts.timestamp-*
 
 .claude/worktrees/
 
+# Files written by tests. Prefer `.tmp`: TypeScript skips it, and no source folder is likely to have that name.
+.tmp/
+temp/
+
 # test-each commits its build output; the source maps stay local.
 packages/test-each/lib/**/*.map
 
