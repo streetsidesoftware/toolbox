@@ -37,7 +37,8 @@ export interface FindResult {
 /**
  * Find the files to copy from a GitHub repository.
  *
- * A path names one file, or is a pattern for several:
+ * A path starts from the root of the repository. It names one file, such as `static/sponsor.md`, or is a pattern for
+ * several:
  * - The Markdown files in a folder: `static/*.md`
  * - The Markdown files in the root folder: `*.md`
  * - Every file in a folder, but not its subfolders: `images/*`
@@ -53,7 +54,6 @@ export interface FindResult {
  *
  * To copy the files, pass `files` to `copyGitHubFiles`.
  *
- * @param paths - from the root of the repository, such as `static/sponsor.md` or `static/img/*.png`.
  * @example
  * const source = { repo: 'streetsidesoftware/.github' };
  * const found = await findGitHubFiles(source, ['static/*.md'], { exclude: ['footer.md'] });

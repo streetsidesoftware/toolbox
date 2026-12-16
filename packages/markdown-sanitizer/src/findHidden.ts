@@ -40,6 +40,8 @@ function lineStarts(markdown: string): number[] {
 
 /**
  * Return the index of the line holding `offset`.
+ * @param starts - the offset where each line starts, in order.
+ * @param offset - the position to look up.
  * @param from - the line to search from, such as the last line returned, since offsets mostly come in order. An offset
  *   before it is searched for from the first line.
  */
