@@ -209,7 +209,7 @@ export function checkRepoPath(repoPath: string): void {
  * Return the message for a refused request: the rate limit when it ran out, or else the status code, since HTTP/2
  * responses carry no status text.
  * The request that uses up the limit is still answered with its own status, so only a 403 or 429 means the limit.
- * The message ends with `asked`, which says what was asked for, such as `the latest release of <repo>`.
+ * The message with the status code ends with `asked`: what was asked for, such as `the latest release of <repo>`.
  */
 function refusal(response: Response, source: GitHubSource, asked: string): string {
   const limitStatus = response.status === 403 || response.status === 429;
