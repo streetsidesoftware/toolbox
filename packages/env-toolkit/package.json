@@ -1,6 +1,6 @@
 {
   "name": "@streetsidesoftware/env-toolkit",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Read environment variables without Deno permission prompts or errors.",
   "repository": {
     "type": "git",

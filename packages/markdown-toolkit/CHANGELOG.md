@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.2.3](https://github.com/streetsidesoftware/toolbox/compare/@streetsidesoftware/markdown-toolkit@2.2.2...@streetsidesoftware/markdown-toolkit@2.2.3) (2026-12-16)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @streetsidesoftware/placeholders bumped to 1.1.3
+  * devDependencies
+    * @streetsidesoftware/test-each bumped to 1.2.0
+
 ## [2.2.2](https://github.com/streetsidesoftware/toolbox/compare/@streetsidesoftware/markdown-toolkit@2.2.1...@streetsidesoftware/markdown-toolkit@2.2.2) (2026-12-11)
 
 

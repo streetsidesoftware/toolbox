@@ -1,12 +1,12 @@
 {
-  ".": "2.7.0",
-  "packages/auto-resolve-map": "1.0.1",
-  "packages/copy-github-files": "1.1.1",
-  "packages/env-toolkit": "1.0.1",
+  ".": "3.0.0",
+  "packages/auto-resolve-map": "1.0.2",
+  "packages/copy-github-files": "2.0.0",
+  "packages/env-toolkit": "1.0.2",
   "packages/github-action-toolkit": "1.0.0",
-  "packages/markdown-sanitizer": "1.0.1",
-  "packages/markdown-toolkit": "2.2.2",
-  "packages/placeholders": "1.1.2",
-  "packages/test-each": "1.1.0",
+  "packages/markdown-sanitizer": "1.0.2",
+  "packages/markdown-toolkit": "2.2.3",
+  "packages/placeholders": "1.1.3",
+  "packages/test-each": "1.2.0",
   "packages/unindent": "1.0.1"
 }
