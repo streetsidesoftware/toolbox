@@ -15,7 +15,7 @@ Tools and libraries used across Street Side Software's repositories.
 | [`@streetsidesoftware/markdown-sanitizer`](packages/markdown-sanitizer)       | Find Markdown text that the page hides but agents read, and remove it or make it visible.   |
 | [`@streetsidesoftware/markdown-toolkit`](packages/markdown-toolkit)           | A toolkit for generating Markdown: builders, templates and placeholders.                    |
 | [`@streetsidesoftware/placeholders`](packages/placeholders)                   | Replace placeholders in a string.                                                           |
-| [`@streetsidesoftware/test-each`](packages/test-each)                         | Table-driven tests for node:test, written as vitest-style tagged-template tables.           |
+| [`@streetsidesoftware/test-each`](packages/test-each)                         | Table-driven tests for node:test, written as vitest-style lists or tagged-template tables.  |
 | [`@streetsidesoftware/unindent`](packages/unindent)                           | Remove the common indentation from multi-line strings and template literals.                |
 
 <!--- @@inject-end: static/packages.csv#markdown --->
