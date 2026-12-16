@@ -45,8 +45,9 @@ check them, pass the row's type, as in `testEach<{ a: number; b: number; sum: nu
 
 ### Test context
 
-The test function also gets the `node:test` `TestContext` as its second argument. Each row has its own test, so it also
-has its own context. What you do through the context applies only to that row:
+The test function also gets the `node:test` `TestContext` as its second argument, with [`t.each` and
+`t.for`](#test-and-describe) added. Each row has its own test, so it also has its own context. What you do through the
+context applies only to that row:
 
 - `t.todo()` and `t.skip()` mark the row.
 - `t.diagnostic()` adds a message to the row's result.
@@ -197,6 +198,56 @@ testFor`
 ```
 
 <!--- @@inject-end: examples/test-for-table.test.ts --->
+
+### `test` and `describe`
+
+The package also exports its own `test` and `describe`. They take the same arguments as the ones from
+`node:test`, and carry the functions above:
+
+- `test.each` and `test.for` are the same as `testEach` and `testFor`.
+- `describe.each` and `describe.for` are the same as `describeEach` and `describeFor`.
+
+Use this `test` to register several subtests at once. Its context has `t.each` for a table and `t.for` for a list.
+
+For example, check several files in one test:
+
+<!--- @@inject: examples/subtests.test.ts --->
+
+```ts
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+
+import { test } from '@streetsidesoftware/test-each';
+
+test('has the files', (t) => {
+  t.for(['LICENSE', 'README.md'])('$0', (file) => {
+    assert.ok(existsSync(file));
+  });
+});
+// ▶ has the files
+//   ✔ 'LICENSE'
+//   ✔ 'README.md'
+```
+
+<!--- @@inject-end: examples/subtests.test.ts --->
+
+- The test waits for its subtests, so they don't need an `await`.
+- To run code after the subtests, pass an `async` function and await the call, as in
+  `await t.for(files)('$0', async (file) => { ... })`.
+- The functions above, such as `testFor`, register subtests too when they're called inside this `test`. Don't call them
+  inside a `test` from `node:test`. It can end before its subtests run.
+- To nest tests, use `t.test` or this `test`, not the one from `node:test`.
+
+Everything else, such as hooks and mocks, still comes from `node:test`. Hooks get its context, without `t.each` and
+`t.for`.
+
+### Test locations
+
+For every test registered through this package, Node.js reports a line in the package as its location. The stack trace
+of a failure still shows your file.
+
+Node.js can't rerun only the failed tests with this package, since it recognizes a test by its location. With
+`--test-rerun-failures`, importing the package throws an error.
 
 ### Titles
 

@@ -39,6 +39,8 @@ words:
   - setext
   - sigstore
   - stringifying
+  - subtest
+  - subtests
   - trivago
   - unindent
   - unindented
