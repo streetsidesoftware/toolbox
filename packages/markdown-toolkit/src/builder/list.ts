@@ -113,10 +113,10 @@ function isListItemOptions(value: ListItemOptions | ListItemContent | undefined)
  *
  * An entry can be an array of pieces, and a list among them makes a nested list.
  *
- * The list is bulleted unless `ordered` is `true`. For one kind only, {@link ul} and {@link ol} are shorter.
+ * The list is bulleted, or numbered with `{ ordered: true }`.
  *
- * @param options - `ordered: true` numbers the items. `start` sets the first number, a whole number from 0 to
- * 999999999, and goes only with `ordered: true`.
+ * The `start` option sets the first number of a numbered list.
+ *
  * @example <caption>A list</caption>
  * md.list(['Dutch', 'French', 'German']);
  * // - Dutch
@@ -149,7 +149,8 @@ export function list(entries: readonly ListEntry[], options?: ListOptions): MDLi
  *
  * It's the same as {@link list} with `ordered: true`.
  *
- * @param options - `start` sets the first number, a whole number from 0 to 999999999. It's 1 by default.
+ * The `start` option sets the first number. It's 1 by default.
+ *
  * @example
  * md.ol(['Install', 'Run'], { start: 3 });
  * // Markdown:

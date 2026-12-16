@@ -376,7 +376,7 @@ export type ListOptions = { ordered?: false | undefined } | ({ ordered: true } &
 
 export interface OrderedListOptions {
   /**
-   * The number of the first item, a whole number from 0 to 999999999.
+   * The number of the first item.
    *
    * @default 1
    */

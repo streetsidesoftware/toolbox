@@ -47,11 +47,15 @@ const blockContainers = new Set(['blockquote', 'footnoteDefinition', 'htmlBlockS
 
 /**
  * Return the nodes with each placeholder that has a replacement replaced by it.
+ *
  * It changes the nodes it's given, so pass a copy to keep the originals.
- * - A placeholder is a node of its own. In code, HTML, a URL, a title and frontmatter, it's part of the string.
- * - Where blocks can go, a placeholder that is a whole line of a paragraph may take blocks.
+ *
+ * A placeholder is a node of its own. In code, HTML, a URL, a title and frontmatter, it's part of the string.
+ *
+ * What a placeholder takes depends on `blocks`:
+ * - When `blocks` is `true`, a placeholder that is a whole line of a paragraph may take blocks, where blocks can go.
  *   The paragraph splits around them.
- * @param blocks - the nodes may be blocks.
+ * - When `blocks` is `false`, every paragraph stays whole, and a placeholder takes only nodes that go inside a line.
  */
 export function substituteNodes(
   nodes: RootContent[],
@@ -62,8 +66,12 @@ export function substituteNodes(
 }
 
 /**
- * @param paragraph - the nodes are a paragraph's children, and whether the paragraph can split.
- * @param blocks - the nodes may be blocks.
+ * Do the substitution of {@link substituteNodes}, and return the pieces to rebuild the parent's children from.
+ *
+ * @param nodes - the nodes to substitute in. They're changed in place.
+ * @param replacements - the replacements for the placeholders.
+ * @param paragraph - whether the paragraph can split, when the nodes are a paragraph's children, or else `undefined`.
+ * @param blocks - whether blocks can go where the nodes are.
  */
 function substituteInNodes(
   nodes: RootContent[],

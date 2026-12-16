@@ -22,7 +22,7 @@ import type { TemplateReplacements, TemplateResolver } from './replacements.ts';
  * Replace the `{​@ name @​}` placeholders in an existing element, such as a parsed file, or in plain text.
  *
  * When the first argument is a string, its Markdown and HTML show as text, not as formatting, and each newline is a
- * line break. For a string that's already Markdown, use {@link template}.
+ * line break.
  *
  * - A string shows as text, not as formatting, with each newline as a line break.
  * - A placeholder within a sentence takes text, links, formatting or code.
@@ -34,6 +34,7 @@ import type { TemplateReplacements, TemplateResolver } from './replacements.ts';
  *   Markdown allows no spaces in a URL, so write `{​@name@​}` there, or wrap the URL in `<…>`.
  * - A placeholder without a replacement stays in place, so a later call can substitute it.
  *
+ * @param content - the element or text that holds the placeholders. An element isn't changed.
  * @param replacements - by placeholder name, or a {@link TemplateResolver}. In an object, a dotted name, such as
  *   `engines.cspell`, reaches into a nested object.
  * @example
