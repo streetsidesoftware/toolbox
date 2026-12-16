@@ -6,7 +6,7 @@ import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const fixture = fileURLToPath(new URL('fixtures/passing.ts', import.meta.url));
-const tempDir = fileURLToPath(new URL('../temp/assertNoReruns/', import.meta.url));
+const tempDir = fileURLToPath(new URL('../.tmp/assertNoReruns/', import.meta.url));
 const option = '--test-rerun-failures';
 // Node.js 22 doesn't have the option.
 const skip = !process.allowedNodeEnvironmentFlags.has(option);

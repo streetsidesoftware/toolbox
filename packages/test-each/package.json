@@ -34,7 +34,7 @@
   ],
   "scripts": {
     "build": "tsdown",
-    "clean": "shx rm -rf temp coverage.lcov",
+    "clean": "shx rm -rf .tmp coverage.lcov",
     "coverage": "node --experimental-config-file=../../.config/coverage.json --test \"src/**/!(*.no-coverage).test.ts\"",
     "test": "node --test \"src/**/*.test.ts\" \"examples/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"
