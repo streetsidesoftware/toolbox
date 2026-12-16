@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.2](https://github.com/streetsidesoftware/toolbox/compare/@streetsidesoftware/env-toolkit@1.0.1...@streetsidesoftware/env-toolkit@1.0.2) (2026-12-16)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @streetsidesoftware/test-each bumped to 1.2.0
+
 ## [1.0.1](https://github.com/streetsidesoftware/toolbox/compare/@streetsidesoftware/env-toolkit@1.0.0...@streetsidesoftware/env-toolkit@1.0.1) (2026-12-11)
 
 

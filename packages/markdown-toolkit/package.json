@@ -1,6 +1,6 @@
 {
   "name": "@streetsidesoftware/markdown-toolkit",
-  "version": "2.2.2",
+  "version": "2.2.3",
   "description": "A toolkit for generating Markdown: builders, templates and placeholders.",
   "repository": {
     "type": "git",
