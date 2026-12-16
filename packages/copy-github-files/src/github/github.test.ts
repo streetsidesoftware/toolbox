@@ -32,6 +32,17 @@ describe('fetchGitHubFile', () => {
     assert.equal(requests[0]?.headers['Authorization'], 'Bearer secret');
   });
 
+  testEach`
+    userAgent    | expected
+    ${undefined} | ${'copy-github-files'}
+    ${'my-tool'} | ${'my-tool'}
+  `('sends the user agent $expected when given $userAgent', async ({ userAgent, expected }, t) => {
+    const requests = fakeGitHub(t, { 'a.md': '' });
+    await fetchGitHubFile({ repo: 'owner/repo', userAgent }, 'a.md');
+
+    assert.equal(requests[0]?.headers['User-Agent'], expected);
+  });
+
   test('encodes each segment of the path', async (t) => {
     const requests = fakeGitHub(t, { 'my docs/a#b.md': '' });
     await fetchGitHubFile({ repo: 'owner/repo' }, 'my docs/a#b.md');
@@ -165,6 +176,15 @@ describe('fetchGitHubFile', () => {
     assert.deepEqual(requests, []);
   });
 
+  test('refuses an empty user agent, without a request', async (t) => {
+    const requests = fakeGitHub(t, {});
+
+    await assert.rejects(fetchGitHubFile({ repo: 'owner/repo', userAgent: '' }, 'a.md'), {
+      message: 'The user agent must be a string of at least one character.',
+    });
+    assert.deepEqual(requests, []);
+  });
+
   testEach`
     filePath
     ${'../a.md'}
@@ -193,6 +213,13 @@ describe('fetchGitHubPath', () => {
       path: 'static/sponsor.md',
       content: new TextEncoder().encode('# Sponsor\n'),
     });
+  });
+
+  test('sends the user agent', async (t) => {
+    const requests = fakeGitHub(t, { 'static/a.md': '' });
+    await fetchGitHubPath({ repo: 'owner/repo', userAgent: 'my-tool' }, 'static');
+
+    assert.equal(requests[0]?.headers['User-Agent'], 'my-tool');
   });
 
   test('gives a folder with its entries', async (t) => {
@@ -295,7 +322,7 @@ describe('fetchLatestGitHubReleaseTag', () => {
   test('gives the tag of the latest release', async (t) => {
     const requests = fakeGitHub(t, {}, 'v1.0.0');
     const controller = new AbortController();
-    const source = { repo: 'owner/repo', token: 'secret' };
+    const source = { repo: 'owner/repo', token: 'secret', userAgent: 'my-tool' };
     const tag = await fetchLatestGitHubReleaseTag(source, { signal: controller.signal });
 
     assert.equal(tag, 'v1.0.0');
@@ -304,6 +331,7 @@ describe('fetchLatestGitHubReleaseTag', () => {
       ['https://api.github.com/repos/owner/repo/releases/latest'],
     );
     assert.equal(requests[0]?.headers['Authorization'], 'Bearer secret');
+    assert.equal(requests[0]?.headers['User-Agent'], 'my-tool');
     assert.equal(requests[0]?.signal, controller.signal);
   });
 

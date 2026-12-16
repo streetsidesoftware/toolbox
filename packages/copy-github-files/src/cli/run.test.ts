@@ -131,6 +131,22 @@ describe('run', () => {
     assert.deepEqual(context.authorizations, ['Bearer secret', 'Bearer secret']);
   });
 
+  testEach`
+    options                        | expected
+    ${[]}                          | ${'copy-github-files'}
+    ${['--user-agent', 'my-tool']} | ${'my-tool'}
+  `(
+    'sends the user agent $expected with every request, with the options $options',
+    async ({ options, expected }, t) => {
+      const context = createContext(t, { latestTag: 'v1.0.0' });
+      const code = await run(['owner/repo', 'static/*.md', ...options], context);
+
+      assert.equal(code, 0);
+      // The search for the latest release, the listing of the folder, and the two files.
+      assert.deepEqual(context.userAgents, [expected, expected, expected, expected]);
+    },
+  );
+
   test('replaces an existing local copy', async (t) => {
     await writeLocal('static/sponsor.md', 'Old text.\n');
     const context = createContext(t);
@@ -423,6 +439,9 @@ function createContext(t: TestContext, options?: { token?: string; latestTag?: s
     },
     get authorizations() {
       return requests.map((request) => request.headers['Authorization']);
+    },
+    get userAgents() {
+      return requests.map((request) => request.headers['User-Agent']);
     },
   };
 }

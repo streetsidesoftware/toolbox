@@ -43,6 +43,16 @@ describe('copyGitHubFiles', () => {
     assert.equal(await readFile(path.join(folder, 'static/footer.md'), 'utf8'), 'Footer.\n');
   });
 
+  test('sends the user agent with each download', async (t) => {
+    const requests = fakeGitHub(t, upstream);
+    await collect(copyGitHubFiles({ ...source, userAgent: 'my-tool' }, Object.keys(upstream), folder));
+
+    assert.deepEqual(
+      requests.map((request) => request.headers['User-Agent']),
+      ['my-tool', 'my-tool'],
+    );
+  });
+
   test('reads paths only while there is room, and closes the source when the loop breaks', async (t) => {
     fakeGitHub(t, upstream);
     let pulled = 0;
@@ -268,7 +278,9 @@ describe('copyLatestGitHubFiles', () => {
   test('copies every file from the latest release, looked up once', async (t) => {
     const requests = fakeGitHub(t, upstream, 'v1.0.0');
     const paths = ['static/sponsor.md', 'static/footer.md'];
-    const results = await collect(copyLatestGitHubFiles({ ...source, token: 'secret' }, paths, folder));
+    const results = await collect(
+      copyLatestGitHubFiles({ ...source, token: 'secret', userAgent: 'my-tool' }, paths, folder),
+    );
 
     assert.deepEqual(byPath(results), [
       { path: 'static/footer.md', file: path.join(folder, 'static', 'footer.md') },
@@ -283,6 +295,7 @@ describe('copyLatestGitHubFiles', () => {
       ],
     );
     assert.ok(requests.every((request) => request.headers['Authorization'] === 'Bearer secret'));
+    assert.ok(requests.every((request) => request.headers['User-Agent'] === 'my-tool'));
   });
 
   test('throws and copies nothing when there is no latest release', async (t) => {

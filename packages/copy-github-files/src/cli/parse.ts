@@ -11,16 +11,17 @@ The files come from the latest release, or from the default branch when there is
 --latest, --default-branch and --ref.
 
 Options:
-  --output <dir>     The folder to write the files below. Default: the current folder.
-  --latest           Copy from the latest release, and fail when there is none.
-  --default-branch   Copy from the default branch.
-  --ref <ref>        Copy from a branch, tag or commit.
-  --exclude <glob>   Skip matching files, such as footer.md or '*.svg'. Can be repeated.
-                     Start the glob with ! to keep matching files instead.
-  --concurrency <n>  How many files to download at once. Default: 8.
-  --fail-fast        Stop at the first file that fails. Without it, the other files are still copied.
-  --silent           Show only failures.
-  --help             Show this help.
+  --output <dir>       The folder to write the files below. Default: the current folder.
+  --latest             Copy from the latest release, and fail when there is none.
+  --default-branch     Copy from the default branch.
+  --ref <ref>          Copy from a branch, tag or commit.
+  --exclude <glob>     Skip matching files, such as footer.md or '*.svg'. Can be repeated.
+                       Start the glob with ! to keep matching files instead.
+  --concurrency <n>    How many files to download at once. Default: 8.
+  --user-agent <name>  The user agent to send to GitHub. Default: copy-github-files.
+  --fail-fast          Stop at the first file that fails. Without it, the other files are still copied.
+  --silent             Show only failures.
+  --help               Show this help.
 
 When GITHUB_TOKEN is set, it authenticates the requests. A private repository needs it.
 
@@ -44,6 +45,7 @@ export interface CommandLine {
   ref: string | undefined;
   exclude: string[];
   concurrency: number | undefined;
+  userAgent: string | undefined;
   failFast: boolean;
   silent: boolean;
   help: boolean;
@@ -56,6 +58,7 @@ const options = {
   ref: { type: 'string' },
   exclude: { type: 'string', multiple: true },
   concurrency: { type: 'string' },
+  'user-agent': { type: 'string' },
   'fail-fast': { type: 'boolean', default: false },
   silent: { type: 'boolean', default: false },
   help: { type: 'boolean', default: false },
@@ -67,6 +70,7 @@ const valueRules: Record<string, string> = {
   ref: 'must name a branch, tag or commit',
   exclude: 'must name a file or folder, such as footer.md',
   concurrency: 'must be a whole number of at least 1',
+  'user-agent': 'must name a user agent, such as my-tool',
 };
 
 /**
@@ -100,6 +104,7 @@ export function parseCommandLine(args: string[]): CommandLine | string {
     ref: values.ref as string | undefined,
     exclude: (values.exclude as string[] | undefined) ?? [],
     concurrency: values.concurrency === undefined ? undefined : Number(values.concurrency),
+    userAgent: values['user-agent'] as string | undefined,
     failFast: values['fail-fast'] as boolean,
     silent: values.silent as boolean,
     help: values.help as boolean,
@@ -115,7 +120,7 @@ function checkOption(token: {
 }): string | undefined {
   const { name, rawName, value, inlineValue } = token;
   if (!Object.hasOwn(options, name)) {
-    return `Unknown option ${rawName}. The options are --output, --latest, --default-branch, --ref, --exclude, --concurrency, --fail-fast, --silent and --help.`;
+    return `Unknown option ${rawName}. The options are --output, --latest, --default-branch, --ref, --exclude, --concurrency, --user-agent, --fail-fast, --silent and --help.`;
   }
   if (options[name as keyof typeof options].type === 'boolean') {
     return value === undefined ? undefined : `The ${rawName} option takes no value.`;
