@@ -191,8 +191,7 @@ The reader is the person importing the package, deciding which function to use a
 renders the comment as Markdown.
 
 - Describe what the function gives the reader. Never describe how the package builds it.
-- Help the reader choose. When another function fits a case better, point to it: "For a string that's already
-  Markdown, use {@link parse}." Never tell the reader not to use a function.
+- Describe the function, and leave the choice to the reader. Don't say when to use it, or what to use instead.
 - Use plain words.
 - Follow the [style rules](../CONTRIBUTING.md#style) for text users read.
 
@@ -207,21 +206,20 @@ goes.
 
 ### The details
 
-The paragraphs after the summary answer what a user would ask next: what the function accepts, what it gives back, and
-which function to use instead.
+The paragraphs after the summary describe what the function accepts and what it gives back.
 
+- Say what it accepts. Leave out what it doesn't accept when the reader can tell from that: "A cell holds text, links,
+  formatting or code."
+- Leave out a limit that nobody runs into, such as the largest number allowed. The code checks it.
 - Use a list when there are several parallel rules or cases.
-- Say what isn't allowed and, when another function allows it, point to that function: "A cell holds text, links,
-  formatting or code, but not lists or paragraphs. For those, use {@link htmlTable}."
 - What an argument can hold goes in the details, where the hover gives it room. A short fact about writing one
-  argument, such as a range or a naming rule, goes in its `@param` when the comment has them, or else
-  in a paragraph of its own.
-- Drop a sentence that answers nothing the reader would ask.
+  argument, such as a naming rule, goes in its `@param` when the comment has them, or else in a paragraph of its own.
+- Drop a sentence that doesn't describe the function.
 
 ### Tags
 
 - `@default` on a line of its own for a field's default: `@default true`. Quote a string: `@default '{@'`.
-- No `@throws`. It goes stale fast and misleads. Say what isn't allowed in the details instead.
+- No `@throws`. It goes stale fast and misleads.
 - Name another exported function with `{@link name}`, so the hover links to it.
 - One `@example` per function, two only when a second shows something the first can't. With two, give each a
   `<caption>`, the only text the hover shows outside the code.
@@ -246,7 +244,7 @@ When behavior changes, or a fact needs adding:
 
 Read each changed comment as the hover a user sees, top to bottom.
 
-- Does every sentence answer something that user would ask?
+- Does every sentence describe the function?
 - Is each sentence in the right place: summary, details, `@param` or example?
 - Does anything describe the package's internals where the result is what matters?
 
