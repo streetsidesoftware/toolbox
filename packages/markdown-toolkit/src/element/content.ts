@@ -80,7 +80,8 @@ export function mapParagraphsAndBlocks<T>(
 /**
  * Return the blocks for mixed content.
  *
- * The inline pieces between blocks form a paragraph, and list items in a row form a list. A block stays on its own.
+ * - The inline pieces between blocks form a paragraph.
+ * - List items in a row form a list, or join a list right before or after them.
  *
  * In error messages, `where` names the content, such as `block content`.
  */
