@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
+import { mkdirSync, rmSync } from 'node:fs';
 import process from 'node:process';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const fixture = fileURLToPath(new URL('fixtures/passing.ts', import.meta.url));
+const tempDir = fileURLToPath(new URL('../temp/assertNoReruns/', import.meta.url));
 const option = '--test-rerun-failures';
 // Node.js 22 doesn't have the option.
 const skip = !process.allowedNodeEnvironmentFlags.has(option);
@@ -18,13 +17,13 @@ describe('assertNoReruns', () => {
     assert.equal(status, 0, stdout);
   });
 
-  test('fails each test file that imports the package with the option', { skip }, (t) => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'test-each-'));
-    t.after(() => rmSync(dir, { recursive: true }));
-    const args = [`${option}=${path.join(dir, 'state.json')}`];
+  test('fails each test file that imports the package with the option', { skip }, () => {
+    // A state file left by an earlier run would turn the first run into a rerun.
+    rmSync(tempDir, { recursive: true, force: true });
+    mkdirSync(tempDir, { recursive: true });
 
     for (const run of ['first run', 'rerun']) {
-      const { status, stdout } = runFixture(...args);
+      const { status, stdout } = runFixture(`${option}=${tempDir}state.json`);
       assert.equal(status, 1, run);
       assert.match(stdout, /`--test-rerun-failures` is not supported/, run);
     }

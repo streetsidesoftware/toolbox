@@ -1,6 +1,7 @@
 import { AsyncLocalStorage, AsyncResource } from 'node:async_hooks';
 import type { TestContext as NodeTestContext, TestOptions } from 'node:test';
 
+import { assertNoReruns } from './assertNoReruns.ts';
 import { createFor } from './each.ts';
 import { parseArgs } from './parseArgs.ts';
 import type { Done, TestContext, TestEach, TestFn, TestFor } from './types.ts';
@@ -17,6 +18,9 @@ export interface RunningTest {
    */
   scope: AsyncResource;
 }
+
+// Checked on import, so each test file that uses this package fails.
+assertNoReruns();
 
 const storage = new AsyncLocalStorage<RunningTest | undefined>();
 

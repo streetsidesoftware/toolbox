@@ -150,6 +150,9 @@ vite.config.ts.timestamp-*
 
 .claude/worktrees/
 
+# Files written by tests
+temp/
+
 # test-each commits its build output; the source maps stay local.
 packages/test-each/lib/**/*.map
 
