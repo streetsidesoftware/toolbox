@@ -24,11 +24,11 @@ export interface RunContext {
 /**
  * Run the command with its arguments, and return its exit code.
  *
- * The exit code is 1 when something went wrong, and 0 otherwise:
- * - An argument is wrong.
- * - The latest release couldn't be looked up, or `--latest` found none.
- * - A pattern matched no file, or a folder it looks in couldn't be listed.
- * - A file couldn't be copied.
+ * The exit code is 0 when nothing went wrong, and 1 when:
+ * - an argument is wrong
+ * - the latest release couldn't be looked up, or `--latest` found none
+ * - a pattern matched no file, or a folder it looks in couldn't be listed
+ * - a file couldn't be copied
  *
  * The context gives the token, and where each line goes. Any part left out comes from the environment and the
  * console, as when the command runs on its own.
