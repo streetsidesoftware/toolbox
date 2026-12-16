@@ -287,7 +287,8 @@ Before: escaping, internal terms ("inline values", "blocks", "kind") and an `@th
 ```
 
 After: one list for the replacement rules, one paragraph for where the result goes, and the nested-name rule in
-the `@param` of `replacements`.
+the `@param` of `replacements`. Only `replacements` needs explaining, but the text is already full, so the parameters get
+a `@param` list. The obvious one stays short.
 
 ```ts
 /**
