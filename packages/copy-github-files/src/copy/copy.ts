@@ -96,11 +96,11 @@ export async function* copyGitHubFiles(
  *
  * @param paths - from the root of the repository, such as `static/sponsor.md`.
  * @example
- * const source = { repo: 'Jason3S/hunspell.tmLanguage' };
- * for await (const result of copyLatestGitHubFiles(source, ['aff.tmLanguage.json'], '.')) {
+ * const source = { repo: 'streetsidesoftware/cspell' };
+ * for await (const result of copyLatestGitHubFiles(source, ['cspell.schema.json'], '.')) {
  *   console.log('error' in result ? `Failed to copy ${result.path}` : `Copied ${result.file}`);
  * }
- * // Copied aff.tmLanguage.json
+ * // Copied cspell.schema.json
  */
 export async function* copyLatestGitHubFiles(
   source: Omit<GitHubSource, 'ref'>,

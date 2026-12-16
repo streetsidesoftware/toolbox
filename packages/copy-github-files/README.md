@@ -188,8 +188,8 @@ To copy from the latest release, use `copyLatestGitHubFiles`:
 ```ts
 import { copyLatestGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
-const source = { repo: 'Jason3S/hunspell.tmLanguage' };
-for await (const result of copyLatestGitHubFiles(source, ['aff.tmLanguage.json'], '.')) {
+const source = { repo: 'streetsidesoftware/cspell' };
+for await (const result of copyLatestGitHubFiles(source, ['cspell.schema.json'], '.')) {
   if ('error' in result) console.error(`Failed to copy ${result.path}: ${result.error.message}`);
   else console.log(`Copied ${result.file}`);
 }
@@ -221,10 +221,10 @@ for both calls:
 ```ts
 import { copyGitHubFiles, fetchLatestGitHubReleaseTag, findGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
-const repo = 'Jason3S/hunspell.tmLanguage';
+const repo = 'streetsidesoftware/cspell';
 const ref = await fetchLatestGitHubReleaseTag({ repo });
 const source = { repo, ref };
-const found = await findGitHubFiles(source, ['*.tmLanguage.json']);
+const found = await findGitHubFiles(source, ['*.schema.json']);
 for await (const result of copyGitHubFiles(source, found.files, '.')) {
   if ('error' in result) console.error(`Failed to copy ${result.path}: ${result.error.message}`);
   else console.log(`Copied ${result.file} from ${ref ?? 'the default branch'}`);

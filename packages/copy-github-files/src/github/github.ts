@@ -131,8 +131,8 @@ export async function fetchGitHubPath(
  * To read every file from the same release, ask once and use the tag as the `ref` of each call.
  *
  * @example
- * const tag = await fetchLatestGitHubReleaseTag({ repo: 'Jason3S/hunspell.tmLanguage' });
- * // The tag of the latest release, such as v1.0.0
+ * const tag = await fetchLatestGitHubReleaseTag({ repo: 'streetsidesoftware/cspell' });
+ * // The tag of the latest release, such as v10.7.0
  */
 export async function fetchLatestGitHubReleaseTag(
   source: Omit<GitHubSource, 'ref'>,
