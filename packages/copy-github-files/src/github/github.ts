@@ -7,7 +7,9 @@ export interface GitHubSource {
   /** A token for GitHub's API. Needed for a private repository, and raises the rate limit. */
   token?: string | undefined;
   /**
-   * The user agent to send with each request. It tells GitHub which tool the request comes from.
+   * The user agent to send with each request.
+   *
+   * It tells GitHub which tool the request comes from.
    * @default 'copy-github-files'
    */
   userAgent?: string | undefined;
