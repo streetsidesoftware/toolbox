@@ -42,7 +42,8 @@ at a time.
 - Give a boolean a list when its values do different things, with a line for `undefined` when that behaves differently
   too. A boolean that only turns one effect on or off gets a sentence that says what `true` does.
 - Don't restate what a well-named identifier already says.
-- Give a function a `@param` for every parameter or for none. A list of only some looks like a mistake.
+- A function's doc comment says what the function does, then what it needs. Give a `@param` for every parameter or for
+  none. A list of only some looks like a mistake.
   - When no parameter needs explaining, leave the list out. Lines that only repeat the names are bookkeeping.
   - When only one of several needs explaining, say it in the text.
   - When more do, or when the text would get crowded, give every parameter a `@param`, in order, and keep the obvious
