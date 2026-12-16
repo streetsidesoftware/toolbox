@@ -135,6 +135,21 @@ describe('a running test', () => {
     ]);
   });
 
+  test('registers under a test or suite from `node:test` that runs inside it', { timeout: 5000 }, async () => {
+    const names: string[] = [];
+    await nodeTest('inner', async () => {
+      await testFor([1])('row $0', async (_, t) => {
+        await setTimeout(5);
+        names.push(t.fullName);
+      });
+    });
+    await nodeDescribe('suite', () => {
+      testFor([1])('row $0', (_, t) => void names.push(t.fullName));
+    });
+    const parent = 'a running test > registers under a test or suite from `node:test` that runs inside it';
+    assert.deepEqual(names, [`${parent} > inner > row 1`, `${parent} > suite > row 1`]);
+  });
+
   test('runs code after the rows when the call is awaited', async (t) => {
     let count = 0;
     await t.for([1, 2])('row $0', async () => {

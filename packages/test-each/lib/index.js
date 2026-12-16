@@ -158,6 +158,7 @@ function register$1(name, options, fn) {
 	return suite;
 }
 // src/test.ts
+const isDeno = "Deno" in globalThis;
 const eachTest = createFor("testEach", register);
 const forTest = createFor("testFor", register);
 function testEach(strings, ...values) {
@@ -184,7 +185,10 @@ function createTest(fixed) {
 }
 function register(name, options, fn) {
 	const running = getRunningTest();
-	return running ? running.register(name, options, fn) : test$1(name, options, wrapTestFn(fn));
+	if (running && isDeno) return running.register(name, options, fn);
+	const registered = test$1(name, options, wrapTestFn(fn));
+	running?.subtests.push(registered);
+	return registered;
 }
 export { describe, describeEach, describeFor, test, testEach, testFor };
 

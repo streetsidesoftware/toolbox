@@ -201,8 +201,8 @@ testFor`
 
 ### `test` and `describe`
 
-The package also exports its own `test` and `describe`. They work like the ones from `node:test`, and carry the
-functions above:
+The package also exports its own `test` and `describe`. They take the same arguments as the ones from
+`node:test`, and carry the functions above:
 
 - `test.each` and `test.for` are the same as `testEach` and `testFor`.
 - `describe.each` and `describe.for` are the same as `describeEach` and `describeFor`.
@@ -238,7 +238,8 @@ test('has the files', (t) => {
   `test` from `node:test`, they can't tell which test is running.
 - Node.js names a line in this package as the location of a test. The stack trace of a failure still shows your file.
 
-Hooks, such as `beforeEach`, come from `node:test`. They get its context, without `t.each` and `t.for`.
+Everything else, such as hooks and mocks, still comes from `node:test`. Hooks get its context, without `t.each` and
+`t.for`.
 
 ### Titles
 
