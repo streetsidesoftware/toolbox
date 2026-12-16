@@ -1,4 +1,5 @@
-import { copyGitHubFiles, findGitHubFiles } from '../index.ts';
+import { copyGitHubFiles, fetchLatestGitHubReleaseTag, findGitHubFiles } from '../index.ts';
+import type { CommandLine } from './parse.ts';
 import { parseCommandLine, usage } from './parse.ts';
 
 /** What the command reads from its environment and writes to the console. A caller can give any part instead. */
@@ -23,8 +24,11 @@ export interface RunContext {
 /**
  * Run the command with its arguments, and return its exit code.
  *
- * The exit code is 1 when an argument is wrong, a file couldn't be copied or a pattern matched no file, and 0
- * otherwise.
+ * The exit code is 0 when nothing went wrong, and 1 when:
+ * - an argument is wrong
+ * - the latest release couldn't be looked up, or `--latest` found none
+ * - a pattern matched no file, or a folder it looks in couldn't be listed
+ * - a file couldn't be copied
  *
  * The context gives the token, and where each line goes. Any part left out comes from the environment and the
  * console, as when the command runs on its own.
@@ -33,7 +37,7 @@ export interface RunContext {
  * @example
  * const lines: string[] = [];
  * const code = await run(['streetsidesoftware/.github', 'static/sponsor.md'], { log: (line) => lines.push(line) });
- * // lines is ['Copied static/sponsor.md']
+ * // lines is ['Copying from the default branch', 'Copied static/sponsor.md']
  * // code is 0
  */
 export async function run(args: string[], context?: Partial<RunContext>): Promise<number> {
@@ -48,7 +52,7 @@ export async function run(args: string[], context?: Partial<RunContext>): Promis
     return 0;
   }
 
-  const { repo, paths, output, ref, exclude, concurrency, failFast, silent } = commandLine;
+  const { repo, paths, output, exclude, concurrency, failFast, silent } = commandLine;
   if (!repo || !paths.length) {
     error('Name a repository and at least one file to copy: copy-github-files <owner>/<repo> <path>...');
     return 1;
@@ -56,6 +60,8 @@ export async function run(args: string[], context?: Partial<RunContext>): Promis
 
   let failed = false;
   try {
+    const { ref, description } = await chooseRef(commandLine, token);
+    if (!silent) log(`Copying from ${description}`);
     const source = { repo, ref, token };
     const found = await findGitHubFiles(source, paths, { exclude });
     for await (const result of copyGitHubFiles(source, found.files, output, { concurrency })) {
@@ -76,6 +82,22 @@ export async function run(args: string[], context?: Partial<RunContext>): Promis
     return 1;
   }
   return failed ? 1 : 0;
+}
+
+/**
+ * Choose the ref to copy from, with a description of it to print. An undefined ref is the default branch.
+ * The latest release is looked up once, so every file comes from the same release.
+ */
+async function chooseRef(
+  commandLine: CommandLine,
+  token: string | undefined,
+): Promise<{ ref: string | undefined; description: string }> {
+  const { repo, latest, defaultBranch, ref } = commandLine;
+  if (ref !== undefined) return { ref, description: ref };
+  const tag = defaultBranch ? undefined : await fetchLatestGitHubReleaseTag({ repo, token });
+  if (tag !== undefined) return { ref: tag, description: `${tag}, the latest release` };
+  if (latest) throw new Error(`No latest release was found in ${repo}.`);
+  return { ref: undefined, description: 'the default branch' };
 }
 
 /** Take each part of the context the caller left out from the environment and the console. */

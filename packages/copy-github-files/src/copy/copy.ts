@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { FetchOptions, GitHubSource } from '../github/index.ts';
-import { checkSource, fetchGitHubFile } from '../github/index.ts';
+import { checkSource, fetchGitHubFile, fetchLatestGitHubReleaseTag, GitHubError } from '../github/index.ts';
 
 /** What happened to one file: the local file it was written to, or why it wasn't copied. */
 export type CopyResult = { path: string; file: string } | { path: string; error: Error };
@@ -30,6 +30,8 @@ const defaultConcurrency = 8;
  * - Abort the signal. The loop then throws the signal's reason, such as the `TimeoutError` of `AbortSignal.timeout()`.
  *
  * Either way, downloads still running are stopped, and only the files already given as results are written.
+ *
+ * To copy from the latest release, use {@link copyLatestGitHubFiles}.
  *
  * @param paths - from the root of the repository, such as `static/sponsor.md`.
  * @example
@@ -78,6 +80,37 @@ export async function* copyGitHubFiles(
     internal.abort();
     pending.return();
   }
+}
+
+/**
+ * Copy files from the latest release of a GitHub repository into a folder.
+ *
+ * The latest release is the one GitHub marks as "Latest". A draft or a prerelease never is.
+ *
+ * Every file comes from the same release.
+ *
+ * Without a latest release, no file is copied, and the loop throws an error. To copy from the default branch or another
+ * ref, use {@link copyGitHubFiles}.
+ *
+ * The results, and the ways to stop early, are those of {@link copyGitHubFiles}.
+ *
+ * @param paths - from the root of the repository, such as `static/sponsor.md`.
+ * @example
+ * const source = { repo: 'streetsidesoftware/cspell' };
+ * for await (const result of copyLatestGitHubFiles(source, ['cspell.schema.json'], '.')) {
+ *   console.log('error' in result ? `Failed to copy ${result.path}` : `Copied ${result.file}`);
+ * }
+ * // Copied cspell.schema.json
+ */
+export async function* copyLatestGitHubFiles(
+  source: Omit<GitHubSource, 'ref'>,
+  paths: Iterable<string>,
+  folder: string,
+  options?: CopyOptions,
+): AsyncIterable<CopyResult> {
+  const ref = await fetchLatestGitHubReleaseTag(source, options);
+  if (ref === undefined) throw new GitHubError(`No latest release was found in ${source.repo}.`, 404, source, '');
+  yield* copyGitHubFiles({ ...source, ref }, paths, folder, options);
 }
 
 type Download = { path: string; content: Uint8Array } | { path: string; error: Error };

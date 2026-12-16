@@ -24,13 +24,21 @@ export type GitHubPath =
 
 /** An error from GitHub, with what was asked for and the HTTP status that says what went wrong. */
 export class GitHubError extends Error {
-  /** An HTTP status code that says what went wrong, such as 404 when the repository, ref or path wasn't found. */
+  /** An HTTP status code that says what went wrong, such as 404 when the repository, release, ref or path wasn't found. */
   readonly status: number;
   /** The repository that was asked for, as `owner/repo`. */
   readonly repo: string;
-  /** The branch, tag or commit that was asked for, or undefined for the repository's default branch. */
+  /**
+   * The branch, tag or commit that was asked for.
+   *
+   * It is undefined for the repository's default branch, and when the latest release was asked for.
+   */
   readonly ref: string | undefined;
-  /** The path that was asked for, such as `static/sponsor.md`, or empty for the root of the repository. */
+  /**
+   * The path that was asked for, such as `static/sponsor.md`.
+   *
+   * It is empty for the root of the repository, and when the latest release was asked for.
+   */
   readonly path: string;
 
   constructor(message: string, status: number, source: GitHubSource, path: string) {
@@ -93,16 +101,13 @@ export async function fetchGitHubPath(
   const url = new URL(`https://api.github.com/repos/${source.repo}/contents/${encodedPath}`);
   if (source.ref) url.searchParams.set('ref', source.ref);
 
-  const headers: Record<string, string> = {
-    // A file comes back raw. A folder comes back as a JSON list of its entries, whatever is asked for.
-    Accept: 'application/vnd.github.raw+json',
-    'User-Agent': 'copy-github-files',
-    'X-GitHub-Api-Version': '2022-11-28',
-  };
-  if (source.token) headers['Authorization'] = `Bearer ${source.token}`;
-
-  const response = await fetch(url, { headers, signal: options?.signal ?? null });
-  if (!response.ok) throw new GitHubError(refusal(response, source, repoPath), response.status, source, repoPath);
+  // A file comes back raw. A folder comes back as a JSON list of its entries, whatever is asked for.
+  const response = await request(url, 'application/vnd.github.raw+json', source, options);
+  if (!response.ok) {
+    const ref = source.ref ? ` at ${source.ref}` : '';
+    const asked = `${repoPath ? `${repoPath} in` : 'the root of'} ${source.repo}${ref}`;
+    throw new GitHubError(refusal(response, source, asked), response.status, source, repoPath);
+  }
   if (response.headers.get('content-type')?.startsWith('application/vnd.github.raw')) {
     return { type: 'file', path: repoPath, content: await response.bytes() };
   }
@@ -114,6 +119,47 @@ export async function fetchGitHubPath(
     return { type: isSubmodule ? ('submodule' as const) : type, name, path };
   });
   return { type: 'dir', path: repoPath, entries };
+}
+
+/**
+ * Find the latest release of a GitHub repository, and return its tag.
+ *
+ * It is the release GitHub marks as "Latest". A draft or a prerelease never is.
+ *
+ * Without a latest release, the result is `undefined`. As a `ref`, that means the default branch.
+ *
+ * To read every file from the same release, ask once and use the tag as the `ref` of each call.
+ *
+ * @example
+ * const tag = await fetchLatestGitHubReleaseTag({ repo: 'streetsidesoftware/cspell' });
+ * // The tag of the latest release, such as v10.7.0
+ */
+export async function fetchLatestGitHubReleaseTag(
+  source: Omit<GitHubSource, 'ref'>,
+  options?: FetchOptions,
+): Promise<string | undefined> {
+  checkSource(source);
+  const url = new URL(`https://api.github.com/repos/${source.repo}/releases/latest`);
+  const response = await request(url, 'application/vnd.github+json', source, options);
+  // GitHub gives the same 404 for a repository it can't find. Reading a file from it then fails with its own error.
+  if (response.status === 404) return undefined;
+  if (!response.ok) {
+    const asked = `the latest release of ${source.repo}`;
+    throw new GitHubError(refusal(response, source, asked), response.status, source, '');
+  }
+  const release = (await response.json()) as { tag_name: string };
+  return release.tag_name;
+}
+
+/** Send a request to GitHub's API, with the token when there is one. A refused request is returned, not thrown. */
+function request(url: URL, accept: string, source: GitHubSource, options: FetchOptions | undefined): Promise<Response> {
+  const headers: Record<string, string> = {
+    Accept: accept,
+    'User-Agent': 'copy-github-files',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+  if (source.token) headers['Authorization'] = `Bearer ${source.token}`;
+  return fetch(url, { headers, signal: options?.signal ?? null });
 }
 
 /** An entry of a folder, as GitHub lists it. */
@@ -146,15 +192,15 @@ export function checkRepoPath(repoPath: string): void {
  * Return the message for a refused request: the rate limit when it ran out, or else the status code, since HTTP/2
  * responses carry no status text.
  * The request that uses up the limit is still answered with its own status, so only a 403 or 429 means the limit.
+ *
+ * @param asked - what was asked for, to follow "for" in the message.
  */
-function refusal(response: Response, source: GitHubSource, repoPath: string): string {
+function refusal(response: Response, source: GitHubSource, asked: string): string {
   const limitStatus = response.status === 403 || response.status === 429;
   if (limitStatus && response.headers.get('x-ratelimit-remaining') === '0') {
     return source.token
       ? "GitHub's rate limit was reached."
       : "GitHub's rate limit was reached. A token raises the limit.";
   }
-  const ref = source.ref ? ` at ${source.ref}` : '';
-  const asked = repoPath ? `${repoPath} in ${source.repo}` : `the root of ${source.repo}`;
-  return `GitHub responded with status ${response.status} for ${asked}${ref}`;
+  return `GitHub responded with status ${response.status} for ${asked}`;
 }
