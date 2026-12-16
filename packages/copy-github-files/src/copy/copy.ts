@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -33,34 +34,36 @@ const defaultConcurrency = 8;
  *
  * To copy from the latest release, use {@link copyLatestGitHubFiles}.
  *
- * @param paths - from the root of the repository, such as `static/sponsor.md`.
+ * @param source - the repository to copy from, such as `{ repo: 'streetsidesoftware/.github' }`.
+ * @param sourceFilePaths - the files to copy, as paths from the root of the repository, such as `static/sponsor.md`.
+ * @param targetFolder - the local folder to copy into, such as `.` for the current folder.
+ * @param options - how to run the copy, such as `{ concurrency: 2 }`.
  * @example
  * const source = { repo: 'streetsidesoftware/.github' };
- * for await (const result of copyGitHubFiles(source, ['static/sponsor.md'], '.')) {
+ * const targetFolder = '.';
+ * for await (const result of copyGitHubFiles(source, ['static/sponsor.md'], targetFolder)) {
  *   console.log('error' in result ? `Failed to copy ${result.path}` : `Copied ${result.file}`);
  * }
  * // Copied static/sponsor.md
  */
 export async function* copyGitHubFiles(
   source: GitHubSource,
-  paths: Iterable<string>,
-  folder: string,
+  sourceFilePaths: Iterable<string>,
+  targetFolder: string,
   options?: CopyOptions,
 ): AsyncIterable<CopyResult> {
   checkSource(source);
   // A string is an iterable of its characters, so a lone path would be read one character at a time.
-  if (typeof paths === 'string') throw new Error("The paths must be a list of paths, such as ['static/sponsor.md'].");
+  assert(typeof sourceFilePaths !== 'string', "The source file paths must be a list, such as ['static/sponsor.md'].");
   const concurrency = options?.concurrency ?? defaultConcurrency;
   const callerSignal = options?.signal;
-  if (!Number.isInteger(concurrency) || concurrency < 1) {
-    throw new Error('The concurrency must be a whole number of at least 1.');
-  }
+  assert(Number.isInteger(concurrency) && concurrency >= 1, 'The concurrency must be a whole number of at least 1.');
   callerSignal?.throwIfAborted();
 
   // Stops every download still running when the loop ends early, through a break, a return or a throw.
   const internal = new AbortController();
   const signal = callerSignal ? AbortSignal.any([callerSignal, internal.signal]) : internal.signal;
-  const pending = pullOnce(paths);
+  const pending = pullOnce(sourceFilePaths);
   const running = new Set<Promise<Finished>>();
   try {
     for (;;) {
@@ -73,7 +76,7 @@ export async function* copyGitHubFiles(
       const finished = await Promise.race(running);
       running.delete(finished.task);
       callerSignal?.throwIfAborted();
-      yield await write(finished.downloaded, folder);
+      yield await write(finished.downloaded, targetFolder);
       callerSignal?.throwIfAborted();
     }
   } finally {
@@ -94,23 +97,27 @@ export async function* copyGitHubFiles(
  *
  * The results, and the ways to stop early, are those of {@link copyGitHubFiles}.
  *
- * @param paths - from the root of the repository, such as `static/sponsor.md`.
+ * @param source - the repository to copy from, such as `{ repo: 'streetsidesoftware/cspell' }`.
+ * @param sourceFilePaths - the files to copy, as paths from the root of the repository, such as `static/sponsor.md`.
+ * @param targetFolder - the local folder to copy into, such as `.` for the current folder.
+ * @param options - how to run the copy, such as `{ concurrency: 2 }`.
  * @example
  * const source = { repo: 'streetsidesoftware/cspell' };
- * for await (const result of copyLatestGitHubFiles(source, ['cspell.schema.json'], '.')) {
+ * const targetFolder = '.';
+ * for await (const result of copyLatestGitHubFiles(source, ['cspell.schema.json'], targetFolder)) {
  *   console.log('error' in result ? `Failed to copy ${result.path}` : `Copied ${result.file}`);
  * }
  * // Copied cspell.schema.json
  */
 export async function* copyLatestGitHubFiles(
   source: Omit<GitHubSource, 'ref'>,
-  paths: Iterable<string>,
-  folder: string,
+  sourceFilePaths: Iterable<string>,
+  targetFolder: string,
   options?: CopyOptions,
 ): AsyncIterable<CopyResult> {
   const ref = await fetchLatestGitHubReleaseTag(source, options);
   if (ref === undefined) throw new GitHubError(`No latest release was found in ${source.repo}.`, 404, source, '');
-  yield* copyGitHubFiles({ ...source, ref }, paths, folder, options);
+  yield* copyGitHubFiles({ ...source, ref }, sourceFilePaths, targetFolder, options);
 }
 
 type Download = { path: string; content: Uint8Array } | { path: string; error: Error };
@@ -145,15 +152,14 @@ async function download(source: GitHubSource, filePath: string, signal: AbortSig
  * Write a downloaded file right before its result is given, so every file written is a file reported.
  * Takes no signal: an abort would stop the write after the file was emptied.
  */
-async function write(downloaded: Download, folder: string): Promise<CopyResult> {
+async function write(downloaded: Download, targetFolder: string): Promise<CopyResult> {
   if ('error' in downloaded) return downloaded;
-  const file = path.join(folder, ...downloaded.path.split('/'));
-  // A file name in a repository may hold a backslash, which Windows reads as a separator, so `..` can climb out.
-  const relative = path.relative(folder, file);
-  if (!relative || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
-    return { path: downloaded.path, error: new Error('A path must name a file inside the folder.') };
-  }
   try {
+    const file = path.join(targetFolder, downloaded.path);
+    // A file name in a repository may hold a backslash, which Windows reads as a separator, so `..` can climb out.
+    const relative = path.relative(targetFolder, file);
+    const isOutside = relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative);
+    assert(relative && !isOutside, 'A path must name a file inside the target folder.');
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, downloaded.content);
     return { path: downloaded.path, file };

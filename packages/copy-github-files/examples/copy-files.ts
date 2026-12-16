@@ -1,8 +1,9 @@
 import { copyGitHubFiles } from '@streetsidesoftware/copy-github-files';
 
 const source = { repo: 'streetsidesoftware/.github' };
-const files = ['static/sponsor.md', 'static/footer.md'];
-const results = copyGitHubFiles(source, files, '.');
+const sourceFiles = ['static/sponsor.md', 'static/footer.md'];
+const target = '.';
+const results = copyGitHubFiles(source, sourceFiles, target);
 for await (const result of results) {
   if ('error' in result) {
     console.error(
