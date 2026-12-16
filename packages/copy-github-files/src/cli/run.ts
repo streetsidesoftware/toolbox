@@ -89,9 +89,10 @@ export async function run(args: string[], context?: Partial<RunContext>): Promis
  * The latest release is looked up once, so every file comes from the same release.
  */
 async function chooseRef(
-  { repo, latest, defaultBranch, ref }: CommandLine,
+  commandLine: CommandLine,
   token: string | undefined,
 ): Promise<{ ref: string | undefined; description: string }> {
+  const { repo, latest, defaultBranch, ref } = commandLine;
   if (ref !== undefined) return { ref, description: ref };
   const tag = defaultBranch ? undefined : await fetchLatestGitHubRelease({ repo, token });
   if (tag !== undefined) return { ref: tag, description: `${tag}, the latest release` };

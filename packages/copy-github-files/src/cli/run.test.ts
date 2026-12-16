@@ -404,12 +404,12 @@ async function writeLocal(filePath: string, content: string): Promise<void> {
   await writeFile(path.join(cwd, filePath), content);
 }
 
-function createContext(t: TestContext, { token, latestTag }: { token?: string; latestTag?: string } = {}) {
+function createContext(t: TestContext, options?: { token?: string; latestTag?: string }) {
   const logged: string[] = [];
   const errors: string[] = [];
-  const requests = fakeGitHub(t, upstream, latestTag);
+  const requests = fakeGitHub(t, upstream, options?.latestTag);
   return {
-    token,
+    token: options?.token,
     log: (line: string) => logged.push(line),
     error: (line: string) => errors.push(line),
     logged,
