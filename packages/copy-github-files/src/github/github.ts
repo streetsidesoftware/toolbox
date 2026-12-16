@@ -69,9 +69,7 @@ export class GitHubError extends Error {
  *
  * A folder at the path counts as no file there. To read a folder's entries, use {@link fetchGitHubPath}.
  *
- * @param source - the repository to read from, such as `{ repo: 'streetsidesoftware/.github' }`.
- * @param filePath - the file to read, as a path from the root of the repository, such as `static/sponsor.md`.
- * @param options - a signal that can stop the request, such as `{ signal: AbortSignal.timeout(30_000) }`.
+ * @param filePath - from the root of the repository, such as `static/sponsor.md`.
  * @example
  * const content = await fetchGitHubFile({ repo: 'streetsidesoftware/.github' }, 'static/sponsor.md');
  * console.log(new TextDecoder().decode(content));
@@ -97,10 +95,7 @@ export async function fetchGitHubFile(
  *
  * To read a path that must be a file, use {@link fetchGitHubFile}.
  *
- * @param source - the repository to read from, such as `{ repo: 'streetsidesoftware/.github' }`.
- * @param repoPath - the file or folder to read, as a path from the root of the repository, such as `static/sponsor.md`
- *   or `static`. Empty for the root.
- * @param options - a signal that can stop the request, such as `{ signal: AbortSignal.timeout(30_000) }`.
+ * @param repoPath - from the root of the repository, such as `static/sponsor.md` or `static`. Empty for the root.
  * @example
  * const found = await fetchGitHubPath({ repo: 'streetsidesoftware/.github' }, 'static');
  * if (found.type === 'dir') console.log(found.entries.map((entry) => entry.path));
@@ -212,7 +207,8 @@ export function checkRepoPath(repoPath: string): void {
  * Return the message for a refused request: the rate limit when it ran out, or else the status code, since HTTP/2
  * responses carry no status text.
  * The request that uses up the limit is still answered with its own status, so only a 403 or 429 means the limit.
- * In the message, `asked` follows "for", so it's worded as what was asked for, such as `the latest release of <repo>`.
+ *
+ * @param asked - what was asked for, to follow "for" in the message.
  */
 function refusal(response: Response, source: GitHubSource, asked: string): string {
   const limitStatus = response.status === 403 || response.status === 429;

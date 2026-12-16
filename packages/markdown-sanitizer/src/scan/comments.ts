@@ -26,10 +26,7 @@ export interface CommentSpan extends Span {
  *
  * Each search stops at the end of its node, so the time taken grows with the length of the document.
  *
- * @param markdown - the whole document, with its byte order mark if it has one.
- * @param htmlNodes - the document's HTML nodes, in document order.
- * @param offset - what to add to a node's position to get its place in `markdown`: 1 when the nodes were parsed without
- *   the byte order mark, or else 0.
+ * @param htmlNodes - in document order.
  */
 export function findComments(markdown: string, htmlNodes: Html[], offset: number): CommentSpan[] {
   const spans: CommentSpan[] = [];

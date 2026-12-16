@@ -30,9 +30,10 @@ export interface RunContext {
  * - a pattern matched no file, or a folder it looks in couldn't be listed
  * - a file couldn't be copied
  *
- * @param args - the command's arguments, without `node` and the script, as in `process.argv.slice(2)`.
- * @param context - the token, and where each line goes. Any part left out comes from the environment and the console,
- *   as when the command runs on its own.
+ * The context gives the token, and where each line goes. Any part left out comes from the environment and the
+ * console, as when the command runs on its own.
+ *
+ * @param args - without `node` and the script, as in `process.argv.slice(2)`.
  * @example
  * const lines: string[] = [];
  * const code = await run(['streetsidesoftware/.github', 'static/sponsor.md'], { log: (line) => lines.push(line) });

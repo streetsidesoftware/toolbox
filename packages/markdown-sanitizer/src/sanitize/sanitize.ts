@@ -41,7 +41,7 @@ export function sanitize(markdown: string, mode: 'remove' | 'reveal'): string {
 
 /**
  * Replace each piece of hidden text with what `replacement` returns for it.
- * The callback gets the piece and `previous`, the last character of the output so far, or `''` when there is none.
+ * @param replacement - gets the character the output has so far ended with, or `''`.
  */
 function replaceAll(markdown: string, found: Found[], replacement: (found: Found, previous: string) => string): string {
   const parts: string[] = [];

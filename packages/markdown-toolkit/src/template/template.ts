@@ -50,7 +50,6 @@ export function template(
  *   Markdown allows no spaces in a URL, so write `{​@name@​}` there, or wrap the URL in `<…>`.
  * - A placeholder without a replacement stays in place, so a later call can substitute it.
  *
- * @param markdown - the template: Markdown with placeholders in it.
  * @param replacements - by placeholder name, or a {@link TemplateResolver}. In an object, a dotted name, such as
  *   `engines.cspell`, reaches into a nested object.
  * @example
@@ -75,7 +74,6 @@ export function blockTemplate(markdown: string, replacements: TemplateReplacemen
  * - A replacement can be text, a link, formatting or code.
  * - A placeholder without a replacement stays in place, so a later call can substitute it.
  *
- * @param markdown - the template: one paragraph of Markdown with placeholders in it.
  * @param replacements - by placeholder name, or a {@link TemplateResolver}. In an object, a dotted name, such as
  *   `engines.cspell`, reaches into a nested object.
  * @example
@@ -118,7 +116,6 @@ export function inlineTemplate(
  *   Markdown allows no spaces in a URL, so write `{​@name@​}` there, or wrap the URL in `<…>`.
  * - A placeholder without a replacement stays in place, so a later call can substitute it.
  *
- * @param markdown - the template: the text of a whole Markdown file, which can start with frontmatter.
  * @param replacements - by placeholder name, or a {@link TemplateResolver}. In an object, a dotted name, such as
  *   `engines.cspell`, reaches into a nested object.
  * @example

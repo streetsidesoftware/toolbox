@@ -90,10 +90,7 @@ function isBlank(c: string | undefined): boolean {
   return c === ' ' || c === '\t' || c === '\r' || c === '\n';
 }
 
-/**
- * Return the inline nodes without the spaces, tabs and line endings at their start.
- * When `breaks` is `true`, the line breaks there go too.
- */
+/** @param breaks - line breaks go too. */
 function trimBlanksAtStart(nodes: readonly PhrasingContent[], breaks: boolean): PhrasingContent[] {
   for (let i = 0; i < nodes.length; ++i) {
     const node = nodes[i];
@@ -108,10 +105,7 @@ function trimBlanksAtStart(nodes: readonly PhrasingContent[], breaks: boolean): 
   return [];
 }
 
-/**
- * Return the inline nodes without the spaces, tabs and line endings at their end.
- * When `breaks` is `true`, the line breaks there go too.
- */
+/** @param breaks - line breaks go too. */
 function trimBlanksAtEnd(nodes: readonly PhrasingContent[], breaks: boolean): PhrasingContent[] {
   for (let i = nodes.length - 1; i >= 0; --i) {
     const node = nodes[i];
