@@ -23,10 +23,9 @@ How the packages in this repo are built, tested, and packaged for npm.
   not on the callback's parameter.
 - **Tools are root dev dependencies.** Declare a build or test tool once in the root `package.json`, not in a
   package.
-- **Our own published packages are root dev dependencies too.** When a package in `packages/*` needs another one only
-  for its tests or examples, declare that one in the root `package.json`. Release Please releases every package that
-  lists a released package, even in `devDependencies`, so a new `test-each` would otherwise release packages that
-  didn't change.
+- **Our own packages needed only for tests or examples are root dev dependencies too.** Declare them in the root
+  `package.json`, not in a package under `packages/*`. Release Please releases every package that lists a released
+  package, even in `devDependencies`. A new `test-each` would otherwise release packages that didn't change.
 
 ## Dependencies
 
