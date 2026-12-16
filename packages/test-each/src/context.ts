@@ -79,6 +79,7 @@ async function waitForSubtests(running: RunningTest): Promise<void> {
 
 /**
  * Create a context that adds `each` and `for` to the real one, and forwards everything else to it.
+ *
  * The methods of the real context read private fields, so they only work when `this` is the real context.
  */
 function createContext(real: NodeTestContext, register: RunningTest['register']): TestContext {

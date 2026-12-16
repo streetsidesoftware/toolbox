@@ -4,6 +4,7 @@ type Args<F> = [name: string | undefined, options: TestOptions | undefined, fn: 
 
 /**
  * Sort out the arguments of a `test` or `describe` call, where each one is optional.
+ *
  * The name defaults to the function's own, since the function that reaches `node:test` is a wrapper without it.
  */
 export function parseArgs<F extends (...args: never[]) => unknown>(args: readonly unknown[]): Args<F> {

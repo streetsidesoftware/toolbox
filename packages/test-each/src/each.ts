@@ -13,7 +13,8 @@ type EachFn<C> = (item: unknown, context: C) => void | Promise<void>;
 
 /**
  * Create a function that takes a table or a list, and registers one test or suite for each row or item.
- * @param name - names the function in the errors for a malformed table.
+ *
+ * The errors for a malformed table start with `name`.
  */
 export function createFor<C>(name: string, register: Register<C>) {
   return (source: TemplateStringsArray | readonly unknown[], ...values: unknown[]) => {
