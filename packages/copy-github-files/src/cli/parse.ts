@@ -7,7 +7,7 @@ Copy files from a GitHub repository. Each file keeps its path from the root of t
 
 A path can be a simple glob pattern, such as 'static/*.md'.
 
-The files come from the latest release, or from the default branch when there is no release. To choose, use one of
+The files come from the latest release, or from the default branch when there is none. To choose, use one of
 --latest, --default-branch and --ref.
 
 Options:

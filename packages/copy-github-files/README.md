@@ -141,8 +141,8 @@ a token with read access to it, such as a fine-grained personal access token or 
 ### When a file can't be copied
 
 Each file is copied on its own. If one fails, such as a path that doesn't exist in that release or on that branch, the
-others are still copied. The command says which file failed and why, and exits with code 1. With `--fail-fast`, it stops at the first
-file that fails.
+others are still copied. The command says which file failed and why, and exits with code 1. With `--fail-fast`, it
+stops at the first file that fails.
 
 A pattern is different: if a folder it looks in can't be listed, such as one that doesn't exist, the command shows
 the error, copies nothing, and exits with code 1.
