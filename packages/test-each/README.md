@@ -1,7 +1,7 @@
 # @streetsidesoftware/test-each
 
 Table-driven tests for [`node:test`](https://nodejs.org/api/test.html), written as tagged-template tables like
-vitest's `test.each` and `describe.each`.
+vitest's `test.each` and `describe.each`, or as lists like its `test.for` and `describe.for`.
 
 ## Install
 
@@ -137,6 +137,67 @@ describeEach`
 
 The suite function also gets the `node:test` `SuiteContext` as its second argument.
 
+### `testFor` and `describeFor`
+
+Use `testFor` to register one `test` per item of a list. The list can be built when the tests load, such as from the
+files in a folder.
+
+For example, check each file in a package's `exports`:
+
+<!--- @@inject: examples/test-for.test.ts --->
+
+```ts
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+
+import { testFor } from '@streetsidesoftware/test-each';
+
+const { exports } = JSON.parse(readFileSync('package.json', 'utf8'));
+const items = Object.entries<string>(exports).map(([name, file]) => ({
+  name,
+  file,
+}));
+
+testFor(items)('$name points to a file', ({ file }) => {
+  assert.ok(existsSync(file));
+});
+// ✔ '.' points to a file
+// ✔ './package.json' points to a file
+```
+
+<!--- @@inject-end: examples/test-for.test.ts --->
+
+Use `describeFor` to register one `describe` suite per item instead.
+
+- The function gets the item as it is, and the context as its second argument. An array isn't spread into separate
+  arguments.
+- TypeScript takes the item's type from the list. To have it check the items, pass their type, as in
+  `testFor<{ name: string; file: string }>`.
+- An empty list registers nothing.
+
+Both also take a table, which works as it does in `testEach` and `describeEach`:
+
+<!--- @@inject: examples/test-for-table.test.ts --->
+
+```ts
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+
+import { testFor } from '@streetsidesoftware/test-each';
+
+testFor`
+  file             | exists
+  ${'README.md'}   | ${true}
+  ${'missing.txt'} | ${false}
+`('$file exists: $exists', ({ file, exists }) => {
+  assert.equal(existsSync(file), exists);
+});
+// ✔ 'README.md' exists: true
+// ✔ 'missing.txt' exists: false
+```
+
+<!--- @@inject-end: examples/test-for-table.test.ts --->
+
 ### Titles
 
 A title can use the row's values:
@@ -146,10 +207,37 @@ A title can use the row's values:
 - A path such as `$input.length` or `$a.val` reaches into the value, as in vitest. A missing key gives `undefined`.
 - A `$name` that isn't a column is left as it is.
 
+For a list:
+
+- Each property of an object works like a column.
+- `$0` is the item itself, such as a string or a class. A path works too, so `$0.name` is the name of a class.
+- For an array, `$0` is the first element, `$1` the second, and so on.
+
+For example, show each file name in the title:
+
+<!--- @@inject: examples/item-title.test.ts --->
+
+```ts
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+
+import { testFor } from '@streetsidesoftware/test-each';
+
+testFor(['LICENSE', 'README.md'])('has a $0 file', (file) => {
+  assert.ok(existsSync(file));
+});
+// ✔ has a 'LICENSE' file
+// ✔ has a 'README.md' file
+```
+
+<!--- @@inject-end: examples/item-title.test.ts --->
+
+The `%` codes of vitest, such as `%s`, stay as written.
+
 ### Options
 
-To pass `node:test` options, such as `timeout` or `skip`, put them between the title and the function. Every row's
-test or suite gets the same options.
+To pass `node:test` options, such as `timeout` or `skip`, put them between the title and the function. The test or
+suite of every row or item gets the same options.
 
 For example, give each row's test a time limit:
 
@@ -175,7 +263,8 @@ testEach`
 
 <!--- @@inject-end: examples/options.test.ts --->
 
-To skip or mark a single row of `testEach`, call the [test context](#test-context) instead, such as `t.skip()`.
+To skip or mark a single row or item of `testEach` or `testFor`, call the [test context](#test-context) instead, such
+as `t.skip()`.
 
 ### Errors
 
