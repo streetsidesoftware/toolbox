@@ -39,7 +39,8 @@ In the last row, use whichever best describes the intent. A noun phrase suits mo
 - When you rewrite a comment, start from the code. The old comment may be wrong.
 - Write short sentences, one idea each, as many as the comment needs. Don't squeeze several facts into one long line.
   There's no one-line limit.
-- A comment covers its own subject. How a function gets to a type belongs in the function's comment, not the type's.
+- A comment covers its own subject. A type's comment doesn't explain how a function creates a value of that type.
+  That goes in the function's comment.
 - A type's comment says what the type is for, not what it holds. Its members already show that, and they change.
 - Don't open with a verb that adds nothing. "Holds the URL." says no more than "The URL.", and "Describes a link." no
   more than "A link."
@@ -74,12 +75,35 @@ This doc leaves them out, since they can't be seen.
 A doc comment is the `/** … */` comment on a function, class, type, property or variable. These rules cover all of
 them, internal and exported.
 
-- The summary is the first line: one sentence on a line of its own, followed by a blank line. Where [Voice](#voice)
-  allows a noun phrase, it can be that instead of a sentence. When there's nothing to add, the summary is the whole
-  comment.
+- The summary is the first line: one sentence on a line of its own, followed by a blank line, even when only tags such
+  as `@param` follow. Where [Voice](#voice) allows a noun phrase, it can be that instead of a sentence. When there's
+  nothing to add, the summary is the whole comment.
 - Rules, exceptions and edge cases go in the details, after the summary.
-- One topic per paragraph or list. Every sentence in a paragraph is about that paragraph's subject.
-- Markdown joins consecutive lines into one paragraph. Separate ideas need a blank line between them, or a list.
+- Give each point a paragraph of its own, or use a list when the points are parallel. Two facts about the same function
+  are two points.
+- Keep sentences together only when they make the same point, such as a rule and its reason, or two sides of one rule.
+- Markdown joins consecutive lines into one paragraph, so a new line isn't enough. Put a blank line between points.
+
+Before: three points run together.
+
+```ts
+/**
+ * Choose the ref to copy from, with a description of it to print. An undefined ref is the default branch.
+ * The latest release is looked up once, so every file comes from the same release.
+ */
+```
+
+After: the summary, then a paragraph for each point. The last one keeps its reason.
+
+```ts
+/**
+ * Choose the ref to copy from, with a description of it to print.
+ *
+ * An undefined ref is the default branch.
+ *
+ * The latest release is looked up once, so every file comes from the same release.
+ */
+```
 
 ## Internal functions
 
