@@ -33,7 +33,7 @@ const defaultConcurrency = 8;
  *
  * To copy from the latest release, use {@link copyLatestGitHubFiles}.
  *
- * @param paths - from the root of the repository, such as `static/sponsor.md`.
+ * @param sourceFiles - the files to copy, as paths from the root of the repository, such as `static/sponsor.md`.
  * @param targetFolder - the local folder to copy into, such as `.` for the current folder.
  * @example
  * const source = { repo: 'streetsidesoftware/.github' };
@@ -45,13 +45,15 @@ const defaultConcurrency = 8;
  */
 export async function* copyGitHubFiles(
   source: GitHubSource,
-  paths: Iterable<string>,
+  sourceFiles: Iterable<string>,
   targetFolder: string,
   options?: CopyOptions,
 ): AsyncIterable<CopyResult> {
   checkSource(source);
   // A string is an iterable of its characters, so a lone path would be read one character at a time.
-  if (typeof paths === 'string') throw new Error("The paths must be a list of paths, such as ['static/sponsor.md'].");
+  if (typeof sourceFiles === 'string') {
+    throw new Error("The source files must be a list of paths, such as ['static/sponsor.md'].");
+  }
   const concurrency = options?.concurrency ?? defaultConcurrency;
   const callerSignal = options?.signal;
   if (!Number.isInteger(concurrency) || concurrency < 1) {
@@ -62,7 +64,7 @@ export async function* copyGitHubFiles(
   // Stops every download still running when the loop ends early, through a break, a return or a throw.
   const internal = new AbortController();
   const signal = callerSignal ? AbortSignal.any([callerSignal, internal.signal]) : internal.signal;
-  const pending = pullOnce(paths);
+  const pending = pullOnce(sourceFiles);
   const running = new Set<Promise<Finished>>();
   try {
     for (;;) {
@@ -96,7 +98,7 @@ export async function* copyGitHubFiles(
  *
  * The results, and the ways to stop early, are those of {@link copyGitHubFiles}.
  *
- * @param paths - from the root of the repository, such as `static/sponsor.md`.
+ * @param sourceFiles - the files to copy, as paths from the root of the repository, such as `static/sponsor.md`.
  * @param targetFolder - the local folder to copy into, such as `.` for the current folder.
  * @example
  * const source = { repo: 'streetsidesoftware/cspell' };
@@ -108,13 +110,13 @@ export async function* copyGitHubFiles(
  */
 export async function* copyLatestGitHubFiles(
   source: Omit<GitHubSource, 'ref'>,
-  paths: Iterable<string>,
+  sourceFiles: Iterable<string>,
   targetFolder: string,
   options?: CopyOptions,
 ): AsyncIterable<CopyResult> {
   const ref = await fetchLatestGitHubReleaseTag(source, options);
   if (ref === undefined) throw new GitHubError(`No latest release was found in ${source.repo}.`, 404, source, '');
-  yield* copyGitHubFiles({ ...source, ref }, paths, targetFolder, options);
+  yield* copyGitHubFiles({ ...source, ref }, sourceFiles, targetFolder, options);
 }
 
 type Download = { path: string; content: Uint8Array } | { path: string; error: Error };

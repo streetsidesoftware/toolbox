@@ -190,7 +190,7 @@ describe('copyGitHubFiles', () => {
     const requests = fakeGitHub(t, upstream);
 
     await assert.rejects(collect(copyGitHubFiles(source, 'static/sponsor.md', folder)), {
-      message: "The paths must be a list of paths, such as ['static/sponsor.md'].",
+      message: "The source files must be a list of paths, such as ['static/sponsor.md'].",
     });
     assert.deepEqual(requests, []);
   });
