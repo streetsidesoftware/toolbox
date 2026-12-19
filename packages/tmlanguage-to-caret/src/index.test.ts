@@ -52,6 +52,23 @@ describe('grammarToCaret', () => {
     assert.equal(grammarToCaret(grammar, '7', { header: 'a.txt' }), '// a.txt\n> 7\n# ^ constant.numeric\n');
   });
 
+  test('takes a grammar from another copy of vscode-textmate', async () => {
+    const grammar = await createGrammar(exampleGrammar);
+    const states: unknown[] = [];
+    const recorder: api.IGrammar = {
+      tokenizeLine: (line, state) => {
+        states.push(state);
+        return grammar.tokenizeLine(line, state);
+      },
+      tokenizeLine2: (line, state) => grammar.tokenizeLine2(line, state),
+    };
+    grammarToCaret(recorder, '/* a\nb */');
+    assert.equal(states.length, 2);
+    // `null` starts any copy. The `INITIAL` of one copy fails in another.
+    assert.equal(states[0], null);
+    assert.ok(states[1]);
+  });
+
   test('starts each source from the beginning', async () => {
     const grammar = await createGrammar(exampleGrammar);
     grammarToCaret(grammar, '/* never closed');

@@ -2,6 +2,7 @@ total = 12
 nothing
 nothing
 nothing
+nothing
 /* a
 
 b */ end

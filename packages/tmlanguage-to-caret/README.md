@@ -13,7 +13,8 @@ npm install --save-dev @streetsidesoftware/tmlanguage-to-caret
 
 ## Command
 
-Give a grammar file and the source files to show:
+Give a grammar file and the source files to show. The grammar is JSON when its name ends with `.json`, and XML
+otherwise:
 
 ```sh
 tmlanguage-to-caret example.tmLanguage.json sample.txt
@@ -27,14 +28,17 @@ The caret file goes to the standard output, with the path of each source file ab
 #         ^^ constant.numeric
 ```
 
-| Option           | Meaning                                                        |
-| ---------------- | -------------------------------------------------------------- |
-| `--all-lines`    | Show the lines without scopes too. By default, they're omitted |
-| `--line-numbers` | Show the line numbers of the source                            |
+| Option           | Meaning                             |
+| ---------------- | ----------------------------------- |
+| `--all-lines`    | Show every line                     |
+| `--line-numbers` | Show the line numbers of the source |
+
+By default, lines without scopes are omitted, apart from one line before and after each line with scopes.
 
 ## Library
 
-Use `tmLanguageToCaret` with the content of a grammar file and a source text. It returns the text and writes no files:
+Use `tmLanguageToCaret` with the parsed content of a grammar file and a source text. It returns the text
+and writes no files:
 
 ```ts
 import { tmLanguageToCaret } from '@streetsidesoftware/tmlanguage-to-caret';
@@ -63,7 +67,10 @@ test('sample.txt', async (t) => {
 
 The last argument takes the
 [options of caret-annotations](https://github.com/streetsidesoftware/toolbox/tree/main/packages/caret-annotations#options),
-such as `collapse` to omit the lines without scopes, or `header` to add a comment above the source.
+such as `header` to add a comment above the source. Set `collapse` to `false`, as in the test above, to show every
+line.
+
+For an XML grammar, parse the file with `parseRawGrammar` from `vscode-textmate` first.
 
 ### One grammar for many sources
 

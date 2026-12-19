@@ -1,14 +1,14 @@
 import type { Annotation, CaretOptions } from '@streetsidesoftware/caret-annotations';
 import { caret } from '@streetsidesoftware/caret-annotations';
-import type { IGrammar } from 'vscode-textmate';
-import textmate from 'vscode-textmate';
+import type { IGrammar, StateStack } from 'vscode-textmate';
 
 /**
  * Show the scopes a prepared grammar gives each part of a source text, as a segment of a `.caret` file.
  *
  * The scope of the whole text isn't shown, so text without marks has no scope of its own.
  *
- * Lines without marks are omitted, apart from one line of context. To show every line, set `collapse` to `false`.
+ * By default, lines without marks are omitted, apart from one line of context. To show every line, set `collapse` to
+ * `false`.
  *
  * @param grammar - a grammar from {@link createGrammar}, or one loaded with `vscode-textmate`.
  * @param source - the text to show.
@@ -28,7 +28,8 @@ export function grammarToCaret(grammar: IGrammar, source: string, options?: Care
 
 /** Return an annotation for each token that has a scope of its own. */
 function* scopeAnnotations(grammar: IGrammar, source: string): Generator<Annotation> {
-  let ruleStack = textmate.INITIAL;
+  // Not `INITIAL`, which only works with grammars from the same copy of vscode-textmate.
+  let ruleStack: StateStack | null = null;
   let lineStart = 0;
   for (const lineWithReturn of source.split('\n')) {
     // A grammar's `$` doesn't match before a carriage return.

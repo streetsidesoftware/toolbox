@@ -21,7 +21,7 @@ describe('run', () => {
         > total = 12
         #         ^^ constant.numeric
         > nothing
-        > nothing
+        @@ 2 lines @@
         > nothing
         > /* a
         # ^^ comment.block
@@ -47,6 +47,11 @@ describe('run', () => {
       `,
     },
     {
+      name: 'files with a byte order mark',
+      args: ['fixtures/bom.tmLanguage.json', 'fixtures/bom.txt'],
+      expected: '// fixtures/bom.txt\n> b 1\n# ^ first\n',
+    },
+    {
       name: 'an XML grammar',
       args: ['fixtures/example.tmLanguage', 'fixtures/other.txt', '--line-numbers'],
       expected: unindent`\
@@ -60,8 +65,8 @@ describe('run', () => {
   });
 
   test('shows the lines without scopes only with --all-lines', async () => {
-    const args = [grammarFile, 'LICENSE'];
-    assert.match((await runWith(args)).output, /^@@ \d+ lines @@$/m);
+    const args = [grammarFile, 'fixtures/sample.txt'];
+    assert.match((await runWith(args)).output, /^@@ 2 lines @@$/m);
     assert.doesNotMatch((await runWith([...args, '--all-lines'])).output, /^@@/m);
   });
 

@@ -9,6 +9,11 @@ import { grammarToCaret } from './grammarToCaret.ts';
  *
  * It's {@link createGrammar} and {@link grammarToCaret} in one call.
  *
+ * The scope of the whole text isn't shown, so text without marks has no scope of its own.
+ *
+ * By default, lines without marks are omitted, apart from one line of context. To show every line, set `collapse` to
+ * `false`.
+ *
  * @param tmLanguage - the content of the tmLanguage file.
  * @param source - the text to show.
  * @param options - how to write the segment, the same as for `caret` in `@streetsidesoftware/caret-annotations`.

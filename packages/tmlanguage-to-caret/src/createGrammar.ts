@@ -6,14 +6,24 @@ import oniguruma from 'vscode-oniguruma';
 import type { IGrammar, IOnigLib, IRawGrammar } from 'vscode-textmate';
 import textmate from 'vscode-textmate';
 
-/** The content of a tmLanguage file, such as an imported `.tmLanguage.json`. */
+/** The parsed content of a tmLanguage file, such as an imported `.tmLanguage.json`. */
 export interface TmLanguage {
   /** The scope of the whole text, such as `source.js`. */
   readonly scopeName: string;
   /** The rules to match at the top level of the text. */
   readonly patterns: readonly object[];
-  /** Anything else in the file, such as the `repository` of shared rules. */
-  readonly [key: string]: unknown;
+  /** Rules that other rules include by name. */
+  readonly repository?: object | undefined;
+  /** Rules to add in the scopes that match a selector. */
+  readonly injections?: object | undefined;
+  /** The scopes of other grammars to add this one to. It has no effect here. */
+  readonly injectionSelector?: string | undefined;
+  /** The name of the language. */
+  readonly name?: string | undefined;
+  /** The file extensions of the language, without the dot. */
+  readonly fileTypes?: readonly string[] | undefined;
+  /** A regular expression for the first line of a file in the language. */
+  readonly firstLineMatch?: string | undefined;
 }
 
 let regExpEngine: Promise<IOnigLib> | undefined;
