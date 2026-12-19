@@ -70,7 +70,8 @@
       "component": "@streetsidesoftware/auto-resolve-map"
     },
     "packages/caret-annotations": {
-      "component": "@streetsidesoftware/caret-annotations"
+      "component": "@streetsidesoftware/caret-annotations",
+      "release-as": "1.0.0"
     },
     "packages/copy-github-files": {
       "component": "@streetsidesoftware/copy-github-files"
