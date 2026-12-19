@@ -6,7 +6,8 @@ export const usage = `Usage: tmlanguage-to-caret [options] <grammar file> <sourc
 
 Shows the scopes a tmLanguage grammar gives each source file, as a caret file.
 
-The caret file goes to the standard output, unless --write or --check is given.
+The caret file goes to the standard output, unless --write or --check is given. Each source file has its own part,
+which starts with the file and the scope name of the grammar.
 
 Arguments:
   grammar file         the grammar, such as example.tmLanguage.json; any other extension is read as XML

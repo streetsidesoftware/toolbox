@@ -23,7 +23,10 @@ describe('run', () => {
       name: 'one file',
       args: [grammarFile, 'fixtures/sample.txt'],
       expected: unindent`\
-        // fixtures/sample.txt
+        ---
+        source: fixtures/sample.txt
+        grammar: source.example
+        ---
         > total = 12
         #         ^^ constant.numeric
         > nothing
@@ -43,11 +46,17 @@ describe('run', () => {
       name: 'several files, as segments',
       args: [grammarFile, 'fixtures/other.txt', 'fixtures/other.txt'],
       expected: unindent`\
-        // fixtures/other.txt
+        ---
+        source: fixtures/other.txt
+        grammar: source.example
+        ---
         > sum = 3
         #       ^ constant.numeric
 
-        // fixtures/other.txt
+        ---
+        source: fixtures/other.txt
+        grammar: source.example
+        ---
         > sum = 3
         #       ^ constant.numeric
       `,
@@ -56,7 +65,10 @@ describe('run', () => {
       name: 'an XML grammar',
       args: ['fixtures/example.tmLanguage', 'fixtures/other.txt', '--line-numbers'],
       expected: unindent`\
-        // fixtures/other.txt
+        ---
+        source: fixtures/other.txt
+        grammar: source.example
+        ---
           1 > sum = 3
             #       ^ constant.numeric
       `,
@@ -74,24 +86,24 @@ describe('run', () => {
   test('shows the files a pattern matches, sorted by path', async (t) => {
     const folder = await sampleFolder(t);
     const { output } = await runWith([grammarFile, `${folder}/**/*.txt`]);
-    assert.deepEqual(output.match(/^\/\/ .*/gm), [
-      `// ${path.join(folder, 'nested/b.txt')}`,
-      `// ${path.join(folder, 'other.txt')}`,
-      `// ${path.join(folder, 'sample.txt')}`,
+    assert.deepEqual(output.match(/^source: .*/gm), [
+      `source: ${path.join(folder, 'nested/b.txt')}`,
+      `source: ${path.join(folder, 'other.txt')}`,
+      `source: ${path.join(folder, 'sample.txt')}`,
     ]);
   });
 
   test('takes every pattern that Node does', async (t) => {
     const folder = await sampleFolder(t);
     const { output } = await runWith([grammarFile, `${folder}/@(other|none).txt`]);
-    assert.deepEqual(output.match(/^\/\/ .*/gm), [`// ${path.join(folder, 'other.txt')}`]);
+    assert.deepEqual(output.match(/^source: .*/gm), [`source: ${path.join(folder, 'other.txt')}`]);
   });
 
   test('leaves out the folders a pattern matches', async (t) => {
     const folder = await sampleFolder(t);
     const { code, output } = await runWith([grammarFile, `${folder}/*`]);
     assert.equal(code, 0);
-    assert.equal(output.match(/^\/\/ /gm)?.length, 2);
+    assert.equal(output.match(/^source: /gm)?.length, 2);
   });
 
   test('reads a path that exists as a file, not as a pattern', async (t) => {
@@ -164,7 +176,7 @@ describe('run', () => {
 });
 
 describe('caret files', () => {
-  test('writes a caret file next to each source, without a header', async (t) => {
+  test('writes a caret file next to each source, with only its name in the front matter', async (t) => {
     const folder = await sampleFolder(t);
     const { code, output, errors } = await runWith([grammarFile, `${folder}/*.txt`, '--write']);
     assert.deepEqual({ code, errors }, { code: 0, errors: [] });
@@ -175,6 +187,10 @@ describe('caret files', () => {
     assert.equal(
       await readFile(path.join(folder, 'other.txt.caret'), 'utf8'),
       unindent`\
+        ---
+        source: other.txt
+        grammar: source.example
+        ---
         > sum = 3
         #       ^ constant.numeric
       `,
@@ -264,10 +280,10 @@ async function runWith(
   return { code, output, errors };
 }
 
-/** Return the first character of each row below the header, such as `>##` for a source line with two rows of marks. */
+/** Return the first character of each row below the front matter, such as `>##` for a source line with two rows of marks. */
 async function rowKinds(args: string[]): Promise<string> {
   const { output } = await runWith(args);
-  return output.replace(/^\/\/.*\n/, '').replace(/^(.).*\n/gm, '$1');
+  return output.replace(/^---\n.*?\n---\n/s, '').replace(/^(.).*\n/gm, '$1');
 }
 
 /** Create a folder with `sample.txt`, `other.txt` and `nested/b.txt`, for the length of a test. */

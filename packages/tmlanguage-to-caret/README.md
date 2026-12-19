@@ -20,10 +20,14 @@ otherwise:
 tmlanguage-to-caret example.tmLanguage.json sample.txt
 ```
 
-The caret file goes to the standard output, with the path of each source file above its part:
+The caret file goes to the standard output. Each source file has its own part, which starts with the file's path and the
+scope name of the grammar:
 
 ```text
-// sample.txt
+---
+source: sample.txt
+grammar: source.example
+---
 > total = 12
 #         ^^ constant.numeric
 ```
@@ -62,7 +66,7 @@ Both work well as scripts in a `package.json`:
 
 - Give `--check` the same display options as `--write`.
 - Use a pattern that names the extension of the sources, so that it doesn't match the caret files too.
-- A caret file has no header, since its name already says which source it shows.
+- A caret file gives only the name of its source, not the path, so it's the same wherever the command runs.
 
 ### Display options
 
