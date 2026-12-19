@@ -1,5 +1,6 @@
 {
   "@streetsidesoftware/auto-resolve-map": { "trustedPublishing": true },
+  "@streetsidesoftware/caret-annotations": { "trustedPublishing": true },
   "@streetsidesoftware/copy-github-files": { "trustedPublishing": true },
   "@streetsidesoftware/env-toolkit": { "trustedPublishing": true },
   "@streetsidesoftware/github-action-toolkit": { "trustedPublishing": true },
