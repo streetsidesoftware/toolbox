@@ -70,8 +70,7 @@
       "component": "@streetsidesoftware/auto-resolve-map"
     },
     "packages/caret-annotations": {
-      "component": "@streetsidesoftware/caret-annotations",
-      "release-as": "1.0.0"
+      "component": "@streetsidesoftware/caret-annotations"
     },
     "packages/copy-github-files": {
       "component": "@streetsidesoftware/copy-github-files"
@@ -95,8 +94,7 @@
       "component": "@streetsidesoftware/test-each"
     },
     "packages/tmlanguage-to-caret": {
-      "component": "@streetsidesoftware/tmlanguage-to-caret",
-      "release-as": "1.0.0"
+      "component": "@streetsidesoftware/tmlanguage-to-caret"
     },
     "packages/unindent": {
       "component": "@streetsidesoftware/unindent"
