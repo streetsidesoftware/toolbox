@@ -20,7 +20,7 @@ Options:
 `;
 
 /** Where the command writes to. */
-export interface RunContext {
+interface RunContext {
   /** Write text to the standard output. */
   write: (text: string) => void;
   /** Write a line about something that went wrong. */
