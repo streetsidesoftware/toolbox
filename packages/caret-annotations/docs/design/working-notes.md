@@ -8,9 +8,9 @@ source of truth.
 ## To do
 
 - [ ] Once a version is published, [switch cspell-parsers to it](#the-switch-in-cspell-parsers).
-- [ ] Build the tool that takes a source file and a TextMate grammar, and writes a caret file. It then makes the
-      fixtures of the grammar tests here, and replaces the code in those tests that does the same. Still to decide: the
-      tool depends on this package, so a test here that uses the tool makes the two depend on each other.
+- [ ] Still to decide: use [tmlanguage-to-caret](../../../tmlanguage-to-caret) in the grammar test here, in place of the
+      test's own code that does the same. It depends on this package, but the test can use it as a dev dependency of the
+      toolbox's root, so the two don't depend on each other. It uses the built version of this package, not the source.
 - [ ] In cspell-parsers, use caret files in the Markdown parser's tests.
 
 ## Later
