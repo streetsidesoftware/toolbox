@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+  <key>scopeName</key>
+  <string>source.example</string>
+  <key>patterns</key>
+  <array>
+    <dict>
+      <key>name</key>
+      <string>constant.numeric</string>
+      <key>match</key>
+      <string>\d+</string>
+    </dict>
+  </array>
+</dict>
+</plist>
