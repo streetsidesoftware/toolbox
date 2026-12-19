@@ -65,7 +65,7 @@ Both work well as scripts in a `package.json`:
 ```
 
 - Give `--check` the same display options as `--write`.
-- Use a pattern that names the extension of the sources, so that it doesn't match the caret files too.
+- A pattern skips files that end in `.caret`. To show one, give its path.
 - A caret file gives only the name of its source, not the path, so it's the same wherever the command runs.
 
 ### Display options

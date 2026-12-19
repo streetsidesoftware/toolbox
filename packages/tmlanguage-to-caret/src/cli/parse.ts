@@ -11,7 +11,7 @@ which starts with the file and the scope name of the grammar.
 
 Arguments:
   grammar file         the grammar, such as example.tmLanguage.json; any other extension is read as XML
-  source               a file to show, or a pattern such as 'samples/**/*.txt'
+  source               a file to show, or a pattern such as 'samples/**/*.txt'; a pattern skips caret files
 
 Caret files:
   --write              write a caret file next to each source, such as sample.txt.caret for sample.txt

@@ -213,6 +213,16 @@ describe('caret files', () => {
     assert.deepEqual(await runWith([...args, '--write']), upToDate);
   });
 
+  test('skips the caret files that a pattern matches, but not one given by its path', async (t) => {
+    const folder = await sampleFolder(t);
+    const args = [grammarFile, `${folder}/*`];
+    await runWith([...args, '--write']);
+    assert.equal((await runWith([...args, '--write'])).output, 'All caret files are up to date.\n');
+
+    const caretFile = path.join(folder, 'other.txt.caret');
+    assert.equal((await runWith([grammarFile, caretFile, '--write'])).output, `Wrote ${caretFile}.caret\n`);
+  });
+
   test('fails the check for a missing and a different caret file, and changes neither', async (t) => {
     const folder = await sampleFolder(t);
     const stored = path.join(folder, 'other.txt.caret');
