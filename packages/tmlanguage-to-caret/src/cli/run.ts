@@ -57,10 +57,10 @@ export async function run(args: string[], context: RunContext = consoleContext()
       return 1;
     }
 
-    const rawGrammar = textmate.parseRawGrammar(await readText(grammarFile), grammarFile);
+    const rawGrammar = textmate.parseRawGrammar(await readFile(grammarFile, 'utf8'), grammarFile);
     const grammar = await createGrammar(rawGrammar);
     for (const [index, sourceFile] of sourceFiles.entries()) {
-      const segment = grammarToCaret(grammar, await readText(sourceFile), {
+      const segment = grammarToCaret(grammar, await readFile(sourceFile, 'utf8'), {
         header: sourceFile,
         collapse: !values['all-lines'],
         showLineNumbers: values['line-numbers'],
@@ -72,11 +72,6 @@ export async function run(args: string[], context: RunContext = consoleContext()
     context.error(caught instanceof Error ? caught.message : String(caught));
     return 1;
   }
-}
-
-/** Read a UTF-8 file, without its byte order mark. */
-async function readText(file: string): Promise<string> {
-  return new TextDecoder().decode(await readFile(file));
 }
 
 function consoleContext(): RunContext {

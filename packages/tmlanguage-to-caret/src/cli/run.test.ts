@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -64,18 +63,6 @@ describe('run', () => {
     const args = [grammarFile, 'fixtures/sample.txt'];
     assert.match((await runWith(args)).output, /^@@ 2 lines @@$/m);
     assert.doesNotMatch((await runWith([...args, '--all-lines'])).output, /^@@/m);
-  });
-
-  test('drops the byte order mark of each file', async (t) => {
-    await mkdir('.tmp', { recursive: true });
-    t.after(() => rm('.tmp', { recursive: true }));
-    const grammar = { scopeName: 'source.bom', patterns: [{ name: 'first', match: '^b' }] };
-    await writeFile('.tmp/bom.tmLanguage.json', '\uFEFF' + JSON.stringify(grammar));
-    await writeFile('.tmp/bom.txt', '\uFEFFb 1\n');
-
-    const { code, output } = await runWith(['.tmp/bom.tmLanguage.json', '.tmp/bom.txt']);
-    assert.equal(output, '// .tmp/bom.txt\n> b 1\n# ^ first\n');
-    assert.equal(code, 0);
   });
 
   test('shows the usage', async () => {
