@@ -204,5 +204,5 @@ Turning a tool's output into annotations belongs to the caller, not to this pack
 - **No runtime dependencies,** like most toolbox packages.
 - **It comes with a TextMate grammar for caret files,** so that each kind of line is colored on its own.
 - **A tool for TextMate grammars is a package of its own,**
-  [tmlanguage-to-caret](https://github.com/streetsidesoftware/toolbox/tree/main/packages/tmlanguage-to-caret). It takes
-  a source text and a tmLanguage grammar, and returns caret text. So this package doesn't need a grammar parser.
+  [tmlanguage-to-caret](../../../tmlanguage-to-caret). It takes a source text and a tmLanguage grammar, and returns
+  caret text. So this package doesn't need a grammar parser.

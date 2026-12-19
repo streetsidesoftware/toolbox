@@ -10,7 +10,8 @@ source of truth.
 - [ ] Once a version is published, [switch cspell-parsers to it](#the-switch-in-cspell-parsers).
 - [ ] Still to decide: use [tmlanguage-to-caret](../../../tmlanguage-to-caret) in the grammar test here, in place of the
       test's own code that does the same. It depends on this package, but the test can use it as a dev dependency of the
-      toolbox's root, so the two don't depend on each other. It uses the built version of this package, not the source.
+      toolbox's root, so the two don't depend on each other. The tool uses the built version of this package, so the test
+      would check the last build, not the current source.
 - [ ] In cspell-parsers, use caret files in the Markdown parser's tests.
 
 ## Later
