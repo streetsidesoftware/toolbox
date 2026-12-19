@@ -1,0 +1,40 @@
+{
+  "name": "@streetsidesoftware/caret-annotations",
+  "version": "0.0.1-alpha.0",
+  "private": true,
+  "description": "A file format and a library for visualizing the output of parsers, grammars, colorizers, etc. -- Private until verified",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/streetsidesoftware/toolbox.git",
+    "directory": "packages/caret-annotations"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "license": "MIT",
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json",
+    "./caret.tmLanguage.json": "./caret.tmLanguage.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "caret.tmLanguage.json",
+    "dist",
+    "!dist/**/*.map"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "clean": "shx rm -rf dist coverage.lcov",
+    "coverage": "node --experimental-config-file=../../.config/coverage.json --test \"src/**/!(*.no-coverage).test.ts\"",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "test:update": "node --test --test-update-snapshots \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

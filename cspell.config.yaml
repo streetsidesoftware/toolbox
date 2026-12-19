@@ -17,6 +17,7 @@ ignorePaths:
   - node_modules
   - dist
   - packages/test-each/lib
+  - packages/caret-annotations/fixtures
   - coverage
   - .claude/worktrees
   - pnpm-lock.yaml
