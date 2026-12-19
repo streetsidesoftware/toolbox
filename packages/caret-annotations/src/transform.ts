@@ -23,7 +23,7 @@ interface MappedSpan {
   isOneToOne: boolean;
 }
 
-/** Works out which parts of its range an annotation emits, and which lines of its text differ from the source. */
+/** Work out which parts of its range an annotation emits, and which lines of its text differ from the source. */
 export function readTransform(source: string, annotation: Annotation): Transform {
   const { range, text } = annotation;
   if (text === undefined) return { emittedRanges: [range], transformedLines: [] };
@@ -36,9 +36,9 @@ export function readTransform(source: string, annotation: Annotation): Transform
 }
 
 /**
- * Reads the map.
+ * Read the map into spans.
  *
- * Leaves out the spans that become nothing.
+ * A span that becomes nothing is left out.
  */
 function* mappedSpans(annotation: Annotation, text: string): Generator<MappedSpan> {
   const { range, map = [] } = annotation;
@@ -84,7 +84,7 @@ function* transformedLines(source: string, text: string, spans: MappedSpan[]): G
   }
 }
 
-/** Splits the transformed text at each line break that it shares with the source. */
+/** Split the transformed text at each line break that it shares with the source. */
 function* textLineRanges(source: string, text: string, spans: MappedSpan[]): Generator<TextRange> {
   let start = 0;
   let spanIndex = 0;
@@ -112,7 +112,7 @@ function* textLineRanges(source: string, text: string, spans: MappedSpan[]): Gen
   if (start < text.length) yield [start, text.length];
 }
 
-/** Returns the source from the first character that a part of the transformed text comes from to the last. */
+/** Return the source from the first character that a part of the transformed text comes from to the last. */
 function sourceOfLine(source: string, lineSpans: MappedSpan[], lineRange: TextRange): string {
   const first = lineSpans.find(hasSource);
   const last = lineSpans.findLast(hasSource);
@@ -125,7 +125,7 @@ function sourceOfLine(source: string, lineSpans: MappedSpan[], lineRange: TextRa
 }
 
 /**
- * Returns the source offset a text offset comes from.
+ * Return the source offset a text offset comes from.
  *
  * A span that isn't one to one can't be split, so every offset in it comes from its start.
  */
@@ -133,7 +133,7 @@ function sourceOffset(span: MappedSpan, textOffset: number): number {
   return span.sourceRange[0] + (span.isOneToOne ? Math.max(textOffset - span.textRange[0], 0) : 0);
 }
 
-/** Returns the index of the span that holds a text offset, searching from an earlier index. */
+/** Return the index of the span that holds a text offset, searching from an earlier index. */
 function indexOfSpanAt(spans: MappedSpan[], textOffset: number, fromIndex: number): number {
   let index = fromIndex;
   while (spans[index].textRange[1] <= textOffset) ++index;

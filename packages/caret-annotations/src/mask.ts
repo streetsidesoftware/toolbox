@@ -1,7 +1,7 @@
 const regExpSpace = /\s/;
 
 /**
- * Returns which code units of a line the mask shows: the text that isn't emitted.
+ * Return which code units of a line the mask shows: the text that isn't emitted.
  *
  * Whitespace that isn't emitted only counts between two characters that the mask shows.
  */

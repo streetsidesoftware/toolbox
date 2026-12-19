@@ -20,7 +20,7 @@ export interface SegmentRow {
   hasLineNumber: boolean;
 }
 
-/** Writes the source lines of a segment and the rows under them, with a marker in place of each run of omitted lines. */
+/** Write the source lines of a segment and the rows under them, with a marker in place of each run of omitted lines. */
 export function* segmentRows(lines: Iterable<AnnotatedLine>, settings: CollapseSettings): Generator<SegmentRow> {
   const { collapse, contextLines, omittedLinesBefore } = settings;
   /** The number of omitted lines that no marker stands for yet. */
@@ -62,7 +62,7 @@ function toSegmentRows(line: AnnotatedLine, lineIndex: number): SegmentRow[] {
 }
 
 /**
- * Writes a run of lines without marks.
+ * Write a run of lines without marks.
  *
  * A marker for the omitted lines comes first, then the lines that are shown.
  *

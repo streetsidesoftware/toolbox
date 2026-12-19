@@ -7,11 +7,11 @@ source of truth.
 
 ## To do
 
-- [ ] [Move the package to the toolbox](#the-move-to-the-toolbox).
-- [ ] In the toolbox, build the tool that takes a source file and a TextMate grammar, and writes a caret file. It then
-      makes the fixtures of the grammar tests here, and replaces the code in those tests that does the same. Still to
-      decide: the tool depends on this package, so a test here that uses the tool makes the two depend on each other.
-- [ ] Use caret files in the Markdown parser's tests.
+- [ ] Once a version is published, [switch cspell-parsers to it](#the-switch-in-cspell-parsers).
+- [ ] Build the tool that takes a source file and a TextMate grammar, and writes a caret file. It then makes the
+      fixtures of the grammar tests here, and replaces the code in those tests that does the same. Still to decide: the
+      tool depends on this package, so a test here that uses the tool makes the two depend on each other.
+- [ ] In cspell-parsers, use caret files in the Markdown parser's tests.
 
 ## Later
 
@@ -20,8 +20,8 @@ source of truth.
   - Closer to the width on screen. Wide characters take about 1.7 columns in editors and on GitHub, and exactly 2 in
     terminals.
 - A mode that writes every line fully escaped, as a JSON string.
-- A test in the Markdown parser's suite that checks every stored caret file still has its input. vitest doesn't notice
-  a stored file whose test is gone.
+- A test in the suite of cspell-parsers' Markdown parser that checks every stored caret file still has its
+  input. vitest doesn't notice a stored file whose test is gone.
 
 ## Settled along the way
 
@@ -147,17 +147,14 @@ interface Annotation {
 - **Empty lines, and comments other than the `header`,** aren't options. The library writes one segment. Whoever
   creates the file adds them around it.
 
-## The move to the toolbox
+## The switch in cspell-parsers
 
-What to know before moving the package:
+The package was copied from [cspell-parsers](https://github.com/streetsidesoftware/cspell-parsers), which keeps its own
+copy until a version is published. What to know before switching it over and removing that copy:
 
-- `@internal/caret-snapshots` uses the workspace package. It needs a published version afterwards.
-- Files that stay here link to this package's docs: `docs/designs/README.md`, `docs/feature-design.md` and the README of
-  `@internal/caret-snapshots`.
-- The TypeScript and build configs extend files shared in this repository.
-- The `repository` field in `package.json` points here, and so does the link to the format in the package's README.
-- The toolbox's Prettier and spell checker must skip the fixtures, and git must keep their line endings as LF.
-- The package is private, at version `0.0.0`.
+- `@internal/caret-snapshots` uses the copy as a workspace package. It needs the published version instead.
+- Files there link to the copy's docs, and need links to the docs here: `docs/designs/README.md`,
+  `docs/feature-design.md` and the README of `@internal/caret-snapshots`.
 
 ## Notes
 
@@ -168,7 +165,7 @@ What to know before moving the package:
 - Line endings: a file with `\r\n` gets nothing at the end of each line. A carriage return in the middle of a line is a
   control character, shown as its picture.
 
-### Checked with this repository's tools
+### Checked with the tools of cspell-parsers
 
 - vitest's `toMatchFileSnapshot` writes a missing file locally, fails on a missing file in CI, fails on a difference
   everywhere, and rewrites with `-u`. Node's `t.assert.fileSnapshot` is what the grammar repositories use.

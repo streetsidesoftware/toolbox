@@ -12,3 +12,5 @@ static/published.json
 # An example's output and data files, kept exactly as written.
 packages/*/examples/**/*.md
 !packages/*/examples/**/README.md
+# Fixtures a test compares byte for byte.
+packages/caret-annotations/fixtures/

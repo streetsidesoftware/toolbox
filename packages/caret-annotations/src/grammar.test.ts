@@ -33,7 +33,7 @@ async function loadGrammar(): Promise<IGrammar> {
 }
 
 /**
- * Returns an annotation for each token that has a scope of its own.
+ * Return an annotation for each token that has a scope of its own.
  *
  * The scope of the whole file isn't in the labels.
  */

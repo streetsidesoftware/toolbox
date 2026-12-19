@@ -54,8 +54,8 @@ annotation that runs over several lines, or long lines.
 - **Annotations are a flat list.** They aren't nested, and most cover part of one line. The aim is to show how source
   becomes text, not to rebuild the original from the annotations.
 - **It knows nothing about cspell or TextMate.** A parser's tags and a grammar's scopes are both labels. Anything else
-  is an attribute, with a name and a value the caller chooses. So the same package serves parsers here and grammars in
-  other repositories.
+  is an attribute, with a name and a value the caller chooses. So the same package serves cspell's parsers and the
+  grammars of other repositories.
 - **It writes no files.** It returns text. The caller's test runner compares and updates the stored file, so it works
   with vitest and with Node's own test runner.
 - **No setting is right for everyone.** Where nothing fits every viewer or file, such as how wide a line can be, there's
@@ -197,10 +197,11 @@ Turning a tool's output into annotations belongs to the caller, not to this pack
 
 ## The package
 
-- **Built here first,** for the tests of this repository's parsers. The package isn't published from here.
-- **Moved to the toolbox,** and published there, once it's mature. Grammar repositories can then use it instead of their
-  own copies. This design moves with it.
+- **Built in [cspell-parsers](https://github.com/streetsidesoftware/cspell-parsers) first,** for the tests of its
+  parsers.
+- **Moved to the toolbox to be published,** once it was mature. Grammar repositories can then use it instead of their
+  own copies.
 - **No runtime dependencies,** like most toolbox packages.
 - **It comes with a TextMate grammar for caret files,** so that each kind of line is colored on its own.
-- **A tool for TextMate grammars is a package of its own,** built in the toolbox after the move. It takes a source file
-  and any TextMate grammar, and writes a caret file.
+- **A tool for TextMate grammars is a package of its own,** built in the toolbox too. It takes a source file and any
+  TextMate grammar, and writes a caret file.

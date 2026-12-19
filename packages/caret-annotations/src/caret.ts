@@ -6,11 +6,20 @@ import { formatRow } from './render.ts';
 import type { Annotation, CaretOptions } from './types.ts';
 
 /**
- * Returns one segment of a `.caret` file, which shows a source text with its annotations.
+ * Create one segment of a `.caret` file, which shows a source text with its annotations.
  *
  * Give the annotations in the order their rows should have, normally sorted by where they start.
  *
  * Every line of the segment ends with a line break, so segments can be joined into one `.caret` file.
+ *
+ * @example
+ * caret('let total = 1;', [
+ *   { range: [0, 3], labels: ['storage.type'] },
+ *   { range: [4, 9], labels: ['variable'] },
+ * ]);
+ * // > let total = 1;
+ * // # ^^^ storage.type
+ * // #     ^^^^^ variable
  */
 export function caret(source: string, annotations: Iterable<Annotation>, options: CaretOptions = {}): string {
   const { frontMatter = '', header = '' } = options;
@@ -45,13 +54,17 @@ export function caret(source: string, annotations: Iterable<Annotation>, options
     return lineNumber.padStart(lineNumberMarginDigitsAt(row.lineIndex)) + ' ';
   }
 
-  /** Returns the number of digits that the line number margin has room for at a line. */
+  /** Return the number of digits that the line number margin has room for at a line. */
   function lineNumberMarginDigitsAt(lineIndex: number): number {
     return Math.max(String(startLineNumberingAt + lineIndex).length, lineNumberMarginWidth);
   }
 }
 
-/** Puts a `---` line before and after the text. Returns an empty string for an empty text. */
+/**
+ * Put a `---` line before and after the text.
+ *
+ * An empty text gives an empty string.
+ */
 function frontMatterBlock(text: string): string {
   if (!text) return '';
   const lineBreak = text.endsWith('\n') ? '' : '\n';

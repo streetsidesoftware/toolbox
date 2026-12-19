@@ -1,11 +1,14 @@
 # @streetsidesoftware/caret-annotations
 
-> [!WARNING]
-> This package is a work in progress, and it isn't published. Its API can still change.
-
 A file format and a library for visualizing the output of parsers, grammars, colorizers, etc. A `.caret` file shows the
 source text, with carets under each annotated part and its labels next to them. Commit these files next to a parser's
 tests, and a pull request's diff shows what a parser change did.
+
+## Install
+
+```sh
+npm install @streetsidesoftware/caret-annotations
+```
 
 ## Usage
 
@@ -86,7 +89,7 @@ The mask shows what was dropped: text outside every annotation, and text that a 
 
 ## The format
 
-[The caret file format](https://github.com/streetsidesoftware/cspell-parsers/blob/main/packages/caret-annotations/docs/format.md)
+[The caret file format](https://github.com/streetsidesoftware/toolbox/blob/main/packages/caret-annotations/docs/format.md)
 describes what a `.caret` file contains.
 
 ## Colors
@@ -95,3 +98,17 @@ The package includes a TextMate grammar that colors `.caret` files. Its scope na
 
 Import it as `@streetsidesoftware/caret-annotations/caret.tmLanguage.json`. A VS Code extension needs the path of the
 file instead, relative to the extension.
+
+## Requirements
+
+<!-- @@inject: ../../static/requirements.md#values-file=:package.json -->
+
+## License
+
+<!-- @@inject: ../../static/licenseTpl.md#values-file=:package.json -->
+
+## Support Future Development
+
+<!--- @@inject: ../../static/sponsor.md --->
+
+<!--- @@inject: ../../static/footer.md --->

@@ -9,7 +9,7 @@ export interface Line {
 }
 
 /**
- * Splits a text at `\n` and `\r\n`.
+ * Split a text at `\n` and `\r\n`.
  *
  * A trailing line break doesn't start another line.
  */
@@ -22,7 +22,7 @@ export function* splitLines(text: string): Generator<Line> {
   }
 }
 
-/** Returns the line that starts at an offset. */
+/** Return the line that starts at an offset. */
 function lineAt(text: string, start: number): Line {
   const lineFeedOffset = text.indexOf('\n', start);
   if (lineFeedOffset < 0) return { range: [start, text.length], nextLineStart: text.length };

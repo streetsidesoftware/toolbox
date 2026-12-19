@@ -7,9 +7,7 @@ export type TextRange = readonly [start: number, end: number];
 
 /** A piece of the source text, and what to show for it. */
 export interface Annotation {
-  /**
-   * Where the annotation is in the source.
-   */
+  /** Where the annotation is in the source. */
   readonly range: TextRange;
 
   /**
@@ -47,14 +45,13 @@ export interface Annotation {
  */
 export interface ReplacementMap {
   /**
-   * Returns what to show for the character, or `undefined` for the standard replacement.
+   * Return what to show for the character, or `undefined` for the standard replacement.
    *
    * The character is a single code point.
    */
   get(char: string): string | undefined;
 }
 
-/** The options of `caret`. */
 export interface CaretOptions {
   /**
    * Facts about the segment, such as the path of the source, to write at its start between two `---` lines.

@@ -7,7 +7,7 @@ const regExpStartsWithMark = /^\p{Mark}/v;
 const regExpEndsWithPunctuation = /[\p{Punctuation}\p{Symbol}]$/v;
 
 /**
- * Splits a line of text into ranges that fit in a number of columns.
+ * Split a line of text into ranges that fit in a number of columns, measured on the rendered text.
  *
  * A range ends at the last place that fits:
  *
@@ -19,8 +19,6 @@ const regExpEndsWithPunctuation = /[\p{Punctuation}\p{Symbol}]$/v;
  * Each range has some text, even when only its indentation fits.
  *
  * Whitespace that a row ends with isn't written, so it doesn't need to fit.
- *
- * @param rendered - The text as it's shown.
  */
 export function wrapText(text: string, rendered: RenderedText, maxWidth: number): TextRange[] {
   const { columns } = rendered;
@@ -41,13 +39,13 @@ export function wrapText(text: string, rendered: RenderedText, maxWidth: number)
 }
 
 /**
- * Splits a label into ranges that fit in a number of columns.
+ * Split a label into ranges that fit in a number of columns.
  *
  * A range ends after the last `.` that fits, or else anywhere but next to a no-break space or before a combining mark.
  *
  * Each range but the last leaves a column for the `\` after it.
  *
- * @param indent - The number of columns that each range after the first is indented by.
+ * Each range after the first is indented by `indent` columns.
  */
 export function wrapLabel(text: string, columns: number[], maxWidth: number, indent: number): TextRange[] {
   const ranges: TextRange[] = [];
@@ -68,7 +66,7 @@ export function wrapLabel(text: string, columns: number[], maxWidth: number, ind
   return ranges;
 }
 
-/** Returns the last offset up to `limit` where the text can break, after at least one character. */
+/** Return the last offset up to `limit` where the text can break, after at least one character. */
 function lastBreakWithin(text: string, start: number, limit: number): number {
   return findLastOffset(start + 1, limit, (offset) => canBreak(text, offset)) ?? wholeCharacterEnd(text, start, limit);
 }
@@ -112,7 +110,7 @@ function canBreak(text: string, offset: number): boolean {
   );
 }
 
-/** Returns the last offset up to `limit` that doesn't split a surrogate pair, after at least one character. */
+/** Return the last offset up to `limit` that doesn't split a surrogate pair, after at least one character. */
 function wholeCharacterEnd(text: string, start: number, limit: number): number {
   const end = Math.max(limit, start + 1);
   if (!isInsidePair(text, end)) return end;
@@ -123,7 +121,7 @@ function isInsidePair(text: string, offset: number): boolean {
   return (text.codePointAt(offset - 1) ?? 0) > 0xffff;
 }
 
-/** Returns the last offset that is at most `maxWidth` after the start. */
+/** Return the last offset that is at most `maxWidth` after the start. */
 function lastOffsetWithin(columns: number[], start: number, maxWidth: number): number {
   let offset = start;
   while (offset + 1 < columns.length && columns[offset + 1] - columns[start] <= maxWidth) ++offset;

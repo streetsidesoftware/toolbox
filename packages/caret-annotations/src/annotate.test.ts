@@ -187,7 +187,7 @@ function annotate(source: string, annotations: Annotation[]) {
   return [...annotateLines(source, annotations, settings)];
 }
 
-/** Returns the rows under each source line. */
+/** Return the rows under each source line. */
 function rowsOf(source: string, annotations: Annotation[]): string[][] {
   return annotate(source, annotations).map(({ lineSegments }) => lineSegments.flatMap(({ rows }) => rows));
 }

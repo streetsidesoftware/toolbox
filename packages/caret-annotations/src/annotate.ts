@@ -25,7 +25,7 @@ export interface AnnotateSettings extends RenderSettings {
   lineWrappingWidth: number;
   /** The width of the margin for labels, on the right of the source lines. */
   labelMarginWidth: number;
-  /** Returns the width of the margin for line numbers at a line, with the space after the number. */
+  /** Return the width of the margin for line numbers at a line, with the space after the number. */
   lineNumberMarginWidthAt: (lineIndex: number) => number;
 }
 
@@ -71,9 +71,9 @@ interface LineSegment extends RenderedText {
 }
 
 /**
- * Writes each source line and the rows under it.
+ * Write each source line and the rows under it.
  *
- * Reads the annotations as it goes, one past those that start on the line it returns.
+ * The annotations are read along the way, one past those that start on the line it returns.
  */
 export function* annotateLines(
   source: string,
@@ -116,7 +116,7 @@ export function* annotateLines(
   }
 }
 
-/** Returns the number of columns a line's rows have after their prefix. */
+/** Return the number of columns a line's rows have after their prefix. */
 function rowWidthOf(lineIndex: number, settings: AnnotateSettings): number {
   const { lineWrappingWidth, lineNumberMarginWidthAt } = settings;
   return Math.max(lineWrappingWidth - lineNumberMarginWidthAt(lineIndex) - prefixWidth, 1);
@@ -133,7 +133,7 @@ function renderLine(source: string, line: Line, settings: RenderSettings): LineS
   };
 }
 
-/** Splits a line into line segments that leave room for labels. */
+/** Split a line into line segments that leave room for labels. */
 function* splitIntoLineSegments(
   source: string,
   line: LineSegment,
@@ -164,7 +164,7 @@ function* splitIntoLineSegments(
   }
 }
 
-/** Writes the rows of each annotation on a line segment, with the line segment repeated between them. */
+/** Write the rows of each annotation on a line segment, with the line segment repeated between them. */
 function* rowsUnder(
   openAnnotations: OpenAnnotation[],
   lineSegment: LineSegment,
@@ -185,10 +185,10 @@ function* rowsUnder(
   }
 }
 
-/** Returns for each code unit of a line whether an annotation emits it. */
+/** Return for each code unit of a line whether an annotation emits it. */
 function emittedOnLine(openAnnotations: OpenAnnotation[], line: LineSegment): boolean[] {
   const [lineStart, lineEnd] = line.range;
-  const isEmitted = new Array<boolean>(lineEnd - lineStart).fill(false);
+  const isEmitted = Array.from({ length: lineEnd - lineStart }, () => false);
   for (const { emittedRanges, passedRangeCount } of openAnnotations) {
     for (let i = passedRangeCount; i < emittedRanges.length && emittedRanges[i][0] < lineEnd; ++i) {
       const [start, end] = emittedRanges[i];
@@ -198,7 +198,7 @@ function emittedOnLine(openAnnotations: OpenAnnotation[], line: LineSegment): bo
   return isEmitted;
 }
 
-/** Writes the mask's row under a line segment, when there's anything to show. */
+/** Write the mask's row under a line segment, when there's anything to show. */
 function* maskRow(mask: boolean[], line: LineSegment, lineSegment: LineSegment): Generator<string> {
   const [start, end] = lineSegment.range;
   const lineSegmentOffset = start - line.range[0];
@@ -250,7 +250,7 @@ function* annotationRows(
   yield* transformedTextRows(openAnnotation, stopOffset, column + Math.max(firstCaret, 0), rowWidth, settings);
 }
 
-/** Writes the labels and attributes next to the marks, or below them when they don't all fit. */
+/** Write the labels and attributes next to the marks, or below them when they don't all fit. */
 function* labelAndAttributeRows(
   annotation: Annotation,
   marks: string,
@@ -277,7 +277,7 @@ function* labelAndAttributeRows(
   for (const { text } of shownAttributes) yield formatRow('#', labelColumn, text);
 }
 
-/** Writes a label or an attribute, with a `\` at the end of each row that continues. */
+/** Write a label or an attribute, with a `\` at the end of each row that continues. */
 function* wrappedLabelRows(text: string, rendered: RenderedText, column: number, rowWidth: number): Generator<string> {
   const { columns, offsets } = rendered;
   for (const [start, end] of wrapLabel(text, columns, rowWidth - column, labelIndent)) {
@@ -287,7 +287,7 @@ function* wrappedLabelRows(text: string, rendered: RenderedText, column: number,
 }
 
 /**
- * Writes the transformed lines that aren't written yet and start before `stopOffset` in the source.
+ * Write the transformed lines that aren't written yet and start before `stopOffset` in the source.
  *
  * Without a `stopOffset`, it writes all that are left.
  */
@@ -310,7 +310,7 @@ function* transformedTextRows(
   }
 }
 
-/** Returns the marks under a line segment. */
+/** Return the marks under a line segment. */
 function marksUnder(openAnnotation: OpenAnnotation, lineSegment: LineSegment, markedRange: TextRange): string {
   const { emittedRanges } = openAnnotation;
   const [start, end] = markedRange;
@@ -344,7 +344,7 @@ function startsAfter(openAnnotation: OpenAnnotation, lineSegment: LineSegment): 
 }
 
 /**
- * Returns the column of a source offset.
+ * Return the column of a source offset.
  *
  * An offset in or after the line break is at the end of the line segment.
  */

@@ -18,7 +18,7 @@ const placeholder = '\u25cc';
 const regExpVisibleMark = /^[\p{Mark}--\p{Default_Ignorable_Code_Point}]$/v;
 const regExpIgnorable = /^\p{Default_Ignorable_Code_Point}$/v;
 
-/** Renders text as it's shown in a caret file. */
+/** Render text as it's shown in a caret file. */
 export function renderText(text: string, startColumn: number, settings: RenderSettings): RenderedText {
   const columns: number[] = [];
   const offsets: number[] = [];
@@ -41,7 +41,7 @@ export function renderText(text: string, startColumn: number, settings: RenderSe
   return { text: rendered, columns, offsets };
 }
 
-/** Renders each text on its own, then joins them with a separator that's shown as it is. */
+/** Render each text on its own, then join them with a separator that's shown as it is. */
 export function renderJoined(texts: readonly string[], separator: string, settings: RenderSettings): RenderedText {
   const columns: number[] = [];
   const offsets: number[] = [];
@@ -70,7 +70,7 @@ export function renderJoined(texts: readonly string[], separator: string, settin
   return { text: rendered, columns, offsets };
 }
 
-/** Writes one output line: the prefix, then the text at its column. */
+/** Write one output line: the prefix, then the text at its column. */
 export function formatRow(prefix: string, column: number, text: string): string {
   return `${prefix} ${' '.repeat(column)}${text}`.trimEnd();
 }
