@@ -95,7 +95,8 @@
       "component": "@streetsidesoftware/test-each"
     },
     "packages/tmlanguage-to-caret": {
-      "component": "@streetsidesoftware/tmlanguage-to-caret"
+      "component": "@streetsidesoftware/tmlanguage-to-caret",
+      "release-as": "1.0.0"
     },
     "packages/unindent": {
       "component": "@streetsidesoftware/unindent"

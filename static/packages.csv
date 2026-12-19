@@ -8,4 +8,5 @@ Package,Description
 [`@streetsidesoftware/markdown-toolkit`](../packages/markdown-toolkit),"A toolkit for generating Markdown: builders, templates and placeholders."
 [`@streetsidesoftware/placeholders`](../packages/placeholders),Replace placeholders in a string.
 [`@streetsidesoftware/test-each`](../packages/test-each),"Table-driven tests for node:test, written as vitest-style lists or tagged-template tables."
+[`@streetsidesoftware/tmlanguage-to-caret`](../packages/tmlanguage-to-caret),"Show the scopes a tmLanguage grammar gives a source text, as a caret file."
 [`@streetsidesoftware/unindent`](../packages/unindent),Remove the common indentation from multi-line strings and template literals.
