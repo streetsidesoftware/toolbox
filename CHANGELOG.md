@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.1.0](https://github.com/streetsidesoftware/toolbox/compare/toolbox@3.0.0...toolbox@3.1.0) (2026-12-19)
+
+
+### Features
+
+* **caret-annotations:** add the caret-annotations package ([#339](https://github.com/streetsidesoftware/toolbox/issues/339)) ([86baa8c](https://github.com/streetsidesoftware/toolbox/commit/86baa8cb9df2e37605e6d0f4be918d2df0b5e560))
+* **caret-annotations:** publish to npm ([#344](https://github.com/streetsidesoftware/toolbox/issues/344)) ([1510f19](https://github.com/streetsidesoftware/toolbox/commit/1510f1946a2c8ffb29dcf8f2ff626c261e125533))
+* **tmlanguage-to-caret:** publish to npm ([#349](https://github.com/streetsidesoftware/toolbox/issues/349)) ([0dfd218](https://github.com/streetsidesoftware/toolbox/commit/0dfd218cba897c9cf411ad02d4c5db3a97774b62))
+* **tmlanguage-to-caret:** show a tmLanguage grammar's scopes as a caret file ([#345](https://github.com/streetsidesoftware/toolbox/issues/345)) ([5643a83](https://github.com/streetsidesoftware/toolbox/commit/5643a839df28aac864ae46c15952c684e069dec4))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @streetsidesoftware/tmlanguage-to-caret bumped to 1.0.0
+
 ## [3.0.0](https://github.com/streetsidesoftware/toolbox/compare/toolbox@2.7.0...toolbox@3.0.0) (2026-12-16)
 
 

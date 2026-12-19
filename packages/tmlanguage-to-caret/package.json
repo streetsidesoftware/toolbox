@@ -1,6 +1,6 @@
 {
   "name": "@streetsidesoftware/tmlanguage-to-caret",
-  "version": "0.0.1-alpha.0",
+  "version": "1.0.0",
   "description": "Show the scopes a tmLanguage grammar gives a source text, as a caret file.",
   "repository": {
     "type": "git",
