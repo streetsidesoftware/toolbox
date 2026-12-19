@@ -18,6 +18,14 @@ interface RunContext {
   terminalWidth: number | undefined;
 }
 
+/** A caret file to write, or to report. */
+interface OutdatedCaretFile {
+  path: string;
+  /** What the file should contain. */
+  text: string;
+  isMissing: boolean;
+}
+
 /**
  * Run the command with its arguments, and return its exit code.
  *
@@ -46,10 +54,22 @@ export async function run(args: string[], context: RunContext = consoleContext()
 
     const grammar = await createGrammar(textmate.parseRawGrammar(await readFile(grammarFile, 'utf8'), grammarFile));
     const sourceFiles = (await Promise.all(sources.map(findSourceFiles))).flat();
-    if (write || check) return await updateCaretFiles(grammar, sourceFiles, commandLine, context);
+    if (!write && !check) {
+      await printSegments(grammar, sourceFiles, commandLine, context);
+      return 0;
+    }
 
-    await printSegments(grammar, sourceFiles, commandLine, context);
-    return 0;
+    const outdatedFiles = await findOutdatedCaretFiles(grammar, sourceFiles, commandLine);
+    if (!outdatedFiles.length) {
+      context.write('All caret files are up to date.\n');
+      return 0;
+    }
+    if (write) {
+      await writeCaretFiles(outdatedFiles, context);
+      return 0;
+    }
+    reportCaretFiles(outdatedFiles, context);
+    return 1;
   } catch (caught) {
     context.error(caught instanceof Error ? caught.message : String(caught));
     return 1;
@@ -70,37 +90,34 @@ async function printSegments(
   }
 }
 
-/** Write the caret files that aren't up to date, or only report them for `--check`, and return the exit code. */
-async function updateCaretFiles(
+/** Find the caret files that are missing, or that differ from what the grammar gives now. */
+async function findOutdatedCaretFiles(
   grammar: IGrammar,
   sourceFiles: string[],
   commandLine: CommandLine,
-  context: RunContext,
-): Promise<number> {
+): Promise<OutdatedCaretFile[]> {
   // A caret file never depends on the terminal, so that everyone gets the same one.
   const options = caretOptions(commandLine, undefined);
-  let isUpToDate = true;
+  const outdatedFiles: OutdatedCaretFile[] = [];
   for (const sourceFile of sourceFiles) {
     const caretFile = `${sourceFile}.caret`;
     const text = grammarToCaret(grammar, await readFile(sourceFile, 'utf8'), options);
     const storedText = await readIfExists(caretFile);
-    if (text === storedText) continue;
-    isUpToDate = false;
-    if (commandLine.write) {
-      await writeFile(caretFile, text);
-      context.write(`Wrote ${caretFile}\n`);
-    } else {
-      context.error(storedText === undefined ? `Missing: ${caretFile}` : `Differs: ${caretFile}`);
-    }
+    if (text !== storedText) outdatedFiles.push({ path: caretFile, text, isMissing: storedText === undefined });
   }
+  return outdatedFiles;
+}
 
-  if (isUpToDate) {
-    context.write('All caret files are up to date.\n');
-    return 0;
+async function writeCaretFiles(outdatedFiles: OutdatedCaretFile[], context: RunContext): Promise<void> {
+  for (const { path, text } of outdatedFiles) {
+    await writeFile(path, text);
+    context.write(`Wrote ${path}\n`);
   }
-  if (commandLine.write) return 0;
+}
+
+function reportCaretFiles(outdatedFiles: OutdatedCaretFile[], context: RunContext): void {
+  for (const { path, isMissing } of outdatedFiles) context.error(`${isMissing ? 'Missing' : 'Differs'}: ${path}`);
   context.error('To update the caret files, use --write in place of --check.');
-  return 1;
 }
 
 function caretOptions(commandLine: CommandLine, defaultWidth: number | undefined): CaretOptions {

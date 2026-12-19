@@ -81,6 +81,12 @@ describe('run', () => {
     ]);
   });
 
+  test('takes every pattern that Node does', async (t) => {
+    const folder = await sampleFolder(t);
+    const { output } = await runWith([grammarFile, `${folder}/@(other|none).txt`]);
+    assert.deepEqual(output.match(/^\/\/ .*/gm), [`// ${path.join(folder, 'other.txt')}`]);
+  });
+
   test('leaves out the folders a pattern matches', async (t) => {
     const folder = await sampleFolder(t);
     const { code, output } = await runWith([grammarFile, `${folder}/*`]);
@@ -138,7 +144,12 @@ describe('run', () => {
 
   testFor([
     { name: 'no source file', args: [grammarFile], expected: /^Name a grammar file/ },
-    { name: 'a missing file', args: [grammarFile, 'fixtures/missing.txt'], expected: /ENOENT.*missing\.txt/ },
+    {
+      name: 'a missing file',
+      args: [grammarFile, 'fixtures/missing.txt'],
+      expected: /^No file matches .*missing\.txt/,
+    },
+    { name: 'a missing grammar file', args: ['fixtures/missing.json', 'fixtures/other.txt'], expected: /ENOENT/ },
     { name: 'a pattern without matches', args: [grammarFile, 'fixtures/*.none'], expected: /^No file matches/ },
     { name: 'an unknown option', args: ['--unknown'], expected: /--unknown/ },
     { name: 'a width of 0', args: ['--width', '0'], expected: /--width option must be a whole number of at least 1/ },
@@ -211,11 +222,24 @@ describe('caret files', () => {
 });
 
 describe('cli', () => {
-  test('stops without an error when the reader closes the pipe', async () => {
-    const child = spawn(process.execPath, ['src/cli.ts', grammarFile, 'fixtures/sample.txt'], { cwd: packageFolder });
-    child.stdout.destroy();
-    const [errors, [code]] = await Promise.all([text(child.stderr), once(child, 'close')]);
-    assert.deepEqual({ code, errors }, { code: 0, errors: '' });
+  test('ends without an error when the reader closes the pipe', async () => {
+    const result = await runCliWithClosedPipe([grammarFile, 'fixtures/sample.txt']);
+    assert.deepEqual(result, { code: 0, errors: '' });
+  });
+
+  test('writes every caret file when the reader closes the pipe', async (t) => {
+    const folder = await sampleFolder(t);
+    const result = await runCliWithClosedPipe([grammarFile, `${folder}/**/*.txt`, '--write']);
+    assert.deepEqual(result, { code: 0, errors: '' });
+    assert.equal((await runWith([grammarFile, `${folder}/**/*.txt`, '--check'])).code, 0);
+  });
+
+  test('still fails when the reader closes the pipe before something goes wrong', async (t) => {
+    const folder = await sampleFolder(t);
+    // A folder can't be read, which only shows after the first source is printed.
+    const { code, errors } = await runCliWithClosedPipe([grammarFile, 'fixtures/sample.txt', `${folder}/nested`]);
+    assert.equal(code, 1);
+    assert.match(errors, /EISDIR/);
   });
 
   test('writes to the standard output, and errors to the standard error', () => {
@@ -258,4 +282,11 @@ async function sampleFolder(t: TestContext): Promise<string> {
 
 function runCli(args: string[]) {
   return spawnSync(process.execPath, ['src/cli.ts', ...args], { cwd: packageFolder, encoding: 'utf8' });
+}
+
+async function runCliWithClosedPipe(args: string[]): Promise<{ code: number; errors: string }> {
+  const child = spawn(process.execPath, ['src/cli.ts', ...args], { cwd: packageFolder });
+  child.stdout.destroy();
+  const [errors, [code]] = await Promise.all([text(child.stderr), once(child, 'close')]);
+  return { code, errors };
 }
