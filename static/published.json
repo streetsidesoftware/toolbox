@@ -8,6 +8,6 @@
   "@streetsidesoftware/markdown-toolkit": { "trustedPublishing": true },
   "@streetsidesoftware/placeholders": { "trustedPublishing": true },
   "@streetsidesoftware/test-each": { "trustedPublishing": true },
-  "@streetsidesoftware/tmlanguage-to-caret": { "trustedPublishing": false },
+  "@streetsidesoftware/tmlanguage-to-caret": { "trustedPublishing": true },
   "@streetsidesoftware/unindent": { "trustedPublishing": true }
 }
