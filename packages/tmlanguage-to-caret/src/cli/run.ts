@@ -95,9 +95,7 @@ async function printSegments(
 ): Promise<void> {
   const options = caretOptions(commandLine, context.terminalWidth);
   for (const [index, sourceFile] of sourceFiles.entries()) {
-    const source = await readFile(sourceFile, 'utf8');
-    const frontMatter = segmentFrontMatter(sourceFile, grammar);
-    const segment = grammarToCaret(grammar.grammar, source, { ...options, frontMatter });
+    const segment = await createSegment(grammar, sourceFile, sourceFile, options);
     context.write(index ? `\n${segment}` : segment);
   }
 }
@@ -113,10 +111,8 @@ async function findOutdatedCaretFiles(
   const outdatedFiles: OutdatedCaretFile[] = [];
   for (const sourceFile of sourceFiles) {
     const caretFile = `${sourceFile}.caret`;
-    const source = await readFile(sourceFile, 'utf8');
     // Without the folder, the caret file is the same wherever the command runs.
-    const frontMatter = segmentFrontMatter(path.basename(sourceFile), grammar);
-    const text = grammarToCaret(grammar.grammar, source, { ...options, frontMatter });
+    const text = await createSegment(grammar, sourceFile, path.basename(sourceFile), options);
     const storedText = await readIfExists(caretFile);
     if (text !== storedText) outdatedFiles.push({ caretFile, text, isMissing: storedText === undefined });
   }
@@ -137,8 +133,16 @@ function reportCaretFiles(outdatedFiles: OutdatedCaretFile[], context: RunContex
   context.error('To update the caret files, use --write in place of --check.');
 }
 
-function segmentFrontMatter(source: string, grammar: LoadedGrammar): string {
-  return `source: ${source}\ngrammar: ${grammar.scopeName}`;
+/** Create the segment of a source file, with `sourceName` as the source in its front matter. */
+async function createSegment(
+  loadedGrammar: LoadedGrammar,
+  sourceFile: string,
+  sourceName: string,
+  options: CaretOptions,
+): Promise<string> {
+  const { grammar, scopeName } = loadedGrammar;
+  const source = await readFile(sourceFile, 'utf8');
+  return grammarToCaret(grammar, source, { ...options, frontMatter: `source: ${sourceName}\ngrammar: ${scopeName}` });
 }
 
 function caretOptions(commandLine: CommandLine, defaultWidth: number | undefined): CaretOptions {
