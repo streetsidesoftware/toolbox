@@ -1820,7 +1820,7 @@ describe('header', () => {
   });
 });
 
-/** An annotation on the first place `text` occurs in the source, from `after`. */
+/** Annotate the first place `text` occurs in the source, from `after`. */
 function mark(source: string, text: string, label: string, details: Details = {}, after = 0): Annotation {
   const start = source.indexOf(text, after);
   return { range: [start, start + text.length], labels: [label], ...details };

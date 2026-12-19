@@ -310,7 +310,11 @@ function* transformedTextRows(
   }
 }
 
-/** Return the marks under a line segment. */
+/**
+ * Return the marks under a line segment.
+ *
+ * Call it for an annotation's line segments in order: it moves `passedRangeCount` past the ranges that end before this one.
+ */
 function marksUnder(openAnnotation: OpenAnnotation, lineSegment: LineSegment, markedRange: TextRange): string {
   const { emittedRanges } = openAnnotation;
   const [start, end] = markedRange;

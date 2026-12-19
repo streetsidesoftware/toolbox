@@ -34,10 +34,6 @@
     "test:update": "node --test --test-update-snapshots \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"
   },
-  "devDependencies": {
-    "vscode-oniguruma": "^2.0.1",
-    "vscode-textmate": "^9.4.1"
-  },
   "engines": {
     "node": ">=22.18.0"
   }

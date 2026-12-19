@@ -8,7 +8,7 @@ import type { Annotation, CaretOptions } from './types.ts';
 /**
  * Create one segment of a `.caret` file, which shows a source text with its annotations.
  *
- * Give the annotations in the order their rows should have, normally sorted by where they start.
+ * Sort the annotations by where they start. The rows under a line are in the order given.
  *
  * Every line of the segment ends with a line break, so segments can be joined into one `.caret` file.
  *
