@@ -1,0 +1,45 @@
+{
+  "name": "@streetsidesoftware/tmlanguage-to-caret",
+  "version": "0.0.1-alpha.0",
+  "private": true,
+  "description": "Show the scopes a tmLanguage grammar gives a source text, as a caret file. -- Private until verified",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/streetsidesoftware/toolbox.git",
+    "directory": "packages/tmlanguage-to-caret"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./cli": "./dist/cli.js",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "tmlanguage-to-caret": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "clean": "shx rm -rf dist coverage.lcov",
+    "coverage": "node --experimental-config-file=../../.config/coverage.json --test \"src/**/!(*.no-coverage).test.ts\"",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@streetsidesoftware/caret-annotations": "workspace:^",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

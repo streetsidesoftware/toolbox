@@ -301,6 +301,18 @@ importers:
 
   packages/test-each: {}
 
+  packages/tmlanguage-to-caret:
+    dependencies:
+      '@streetsidesoftware/caret-annotations':
+        specifier: workspace:^
+        version: link:../caret-annotations
+      vscode-oniguruma:
+        specifier: ^2.0.1
+        version: 2.0.1
+      vscode-textmate:
+        specifier: ^9.4.1
+        version: 9.4.1
+
   packages/unindent: {}
 
   scripts:

@@ -1,0 +1,9 @@
+{
+  "scopeName": "source.example",
+  "patterns": [
+    { "name": "comment.block", "begin": "/\\*", "end": "\\*/" },
+    { "name": "constant.numeric", "match": "\\d+" },
+    { "name": "keyword.end", "match": "end$" },
+    { "include": "source.other" }
+  ]
+}
