@@ -25,7 +25,7 @@
     },
     "omitted-lines": {
       "match": "^\\s*(@@ .* @@)\\s*$",
-      "captures": { "1": { "name": "meta.diff.range.caret" } }
+      "captures": { "1": { "name": "punctuation.definition.tag.omitted-lines.caret" } }
     },
     "source": {
       "comment": "A source line, the rest of a long one, or a repeated one. A line number can be in front of it",
