@@ -197,6 +197,9 @@ importers:
       '@streetsidesoftware/test-each':
         specifier: workspace:*
         version: link:packages/test-each
+      '@streetsidesoftware/tmlanguage-to-caret':
+        specifier: workspace:*
+        version: link:packages/tmlanguage-to-caret
       '@streetsidesoftware/unindent':
         specifier: workspace:*
         version: link:packages/unindent
@@ -230,12 +233,6 @@ importers:
       typescript:
         specifier: ^7.1.2
         version: 7.1.2
-      vscode-oniguruma:
-        specifier: ^2.0.1
-        version: 2.0.1
-      vscode-textmate:
-        specifier: ^9.4.1
-        version: 9.4.1
 
   packages/auto-resolve-map: {}
 
