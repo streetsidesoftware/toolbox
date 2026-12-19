@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 import textmate from 'vscode-textmate';
 
-import type { CaretOptions } from '../index.ts';
+import type { CaretOptions, IGrammar } from '../index.ts';
 import { createGrammar, grammarToCaret } from '../index.ts';
 import { findSourceFiles } from './findSourceFiles.ts';
 import type { CommandLine } from './parse.ts';
@@ -46,42 +46,61 @@ export async function run(args: string[], context: RunContext = consoleContext()
 
     const grammar = await createGrammar(textmate.parseRawGrammar(await readFile(grammarFile, 'utf8'), grammarFile));
     const sourceFiles = (await Promise.all(sources.map(findSourceFiles))).flat();
-    const toCaret = async (sourceFile: string, options: CaretOptions) =>
-      grammarToCaret(grammar, await readFile(sourceFile, 'utf8'), options);
+    if (write || check) return await updateCaretFiles(grammar, sourceFiles, commandLine, context);
 
-    if (!write && !check) {
-      const options = caretOptions(commandLine, context.terminalWidth);
-      for (const [index, sourceFile] of sourceFiles.entries()) {
-        const segment = await toCaret(sourceFile, { ...options, header: sourceFile });
-        context.write(index ? `\n${segment}` : segment);
-      }
-      return 0;
-    }
-
-    // A caret file never depends on the terminal, so that everyone gets the same one.
-    const options = caretOptions(commandLine, undefined);
-    let changed = 0;
-    for (const sourceFile of sourceFiles) {
-      const caretFile = `${sourceFile}.caret`;
-      const text = await toCaret(sourceFile, options);
-      const storedText = await readIfExists(caretFile);
-      if (text === storedText) continue;
-      ++changed;
-      if (write) {
-        await writeFile(caretFile, text);
-        context.write(`Wrote ${caretFile}\n`);
-      } else {
-        context.error(storedText === undefined ? `Missing: ${caretFile}` : `Differs: ${caretFile}`);
-      }
-    }
-    if (!changed) context.write('All caret files are up to date.\n');
-    if (!changed || write) return 0;
-    context.error('To update the caret files, use --write in place of --check.');
-    return 1;
+    await printSegments(grammar, sourceFiles, commandLine, context);
+    return 0;
   } catch (caught) {
     context.error(caught instanceof Error ? caught.message : String(caught));
     return 1;
   }
+}
+
+async function printSegments(
+  grammar: IGrammar,
+  sourceFiles: string[],
+  commandLine: CommandLine,
+  context: RunContext,
+): Promise<void> {
+  const options = caretOptions(commandLine, context.terminalWidth);
+  for (const [index, sourceFile] of sourceFiles.entries()) {
+    const source = await readFile(sourceFile, 'utf8');
+    const segment = grammarToCaret(grammar, source, { ...options, header: sourceFile });
+    context.write(index ? `\n${segment}` : segment);
+  }
+}
+
+/** Write the caret files that aren't up to date, or only report them for `--check`, and return the exit code. */
+async function updateCaretFiles(
+  grammar: IGrammar,
+  sourceFiles: string[],
+  commandLine: CommandLine,
+  context: RunContext,
+): Promise<number> {
+  // A caret file never depends on the terminal, so that everyone gets the same one.
+  const options = caretOptions(commandLine, undefined);
+  let isUpToDate = true;
+  for (const sourceFile of sourceFiles) {
+    const caretFile = `${sourceFile}.caret`;
+    const text = grammarToCaret(grammar, await readFile(sourceFile, 'utf8'), options);
+    const storedText = await readIfExists(caretFile);
+    if (text === storedText) continue;
+    isUpToDate = false;
+    if (commandLine.write) {
+      await writeFile(caretFile, text);
+      context.write(`Wrote ${caretFile}\n`);
+    } else {
+      context.error(storedText === undefined ? `Missing: ${caretFile}` : `Differs: ${caretFile}`);
+    }
+  }
+
+  if (isUpToDate) {
+    context.write('All caret files are up to date.\n');
+    return 0;
+  }
+  if (commandLine.write) return 0;
+  context.error('To update the caret files, use --write in place of --check.');
+  return 1;
 }
 
 function caretOptions(commandLine: CommandLine, defaultWidth: number | undefined): CaretOptions {

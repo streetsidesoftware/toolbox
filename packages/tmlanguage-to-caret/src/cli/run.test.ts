@@ -118,13 +118,9 @@ describe('run', () => {
     const folder = await sampleFolder(t);
     const file = path.join(folder, 'numbers.txt');
     await writeFile(file, '1 2 3 4');
-    const rowKinds = async (...options: string[]) => {
-      const { output } = await runWith([grammarFile, file, ...options]);
-      return output.replace(/^\/\/.*\n/, '').replace(/^(.).*\n/gm, '$1');
-    };
-    assert.equal(await rowKinds(), '>###^#');
-    assert.equal(await rowKinds('--repeat-source', '1'), '>#^#^#^#');
-    assert.equal(await rowKinds('--repeat-source', '0'), '>####');
+    assert.equal(await rowKinds([grammarFile, file]), '>###^#');
+    assert.equal(await rowKinds([grammarFile, file, '--repeat-source', '1']), '>#^#^#^#');
+    assert.equal(await rowKinds([grammarFile, file, '--repeat-source', '0']), '>####');
   });
 
   test('wraps at the width of the terminal, unless --width is given', async () => {
@@ -232,16 +228,22 @@ describe('cli', () => {
 
 async function runWith(
   args: string[],
-  { terminalWidth }: { terminalWidth?: number } = {},
+  options: { terminalWidth?: number } = {},
 ): Promise<{ code: number; output: string; errors: string[] }> {
   let output = '';
   const errors: string[] = [];
   const code = await run(args, {
     write: (text) => (output += text),
     error: (line) => errors.push(line),
-    terminalWidth,
+    terminalWidth: options.terminalWidth,
   });
   return { code, output, errors };
+}
+
+/** Return the first character of each row below the header, such as `>##` for a source line with two rows of marks. */
+async function rowKinds(args: string[]): Promise<string> {
+  const { output } = await runWith(args);
+  return output.replace(/^\/\/.*\n/, '').replace(/^(.).*\n/gm, '$1');
 }
 
 /** Create a folder with `sample.txt`, `other.txt` and `nested/b.txt`, for the length of a test. */
