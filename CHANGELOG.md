@@ -1,5 +1,24 @@
 # Changelog
 
+## [3.2.0](https://github.com/streetsidesoftware/toolbox/compare/toolbox@3.1.0...toolbox@3.2.0) (2026-12-20)
+
+
+### Features
+
+* **tmlanguage-to-caret:** write and check caret files ([#353](https://github.com/streetsidesoftware/toolbox/issues/353)) ([58fc64e](https://github.com/streetsidesoftware/toolbox/commit/58fc64e1f4c1eb40edb518039ed38c60e0a2a415))
+
+
+### Updates and Bug Fixes
+
+* **caret-annotations:** make the parts of a caret file easier to tell apart ([#355](https://github.com/streetsidesoftware/toolbox/issues/355)) ([efc9faf](https://github.com/streetsidesoftware/toolbox/commit/efc9faf23bb942b76038b8e8c35a37e0dbcf005a))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @streetsidesoftware/tmlanguage-to-caret bumped to 1.1.0
+
 ## [3.1.0](https://github.com/streetsidesoftware/toolbox/compare/toolbox@3.0.0...toolbox@3.1.0) (2026-12-19)
 
 
