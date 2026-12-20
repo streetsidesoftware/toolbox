@@ -1,6 +1,6 @@
 {
   "name": "@streetsidesoftware/caret-annotations",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A file format and a library for visualizing the output of parsers, grammars, colorizers, etc.",
   "repository": {
     "type": "git",
