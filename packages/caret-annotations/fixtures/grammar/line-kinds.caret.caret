@@ -12,12 +12,12 @@
 > # ^^^^ text
 # ^ comment.prefix.annotation.caret
 #   ^^^^ keyword.control.marks.caret
-#        ^^^^ entity.name.type.label.caret
+#        ^^^^ storage.type.label.caret entity.name.type.label.caret
 > #      ^^^^^^^^^ code.inline variable.other
 # ^ comment.prefix.annotation.caret
 #        ^^^^^^^^^ keyword.control.marks.caret
-#                  ^^^^^^^^^^^ entity.name.type.label.caret
-#                              ^^^^^^^^^^^^^^ entity.name.type.label.caret
+#                  ^^^^^^^^^^^ storage.type.label.caret entity.name.type.label.caret
+#                              ^^^^^^^^^^^^^^ storage.type.label.caret entity.name.type.label.caret
 > #                ^^^^^^^^^^^^^^^^^^^^ \
 # ^ comment.prefix.annotation.caret
 #                  ^^^^^^^^^^^^^^^^^^^^ keyword.control.marks.caret
@@ -30,7 +30,7 @@
 > # ^^^^^^ text
 # ^ comment.prefix.annotation.caret
 #   ^^^^^^ keyword.control.marks.caret
-#          ^^^^ entity.name.type.label.caret
+#          ^^^^ storage.type.label.caret entity.name.type.label.caret
 > >
 # ^ comment.prefix.source.caret
 > @@ 12 lines @@
@@ -42,27 +42,27 @@
 #           ^ comment.marks.dropped.caret
 #            ^^^ keyword.control.marks.caret
 #               ^ comment.marks.dropped.caret
-#                 ^^^^^^ entity.name.type.label.caret
+#                 ^^^^^^ storage.type.label.caret entity.name.type.label.caret
 > #               quote: single
 # ^ comment.prefix.annotation.caret
-#                 ^^^^^ variable.parameter.attribute-name.caret
+#                 ^^^^^ entity.other.attribute-name.caret variable.parameter.attribute-name.caret
 #                      ^ punctuation.separator.key-value.caret
 #                        ^^^^^^ string.unquoted.caret
 > #               url: https://example.com
 # ^ comment.prefix.annotation.caret
-#                 ^^^ variable.parameter.attribute-name.caret
+#                 ^^^ entity.other.attribute-name.caret variable.parameter.attribute-name.caret
 #                    ^ punctuation.separator.key-value.caret
 #                      ^^^^^^^^^^^^^^^^^^^ string.unquoted.caret
 > #               empty:
 # ^ comment.prefix.annotation.caret
-#                 ^^^^^ variable.parameter.attribute-name.caret
+#                 ^^^^^ entity.other.attribute-name.caret variable.parameter.attribute-name.caret
 #                      ^ punctuation.separator.key-value.caret
 > ^ let s = 'one';
 # ^ comment.prefix.source.caret
 > #              ^ punctuation.terminator:js
 # ^ comment.prefix.annotation.caret
 #                ^ keyword.control.marks.caret
-#                  ^^^^^^^^^^^^^^^^^^^^^^^^^ entity.name.type.label.caret
+#                  ^^^^^^^^^^^^^^^^^^^^^^^^^ storage.type.label.caret entity.name.type.label.caret
 >
 >   // Line numbers, after an indented comment
 #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ comment.line.double-slash.caret
@@ -74,7 +74,7 @@
 >      # ^^^^^ variable
 #      ^ comment.prefix.annotation.caret
 #        ^^^^^ keyword.control.marks.caret
-#              ^^^^^^^^ entity.name.type.label.caret
+#              ^^^^^^^^ storage.type.label.caret entity.name.type.label.caret
 >      =  sum
 #      ^ comment.prefix.transformed-text.caret
 #         ^^^ markup.inserted.caret
@@ -87,7 +87,7 @@
 >       # ^ number
 #       ^ comment.prefix.annotation.caret
 #         ^ keyword.control.marks.caret
-#           ^^^^^^ entity.name.type.label.caret
+#           ^^^^^^ storage.type.label.caret entity.name.type.label.caret
 >
 > // The mask
 # ^^^^^^^^^^^ comment.line.double-slash.caret
@@ -102,7 +102,7 @@
 > #      ^^^^^ text
 # ^ comment.prefix.annotation.caret
 #        ^^^^^ keyword.control.marks.caret
-#              ^^^^ entity.name.type.label.caret
+#              ^^^^ storage.type.label.caret entity.name.type.label.caret
 >
 > // Long lines
 # ^^^^^^^^^^^^^ comment.line.double-slash.caret
@@ -115,11 +115,11 @@
 #    ^^^^^^^ keyword.control.marks.caret
 > #  text.paragraph.list.item.blockquote.emphasis.\
 # ^ comment.prefix.annotation.caret
-#    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ entity.name.type.label.caret
+#    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ storage.type.label.caret entity.name.type.label.caret
 #                                                 ^ keyword.control.continuation.caret
 > #    strong
 # ^ comment.prefix.annotation.caret
-#      ^^^^^^ entity.name.type.label.caret
+#      ^^^^^^ storage.type.label.caret entity.name.type.label.caret
 > |  file.
 # ^ comment.prefix.source.caret
 >
@@ -133,4 +133,4 @@
 > #   ^^^^^^ text.heading.h1
 # ^ comment.prefix.annotation.caret
 #     ^^^^^^ keyword.control.marks.caret
-#            ^^^^^^^^^^^^^^^ entity.name.type.label.caret
+#            ^^^^^^^^^^^^^^^ storage.type.label.caret entity.name.type.label.caret

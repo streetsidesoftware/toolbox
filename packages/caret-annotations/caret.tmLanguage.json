@@ -65,10 +65,10 @@
       ]
     },
     "attribute": {
-      "comment": "Only on a row without marks",
+      "comment": "Only on a row without marks. The first scope of the name is for themes without a color for the second",
       "match": "\\G\\s+(\\S.*?)(:)(?:\\s+(.*))?$",
       "captures": {
-        "1": { "name": "variable.parameter.attribute-name.caret" },
+        "1": { "name": "entity.other.attribute-name.caret variable.parameter.attribute-name.caret" },
         "2": { "name": "punctuation.separator.key-value.caret" },
         "3": { "name": "string.unquoted.caret" }
       }
@@ -78,8 +78,9 @@
       "name": "keyword.control.continuation.caret"
     },
     "label": {
+      "comment": "The first scope is for themes without a color for the second",
       "match": "\\S+?(?=\\\\$|\\s|$)",
-      "name": "entity.name.type.label.caret"
+      "name": "storage.type.label.caret entity.name.type.label.caret"
     },
     "transformed-text": {
       "comment": "The prefix is `comment`, so that themes mute it",
