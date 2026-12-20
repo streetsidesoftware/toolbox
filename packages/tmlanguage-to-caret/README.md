@@ -20,20 +20,68 @@ otherwise:
 tmlanguage-to-caret example.tmLanguage.json sample.txt
 ```
 
-The caret file goes to the standard output, with the path of each source file above its part:
+The caret file goes to the standard output. Each source file has its own part, which starts with the file's path and the
+scope name of the grammar:
 
 ```text
-// sample.txt
+---
+source: sample.txt
+grammar: source.example
+---
 > total = 12
 #         ^^ constant.numeric
 ```
 
-| Option           | Meaning                             |
-| ---------------- | ----------------------------------- |
-| `--all-lines`    | Show every line                     |
-| `--line-numbers` | Show the line numbers of the source |
+A source can also be a pattern. Quote it, so that the shell leaves it to the command:
 
-By default, lines without scopes are omitted, apart from one line before and after each line with scopes.
+```sh
+tmlanguage-to-caret example.tmLanguage.json 'samples/**/*.txt'
+```
+
+### Caret files
+
+Use `--write` to write a caret file next to each source, such as `sample.txt.caret` for `sample.txt`:
+
+```sh
+tmlanguage-to-caret example.tmLanguage.json 'samples/**/*.txt' --write
+```
+
+Use `--check` to compare the caret files with what the grammar gives now. It names each file that is missing or differs,
+and fails if there are any:
+
+```sh
+tmlanguage-to-caret example.tmLanguage.json 'samples/**/*.txt' --check
+```
+
+Both work well as scripts in a `package.json`:
+
+```json
+{
+  "scripts": {
+    "test": "tmlanguage-to-caret example.tmLanguage.json \"samples/**/*.txt\" --check",
+    "test:update": "tmlanguage-to-caret example.tmLanguage.json \"samples/**/*.txt\" --write"
+  }
+}
+```
+
+- Give `--check` the same display options as `--write`.
+- A pattern skips files that end in `.caret`. To show one, give its path.
+- A caret file gives only the name of its source, not the path, so it's the same wherever the command runs.
+
+### Display options
+
+| Option                | Default                   | Meaning                                                                             |
+| --------------------- | ------------------------- | ----------------------------------------------------------------------------------- |
+| `--all-lines`         |                           | Show the lines without scopes too.                                                  |
+| `--context-lines <n>` | `1`                       | How many lines to show before and after each line with scopes.                      |
+| `--line-numbers`      |                           | Show the line numbers of the source.                                                |
+| `--repeat-source <n>` | `3`                       | How many marks to show before repeating the source line, or `0` to never repeat it. |
+| `--show-mask`         |                           | Mark the text that the grammar gives no scope with a row of `-`.                    |
+| `--tab-width <n>`     | `4`                       | The number of columns between tab stops.                                            |
+| `--width <columns>`   | The width of the terminal | Wrap lines at this width.                                                           |
+
+Without `--width`, lines only wrap in a terminal. Output to a pipe or a file keeps its long lines, and so do the files
+that `--write` creates.
 
 ## Library
 
@@ -55,7 +103,8 @@ The text is:
 #         ^^ constant.numeric
 ```
 
-To test a grammar, compare the text with a stored file, such as with the snapshots of Node's test runner:
+To test a grammar in a test of your own, compare the text with a stored file, such as with the snapshots of Node's test
+runner:
 
 ```ts
 test('sample.txt', async (t) => {
