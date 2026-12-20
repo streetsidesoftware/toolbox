@@ -13,7 +13,7 @@
   ],
   "repository": {
     "front-matter": {
-      "comment": "The text can be in any notation, so it's left plain",
+      "comment": "The text can be in any notation, so it's left plain. The `---` lines are `comment`, so that themes mute them",
       "begin": "^---\\s*$",
       "end": "^---\\s*$",
       "beginCaptures": { "0": { "name": "comment.prefix.front-matter.begin.caret" } },
@@ -28,7 +28,7 @@
       "captures": { "1": { "name": "comment.line.omitted-lines.caret" } }
     },
     "source": {
-      "comment": "A source line, the rest of a long one, or a repeated one. A line number can be in front of it",
+      "comment": "A source line, the rest of a long one, or a repeated one. A line number can be in front of it. The prefix is `comment`, so that themes mute it",
       "match": "^\\s*(?:(\\d+)\\s+)?([>|^])(?=\\s|$)",
       "captures": {
         "1": { "name": "constant.numeric.line-number.caret" },
@@ -36,7 +36,7 @@
       }
     },
     "annotation": {
-      "comment": "The prefixes and the `-` marks are `comment`, so that themes mute them",
+      "comment": "The prefix is `comment`, so that themes mute it",
       "begin": "^\\s*(#)(?=\\s|$)",
       "end": "$",
       "beginCaptures": { "1": { "name": "comment.prefix.annotation.caret" } },
@@ -58,6 +58,7 @@
       "captures": { "1": { "patterns": [{ "include": "#mark" }] } }
     },
     "mark": {
+      "comment": "The `-` marks are `comment`, so that themes mute them",
       "patterns": [
         { "match": "\\^+", "name": "keyword.control.marks.caret" },
         { "match": "-+", "name": "comment.marks.dropped.caret" }
@@ -81,6 +82,7 @@
       "name": "entity.name.type.label.caret"
     },
     "transformed-text": {
+      "comment": "The prefix is `comment`, so that themes mute it",
       "match": "^\\s*(=)(?:\\s+(.*))?$",
       "captures": {
         "1": { "name": "comment.prefix.transformed-text.caret" },
