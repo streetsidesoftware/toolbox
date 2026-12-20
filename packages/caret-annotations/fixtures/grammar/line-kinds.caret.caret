@@ -34,7 +34,7 @@
 > >
 # ^ punctuation.definition.tag.source.caret
 > @@ 12 lines @@
-# ^^^^^^^^^^^^^^ punctuation.definition.tag.omitted-lines.caret
+# ^^^^^^^^^^^^^^ meta.diff.range.caret punctuation.definition.tag.omitted-lines.caret
 > > let s = 'one';
 # ^ punctuation.definition.tag.source.caret
 > #         -^^^- string
@@ -65,7 +65,7 @@
 >   // Line numbers, after an indented comment
 #   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ comment.line.double-slash.caret
 >      @@ 4 lines @@
-#      ^^^^^^^^^^^^^ punctuation.definition.tag.omitted-lines.caret
+#      ^^^^^^^^^^^^^ meta.diff.range.caret punctuation.definition.tag.omitted-lines.caret
 >    5 > total = price
 #    ^ constant.numeric.line-number.caret
 #      ^ punctuation.definition.tag.source.caret
